@@ -22,6 +22,7 @@ public class Livello3Manager : MonoBehaviour
     public TextMeshProUGUI logConsole;
     public Image pannelloTransizione;
     public Sprite fotoPeriodo;
+    [TextArea] public string fonteFotoPeriodo = "fastweb";
 
     [Header("Cambio Scena Finale")]
     public string nomeScenaSuccessiva = "LV4";
@@ -117,7 +118,8 @@ public class Livello3Manager : MonoBehaviour
             pannelloTransizione,
             fotoPeriodo,
             "Anni 80 — La macchina del tempo arriva sulle scrivanie: il personal computer avvicina la potenza dell'informatica a una generazione intera.",
-            true);
+            true,
+            fonteFotoPeriodo);
         inTransizione = false;
     }
 

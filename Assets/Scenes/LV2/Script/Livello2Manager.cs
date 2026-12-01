@@ -17,6 +17,7 @@ public class Livello2Manager : MonoBehaviour
     [Header("Transizione")]
     public Image pannelloTransizione;
     public Sprite fotoPeriodo;
+    [TextArea] public string fonteFotoPeriodo = "delcampe blog";
 
     [Header("Schermo CRT")]
     public TextMeshProUGUI testoCodiceFisso;
@@ -77,7 +78,7 @@ public class Livello2Manager : MonoBehaviour
 
     public static class AnimazioneIngressoLivello
     {
-        public static IEnumerator Esegui(Image pannelloTransizione, Sprite fotoPeriodo, string descrizionePeriodo, bool entraDaDestra)
+        public static IEnumerator Esegui(Image pannelloTransizione, Sprite fotoPeriodo, string descrizionePeriodo, bool entraDaDestra, string fonteImmagine = null)
         {
             if (pannelloTransizione == null)
                 yield break;
@@ -89,6 +90,8 @@ public class Livello2Manager : MonoBehaviour
 
             Image foto = null;
             TextMeshProUGUI testo = null;
+            TextMeshProUGUI fonte = null;
+            GameObject oggettoFonte = null;
             if (fotoPeriodo != null)
             {
                 GameObject oggettoFoto = new GameObject("FotoIngressoLivello", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
@@ -127,10 +130,29 @@ public class Livello2Manager : MonoBehaviour
 
             RectTransform rettangoloTesto = testo.rectTransform;
             rettangoloTesto.anchorMin = new Vector2(0.06f, 0.07f);
-            rettangoloTesto.anchorMax = new Vector2(0.94f, 0.30f);
+            rettangoloTesto.anchorMax = new Vector2(0.94f, 0.29f);
             rettangoloTesto.offsetMin = Vector2.zero;
             rettangoloTesto.offsetMax = Vector2.zero;
             oggettoTesto.transform.SetAsLastSibling();
+
+            if (!string.IsNullOrWhiteSpace(fonteImmagine))
+            {
+                oggettoFonte = new GameObject("FonteImmaginePeriodo", typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
+                oggettoFonte.transform.SetParent(pannelloTransizione.transform, false);
+                fonte = oggettoFonte.GetComponent<TextMeshProUGUI>();
+                fonte.text = $"Fonte immagine: {fonteImmagine}";
+                fonte.alignment = TextAlignmentOptions.Right;
+                fonte.fontSize = 12f;
+                fonte.color = new Color(0.55f, 0.55f, 0.55f, 0f);
+                fonte.raycastTarget = false;
+                RectTransform rettangoloFonte = fonte.rectTransform;
+                rettangoloFonte.anchorMin = new Vector2(0.06f, 0.285f);
+                rettangoloFonte.anchorMax = new Vector2(0.45f, 0.305f);
+                rettangoloFonte.offsetMin = Vector2.zero;
+                rettangoloFonte.offsetMax = Vector2.zero;
+                fonte.alignment = TextAlignmentOptions.Left;
+                oggettoFonte.transform.SetAsLastSibling();
+            }
 
             GameObject oggettoAvviso = new GameObject("AvvisoClickIngresso", typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
             oggettoAvviso.transform.SetParent(pannelloTransizione.transform, false);
@@ -166,6 +188,19 @@ public class Livello2Manager : MonoBehaviour
 
             if (foto != null)
                 foto.rectTransform.anchoredPosition = Vector2.zero;
+
+            if (fonte != null)
+            {
+                float tempoFonte = Time.time;
+                while (Time.time < tempoFonte + 1.0f)
+                {
+                    float alpha = Mathf.Clamp01((Time.time - tempoFonte) / 1.0f);
+                    fonte.color = new Color(0.55f, 0.55f, 0.55f, Mathf.SmoothStep(0f, 1f, alpha));
+                    yield return null;
+                }
+                fonte.color = new Color(0.55f, 0.55f, 0.55f, 1f);
+            }
+
             yield return ScriviTesto(testo);
             yield return AttendiClickMouse(avviso, "CLICCA PER SALTO TEMPORALE");
 
@@ -182,6 +217,8 @@ public class Livello2Manager : MonoBehaviour
                 }
                 if (testo != null)
                     testo.color = new Color(1f, 1f, 1f, 1f - andamentoUscita);
+                if (fonte != null)
+                    fonte.color = new Color(0.55f, 0.55f, 0.55f, 1f - andamentoUscita);
                 yield return null;
             }
 
@@ -197,6 +234,8 @@ public class Livello2Manager : MonoBehaviour
 
             Object.Destroy(oggettoTesto);
             Object.Destroy(oggettoAvviso);
+            if (oggettoFonte != null)
+                Object.Destroy(oggettoFonte);
             if (foto != null)
                 Object.Destroy(foto.gameObject);
             pannelloTransizione.color = new Color(0f, 0f, 0f, 0f);
@@ -305,7 +344,8 @@ public class Livello2Manager : MonoBehaviour
             pannelloTransizione,
             fotoPeriodo,
             "Anni 60 — La corsa verso il futuro accelera: i computer entrano nei laboratori e la programmazione diventa il linguaggio di una nuova epoca.",
-            true);
+            true,
+            fonteFotoPeriodo);
         inTransizione = false;
     }
 

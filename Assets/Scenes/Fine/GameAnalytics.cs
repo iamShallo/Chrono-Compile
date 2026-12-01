@@ -217,7 +217,7 @@ public static class GameAnalytics
                 if (ottenuto) ottenuti++;
                 report.AppendLine(ottenuto
                     ? $"<color=#00FF66>[X] {nomiAchievement[livello, fase]} - {descrizioniAchievement[livello, fase]}</color>"
-                    : $"<color=#777777>[ ] {nomiAchievement[livello, fase]} (mancante) - {descrizioniAchievement[livello, fase]}</color>");
+                    : $"<color=#FFFFFF>[ ] {nomiAchievement[livello, fase]} (mancante) - {descrizioniAchievement[livello, fase]}</color>");
             }
             for (int achievement = 0; achievement < AchievementExtraPerLivello; achievement++)
             {
@@ -225,13 +225,13 @@ public static class GameAnalytics
                 if (ottenuto) ottenuti++;
                 report.AppendLine(ottenuto
                     ? $"<color=#00FF66>[X] {nomiAchievementExtra[livello, achievement]} - {OttieniDescrizioneExtra(achievement)}</color>"
-                    : $"<color=#777777>[ ] {nomiAchievementExtra[livello, achievement]} (mancante) - {OttieniDescrizioneExtra(achievement)}</color>");
+                    : $"<color=#FFFFFF>[ ] {nomiAchievementExtra[livello, achievement]} (mancante) - {OttieniDescrizioneExtra(achievement)}</color>");
             }
             bool specialeLivelloOttenuto = achievementOttenuti[livello, FasiPerLivello + AchievementExtraPerLivello];
             if (specialeLivelloOttenuto) ottenuti++;
             report.AppendLine(specialeLivelloOttenuto
                 ? $"<color=#00FF66>[X] {nomiAchievementSpecialiLivello[livello]} - {descrizioniAchievementSpecialiLivello[livello]}</color>"
-                : $"<color=#777777>[ ] {nomiAchievementSpecialiLivello[livello]} (mancante) - {descrizioniAchievementSpecialiLivello[livello]}</color>");
+                : $"<color=#FFFFFF>[ ] {nomiAchievementSpecialiLivello[livello]} (mancante) - {descrizioniAchievementSpecialiLivello[livello]}</color>");
         }
 
         report.AppendLine("\n<color=#55AAFF>Achievement speciali</color>");
@@ -243,7 +243,7 @@ public static class GameAnalytics
 
             report.AppendLine(ottenuto
                 ? $"<color=#00FF66>[X] {nomiAchievementSpeciali[achievement]} - {descrizioniAchievementSpeciali[achievement]}</color>"
-                : $"<color=#777777>[ ] {nomiAchievementSpeciali[achievement]} (mancante) - {descrizioniAchievementSpeciali[achievement]}</color>");
+                : $"<color=#FFFFFF>[ ] {nomiAchievementSpeciali[achievement]} (mancante) - {descrizioniAchievementSpeciali[achievement]}</color>");
         }
 
         report.Insert(0, $"<size=85%><color=#00FF66>{ottenuti}/{totale} ottenuti</color>\n\n");
@@ -386,6 +386,12 @@ public class AchievementNotification : MonoBehaviour
         testo.textWrappingMode = TextWrappingModes.Normal;
         testo.overflowMode = TextOverflowModes.Truncate;
         testo.raycastTarget = false;
+        testo.color = Color.white;
+        if (MenuManager.FontDislessiaAttivo)
+        {
+            TMP_FontAsset fontAccessibile = MenuManager.OttieniFontAccessibilita();
+            if (fontAccessibile != null) testo.font = fontAccessibile;
+        }
 
         Image immaginePannello = pannelloAchievement.GetComponent<Image>();
         if (immaginePannello != null)

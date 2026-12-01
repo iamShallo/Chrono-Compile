@@ -26,6 +26,7 @@ public class Livello4Manager : MonoBehaviour
     [Header("Meta-Gioco (UI)")]
     public Image pannelloTransizione;
     public Sprite fotoPeriodo;
+    [TextArea] public string fonteFotoPeriodo = "messaanuovo.it";
     public Image barraTemporaleFill;
     public string nomeScenaSuccessiva = "Fine";
 
@@ -87,7 +88,8 @@ public class Livello4Manager : MonoBehaviour
             pannelloTransizione,
             fotoPeriodo,
             "Presente — Il viaggio raggiunge il nostro tempo: la tecnologia è ovunque e il linguaggio naturale diventa la nuova interfaccia tra mente e macchina.",
-            false);
+            false,
+            fonteFotoPeriodo);
         inTransizione = false;
     }
 

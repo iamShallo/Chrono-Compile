@@ -59,7 +59,7 @@ public class MenuManager : MonoBehaviour
         if (sfondoSenzaBottoni != null) sfondoSenzaBottoni.SetActive(false);
         ConfiguraBottoneFontDislessia();
         CreaAvvisoFontNelCanvas();
-        ConfiguraTestoAccessibilitaCompatto(testoAchievement);
+        ConfiguraTestoAchievement(testoAchievement);
 
         if (pannelloAchievement != null)
         {
@@ -191,6 +191,17 @@ public class MenuManager : MonoBehaviour
         ConfiguraTestoDinamico(testo);
         if (FontDislessiaAttivo && dimensioniTestoOriginali.ContainsKey(testo))
             testo.fontSize = dimensioniTestoOriginali[testo] * 0.55f;
+    }
+
+    public static void ConfiguraTestoAchievement(TextMeshProUGUI testo)
+    {
+        if (testo == null)
+            return;
+
+        ConfiguraTestoDinamico(testo);
+        testo.color = Color.white;
+        if (FontDislessiaAttivo && dimensioniTestoOriginali.ContainsKey(testo))
+            testo.fontSize = (dimensioniTestoOriginali[testo] * 0.55f) + 1.0f;
     }
 
     public static void ConfiguraPannelloHelpResponsive(GameObject pannello, TextMeshProUGUI testo)
@@ -379,7 +390,7 @@ public class MenuManager : MonoBehaviour
         PlayerPrefs.Save();
         AggiornaContornoFontDislessia(attivo);
         ApplicaFontAccessibilita();
-        ConfiguraTestoAccessibilitaCompatto(testoAchievement);
+        ConfiguraTestoAchievement(testoAchievement);
         RicaricaCanvasAchievement();
         MostraAvvisoFontDislessia(attivo);
     }
@@ -579,6 +590,8 @@ public class MenuManager : MonoBehaviour
         gruppoAchievement.alpha = 0f;
         pannelloAchievement.SetActive(true);
         testoAchievement.text = GameAnalytics.OttieniReportAchievement();
+        testoAchievement.color = Color.white;
+        ConfiguraTestoAchievement(testoAchievement);
         animazioneAchievement = StartCoroutine(AnimaAchievement(ScalaInizialeAchievement, 1f, 0f, 1f));
     }
 

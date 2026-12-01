@@ -18,7 +18,7 @@ relationship between programmers, programs, and machines.
 
 | Scene | Historical context | Main activity |
 | --- | --- | --- |
-| `LV1` | 1940s: Von Neumann architecture | Operating a simulated computer through power, input, processing, output, and execution controls |
+| `LV1` | 1945–1949: Early electronic computing | Selecting a punched-card prop and exploring wired configuration, stored-program memory, and repetition |
 | `LV2` | 1960s-1970s: Structured programming | Rewriting programs based on line numbers, `GOTO`, conditional execution, and loops |
 | `LV3` | 1990s: Virtual machines and visual programming | Assembling code blocks, compiling a program, and selecting a compatible target platform |
 | `LV4` | 2020s: Artificial intelligence and prompt engineering | Writing prompts that specify operations, error handling, and bounded iteration |
@@ -51,6 +51,34 @@ exercise in different visual settings. This is intended to make changes in
 programming practice tangible: direct machine operation becomes structured
 code, then abstracted execution through a virtual machine, and finally
 natural-language specification.
+
+### Level 1: Punched-card selection and historical progression
+
+Level 1 now asks the player to browse, select, and insert the card required
+for each task. Attempting to operate the machine without the correct card
+produces a reader error. The three tasks present a simplified progression
+across distinct late-1940s computing ideas:
+
+1. **1945 — ENIAC-inspired wired configuration:** the player inserts
+   `SchedaSomma` with the operands 12 and 5, powers the machine, loads both
+   inputs, processes the addition, and prints the result. The card represents
+   data, not the complete program; the task's card reader and selection
+   interface are explicit gameplay simplifications.
+2. **1948 — Stored-program concept:** the player inserts `SchedaIntermedia`,
+   loads the operands, and runs the mnemonic sequence `LOAD A`, `ADD B`,
+   `STORE R`, `STOP`. This introduces instructions stored in memory. The
+   selectable card is a teaching device, not the Manchester Baby's original
+   programming medium.
+3. **1949 — Loop and control flow:** the player inserts `SchedaLoop` and
+   manually repeats the input, processing, and output sequence three times.
+   Each iteration adds 5 to a counter, producing a final value of 15. The
+   task refers to late-1940s stored-program systems such as EDSAC, but its
+   card and manually repeated cycle are simplified representations; EDSAC
+   programs were entered using punched tape.
+
+The tasks are intended as a comparison of historical developments, not as a
+faithful simulation of one computer. Level transition panels also display a
+source attribution for their period image.
 
 ## Level Environments
 
@@ -156,11 +184,12 @@ the design and evaluation decisions.
 
 - Four chronological programming scenarios with different interaction models.
 - Three difficulty stages in each level.
+- Punched-card selection and historically contextualized tasks in Level 1.
 - Contextual help panels and objective prompts.
 - Terminal-style output, typewriter text, generated code previews, and
   simulated AI chat.
-- Scene transitions, period introductions, fade effects, button animations,
-  and screen-shake feedback.
+- Scene transitions with period-image source attribution, fade effects,
+  button animations, and screen-shake feedback.
 - Accessibility support through an optional OpenDyslexic font for players with
   dyslexia.
 - Session statistics, including elapsed time, errors, and help usage.
