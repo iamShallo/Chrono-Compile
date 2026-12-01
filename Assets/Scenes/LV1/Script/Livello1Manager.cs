@@ -158,13 +158,13 @@ public class Livello1Manager : MonoBehaviour
     void GestisciTaskFacile()
     {
         if (levaOutput.isOn && !levaProcess.isOn) { StartCoroutine(MostraErrore("[CHRONOS]: La scheda dati non puo' essere stampata prima dell'elaborazione. Aziona PROCESS.")); return; }
-        if (levaProcess.isOn && (!levaInputA.isOn || !levaInputB.isOn)) { StartCoroutine(MostraErrore("[CHRONOS]: Collegamento incompleto. La scheda dati richiede entrambi gli operandi, A=12 e B=5.")); return; }
+        if (levaProcess.isOn && (!levaInputA.isOn || !levaInputB.isOn)) { StartCoroutine(MostraErrore("[CHRONOS]: Dati incompleti. Servono entrambi gli operandi, A=12 e B=5.")); return; }
         if ((levaInputA.isOn || levaInputB.isOn) && !levaPower.isOn) { StartCoroutine(MostraErrore("ERRORE DI SISTEMA:\nCircuiti non alimentati. Accendi il POWER.")); return; }
         if (levaLoopExecute != null && levaLoopExecute.isOn) { StartCoroutine(MostraErrore("ERRORE:\nEXECUTE non appartiene a questa configurazione cablata.")); return; }
 
         if (levaPower.isOn && levaInputA.isOn && levaInputB.isOn && levaProcess.isOn && levaOutput.isOn)
         {
-            schermoTerminale.text = ">>> CONFIGURAZIONE CABLATA COMPLETATA <<<\nScheda dati + collegamenti fisici\n[POWER: ON] -> A=12, B=5\n[CONFIGURAZIONE]: ADD 12 + 5\n[RISULTATO]: 17\n[SCHEDE IN USCITA]: risultato perforato [17]\n\nSUCCESS! PASSAGGIO ALLA FASE DI PROGRAMMA MEMORIZZATO...";
+            schermoTerminale.text = "[ENIAC — RICOSTRUZIONE DIDATTICA]\nScheda dati letta: A=12, B=5\nConfigurazione rappresentata dai comandi: ADD\nRisultato: 17\nOutput: risultato su scheda perforata\nNota: i collegamenti fisici non sono simulati.\n\nSUCCESS! PASSAGGIO ALLA FASE DI PROGRAMMA MEMORIZZATO...";
             StartCoroutine(FeedbackSuccessoVisivo());
             GameAnalytics.SbloccaAchievement(1, 1);
             StartCoroutine(AvanzaBarraTemporale(0.33f));
@@ -172,11 +172,11 @@ public class Livello1Manager : MonoBehaviour
         }
         else if (levaPower.isOn && levaInputA.isOn && levaInputB.isOn && levaProcess.isOn)
         {
-            schermoTerminale.text = "[CONFIGURAZIONE ATTIVA]\nScheda dati letta: A=12, B=5.\nRete cablata configurata per ADD.\nALU: 12 + 5 = 17.\n\n> AZIONE: Aziona OUTPUT per produrre una scheda perforata con il risultato.";
+            schermoTerminale.text = "[ENIAC — RICOSTRUZIONE DIDATTICA]\nScheda dati letta: A=12, B=5\nComando rappresentato: ADD\nRisultato: 17\nNota: i collegamenti fisici non sono simulati.\n\n> AZIONE: Aziona OUTPUT per produrre una scheda perforata con il risultato.";
         }
         else if (levaPower.isOn && levaInputA.isOn && levaInputB.isOn)
         {
-            schermoTerminale.text = "[SCHEDE E COLLEGAMENTI]\nOperandi letti dalla scheda dati.\n\n> AZIONE: Tira PROCESS per elaborare l'addizione.";
+            schermoTerminale.text = "[DATI LETTI]\nA=12, B=5\n\n> AZIONE: Aziona PROCESS per elaborare i dati.";
         }
         else if (levaPower.isOn && (levaInputA.isOn || levaInputB.isOn))
         {
@@ -184,7 +184,7 @@ public class Livello1Manager : MonoBehaviour
         }
         else if (levaPower.isOn)
         {
-            schermoTerminale.text = "[CONFIGURAZIONE CABLATA]\nSchedaSomma riconosciuta. Energia principale stabilita.\n\n> AZIONE: Carica INPUT A e INPUT B.";
+            schermoTerminale.text = "[ENIAC — RICOSTRUZIONE DIDATTICA]\nScheda dati dell'esercizio riconosciuta. POWER attivo.\n\n> AZIONE: Carica INPUT A e INPUT B.";
         }
         else
         {
@@ -201,7 +201,7 @@ public class Livello1Manager : MonoBehaviour
 
         if (levaPower.isOn && levaInputA.isOn && levaInputB.isOn && levaProcess.isOn)
         {
-            schermoTerminale.text = ">>> PROGRAMMA MEMORIZZATO COMPLETATO <<<\nISTRUZIONE 0: LOAD A\nISTRUZIONE 1: ADD B\nISTRUZIONE 2: STORE R\nISTRUZIONE 3: STOP\n\nLa memoria contiene sia dati sia istruzioni.\nRappresentazione mnemonica semplificata.\n\nSUCCESS! PASSAGGIO AL CONTROLLO DI FLUSSO...";
+            schermoTerminale.text = "[PROGRAMMA IN MEMORIA — MODELLO DIDATTICO]\n0: LOAD A\n1: ADD B\n2: STORE R\n3: STOP\nLa scheda selezionata è un ausilio del gioco;\nle istruzioni sono mostrate in forma mnemonica.\n\nSUCCESS! PASSAGGIO ALL'ESERCIZIO SULLA RIPETIZIONE...";
             StartCoroutine(FeedbackSuccessoVisivo());
             GameAnalytics.SbloccaAchievement(1, 2);
             StartCoroutine(AvanzaBarraTemporale(0.66f));
@@ -209,11 +209,11 @@ public class Livello1Manager : MonoBehaviour
         }
         else if (levaPower.isOn && levaInputA.isOn && levaInputB.isOn)
         {
-            schermoTerminale.text = "[MEMORIA CARICATA]\nLOAD A / ADD B / STORE R / STOP\n\n> AZIONE: Attiva PROCESS per eseguire le istruzioni conservate in memoria.";
+            schermoTerminale.text = "[PROGRAMMA IN MEMORIA — MODELLO DIDATTICO]\nLOAD A / ADD B / STORE R / STOP\nScheda selezionata: ausilio del gioco.\nIstruzioni in forma mnemonica.\n\n> AZIONE: Attiva PROCESS per eseguire il programma.";
         }
         else if (levaPower.isOn)
         {
-            schermoTerminale.text = "[FASE 2: PROGRAMMA MEMORIZZATO]\nCarica le parole LOAD/ADD e le celle dati nei registri A e B.";
+            schermoTerminale.text = "[FASE 2: PROGRAMMA MEMORIZZATO]\nInserisci la scheda-guida, poi carica i dati e attiva PROCESS.";
         }
         else
         {
@@ -240,15 +240,15 @@ public class Livello1Manager : MonoBehaviour
         }
         else if (levaPower.isOn && levaInputA.isOn && levaInputB.isOn && levaProcess.isOn)
         {
-            schermoTerminale.text = "NASTRO DI CONTROLLO (rappresentazione mnemonica)\nLOAD CONTATORE\nADD 1\nSTORE CONTATORE\nBRANCH SE CONTATORE < 5\nOUTPUT CONTATORE\n\n> AZIONE: Aziona OUTPUT per completare manualmente questa iterazione.";
+            schermoTerminale.text = "[ESERCIZIO SULLA RIPETIZIONE — MODELLO DIDATTICO]\nRipeti 3 volte:\naccumulatore = accumulatore + 5\nstampa il totale parziale\n\nIterazioni manuali nel gioco:\n5 -> 10 -> 15\n\n> AZIONE: Aziona OUTPUT per completare questa iterazione.";
         }
         else if (levaPower.isOn)
         {
-            schermoTerminale.text = "[FASE 3: SALTO E CICLO]\nConfigura il nastro attivando INPUT A, INPUT B e PROCESS.";
+            schermoTerminale.text = "[FASE 3: RIPETIZIONE MANUALE]\nAttiva LOAD CONT., ADD 5 e PROCESS; poi aziona OUTPUT.";
         }
         else
         {
-            schermoTerminale.text = "[DISPLAY: ONLINE]\nAttiva il POWER per preparare il circuito iterativo.";
+            schermoTerminale.text = "[ESERCIZIO SULLA RIPETIZIONE — MODELLO DIDATTICO]\nAttiva POWER, poi inserisci i dati e ripeti manualmente i comandi.";
         }
     }
 
@@ -263,7 +263,7 @@ public class Livello1Manager : MonoBehaviour
 
         if (iterazioniCicloCompletate < 3)
         {
-            schermoTerminale.text = $"[ITERAZIONE {iterazioniCicloCompletate} DI 3 COMPLETATA]\nCONTATORE: {valoreContatore}\nBRANCH: MANUALE\n\n> AZIONE: Ripeti INPUT A, INPUT B, PROCESS e OUTPUT.";
+            schermoTerminale.text = $"[RIPETIZIONE MANUALE: ITERAZIONE {iterazioniCicloCompletate} DI 3]\nTotale parziale: {valoreContatore}\n\n> AZIONE: Ripeti LOAD CONT., ADD 5, PROCESS e OUTPUT.";
             StartCoroutine(FeedbackSuccessoVisivo());
             StartCoroutine(AvanzaBarraTemporale(0.66f + (iterazioniCicloCompletate * 0.11f)));
             return;
@@ -273,7 +273,7 @@ public class Livello1Manager : MonoBehaviour
         livelloCompletato = true;
         GameAnalytics.CompletaLivello(1);
         GameAnalytics.SbloccaAchievement(1, 3);
-        schermoTerminale.text = "[SEQUENZA E CONTROLLO COMPLETATI]\nVALORE FINALE DEL CONTATORE: 15\nOUTPUT: emesso dopo la terza iterazione manuale\n\n>>> LIVELLO COMPLETATO.\n<color=#00FF66>PREMI SUBMIT PER CONTINUARE.</color>";
+        schermoTerminale.text = "[ESERCIZIO DI RIPETIZIONE COMPLETATO]\nTotali parziali: 5 -> 10 -> 15\nRisultato finale: 15\nOutput: emesso dopo la terza iterazione manuale\n\n>>> LIVELLO COMPLETATO.\n<color=#00FF66>PREMI SUBMIT PER CONTINUARE.</color>";
         StartCoroutine(FeedbackSuccessoVisivo());
 
         if (immagineBottoneSubmit != null)
@@ -502,8 +502,8 @@ public class Livello1Manager : MonoBehaviour
     void AggiornaEtichetteLeve()
     {
         ImpostaEtichettaLeva(levaInputA, taskCorrente == StatoTask.Facile ? "INPUT A" : taskCorrente == StatoTask.Media ? "LOAD A" : "LOAD CONT.");
-        ImpostaEtichettaLeva(levaInputB, taskCorrente == StatoTask.Facile ? "INPUT B" : taskCorrente == StatoTask.Media ? "ADD B" : "ADD 1");
-        ImpostaEtichettaLeva(levaProcess, taskCorrente == StatoTask.Facile ? "PROCESS" : taskCorrente == StatoTask.Media ? "ESEGUI" : "STORE");
+        ImpostaEtichettaLeva(levaInputB, taskCorrente == StatoTask.Facile ? "INPUT B" : taskCorrente == StatoTask.Media ? "ADD B" : "ADD 5");
+        ImpostaEtichettaLeva(levaProcess, "PROCESS");
         ImpostaEtichettaLeva(levaOutput, taskCorrente == StatoTask.Facile ? "SCHEDE USCITA" : taskCorrente == StatoTask.Media ? "RISERVATO" : "OUTPUT");
         ImpostaEtichettaLeva(levaLoopExecute, "NON USATO");
     }
@@ -820,13 +820,13 @@ public class Livello1Manager : MonoBehaviour
         switch (taskCorrente)
         {
             case StatoTask.Facile:
-                testoHelp.text = "MANUALE OPERATIVO - FASE 1 (1945)\n\nGUIDA:\nPremi SCHEDA per aprire il lettore. Sfoglia con le frecce, tocca SchedaSomma per selezionarla e premi INSERIRE. Solo dopo l'inserimento corretto accendi POWER, carica INPUT A e B, aziona PROCESS e usa OUTPUT.\n\nCENNI STORICI:\nL'ENIAC veniva configurato collegando cavi e impostando interruttori; le schede perforate servivano soprattutto per dati e risultati. Il lettore e la scelta della scheda in questo gioco sono una semplificazione didattica.";
+                testoHelp.text = "FASE 1 - ENIAC\n\nCOME COMPLETARE L'ATTIVITA':\nApri SCHEDA, seleziona la scheda dati dell'esercizio (SchedaSomma) e premi INSERIRE. Accendi POWER, carica INPUT A e INPUT B, aziona PROCESS e poi OUTPUT. Il risultato è 17, stampato su una scheda perforata.\n\nCONTESTO STORICO E SEMPLIFICAZIONE:\nL'ENIAC veniva configurato collegando cavi e impostando interruttori; le schede perforate potevano essere usate per dati e risultati. Nel gioco i comandi rappresentano l'operazione, ma i collegamenti fisici non sono simulati. Il lettore e la scheda scelta sono ausili didattici.";
                 break;
             case StatoTask.Media:
-                testoHelp.text = "MANUALE OPERATIVO - FASE 2 (1948)\n\nGUIDA:\nApri SCHEDA, sfoglia fino a SchedaIntermedia, selezionala toccandola e premi INSERIRE. Con la scheda corretta inserita, carica A e B e attiva PROCESS per eseguire LOAD A, ADD B, STORE R e STOP.\n\nCENNI STORICI:\nIl Manchester Baby dimostrò il programma conservato in memoria, insieme ai dati. Le istruzioni qui mostrate sono mnemoniche semplificate: la scheda del gioco è un espediente didattico, non il supporto di programmazione originale della macchina.";
+                testoHelp.text = "FASE 2 - PROGRAMMA IN MEMORIA\n\nCOME COMPLETARE L'ATTIVITA':\nApri SCHEDA, seleziona la scheda-guida dell'esercizio (SchedaIntermedia) e premi INSERIRE. Carica i dati con LOAD A e ADD B, poi attiva PROCESS. Il modello esegue LOAD A, ADD B, STORE R e STOP.\n\nCONTESTO STORICO E SEMPLIFICAZIONE:\nIl Manchester Baby dimostrò il programma conservato in memoria insieme ai dati. Qui la scheda selezionata è un ausilio del gioco, non il supporto storico usato dal Baby; le istruzioni sono mnemoniche semplificate.";
                 break;
             case StatoTask.Difficile:
-                testoHelp.text = "MANUALE OPERATIVO - FASE 3 (1949)\n\nGUIDA:\nApri SCHEDA, sfoglia fino a SchedaLoop, selezionala toccandola e premi INSERIRE. Con la scheda corretta inserita, completa manualmente INPUT A, INPUT B, PROCESS e OUTPUT. Ripeti la sequenza per tre iterazioni.\n\nCENNI STORICI:\nSistemi come EDSAC usavano istruzioni di salto per eseguire cicli automaticamente; l'ingresso dei programmi avveniva tramite nastro perforato. Qui scheda e ripetizione manuale sono semplificazioni didattiche, non una ricostruzione dell'EDSAC.";
+                testoHelp.text = "FASE 3 - RIPETIZIONE MANUALE\n\nCOME COMPLETARE L'ATTIVITA':\nInserisci SchedaLoop. Ripeti tre volte LOAD CONT., ADD 5, PROCESS e OUTPUT. I totali parziali sono 5, 10 e 15.\n\nCONTESTO STORICO E SEMPLIFICAZIONE:\nLe istruzioni di salto permettevano ai programmi memorizzati di ripetere sequenze. In questo gioco la ripetizione è attivata manualmente: la scheda è un supporto didattico, non un nastro perforato storico né un programma eseguito automaticamente.";
                 break;
         }
         if (animazioneHelp != null) StopCoroutine(animazioneHelp);
@@ -887,13 +887,13 @@ public class Livello1Manager : MonoBehaviour
         switch (taskCorrente)
         {
             case StatoTask.Facile:
-                testoObiettivo.text = "OBIETTIVO 1: 1945 - CONFIGURAZIONE CABLATA\nApri SCHEDA, seleziona e inserisci SchedaSomma. Poi accendi POWER, carica A e B, aziona PROCESS e stampa il risultato.";
+                testoObiettivo.text = "OBIETTIVO 1: ENIAC - RICOSTRUZIONE DIDATTICA\nInserisci la scheda dati SchedaSomma. Accendi POWER, carica A=12 e B=5, aziona PROCESS e stampa il risultato 17.";
                 break;
             case StatoTask.Media:
-                testoObiettivo.text = "OBIETTIVO 2: 1948 - PROGRAMMA IN MEMORIA\nInserisci SchedaIntermedia. Poi carica A e B e aziona PROCESS per eseguire LOAD/ADD/STORE/STOP.";
+                testoObiettivo.text = "OBIETTIVO 2: PROGRAMMA IN MEMORIA\nInserisci la scheda-guida SchedaIntermedia. Carica A e B e aziona PROCESS per eseguire LOAD/ADD/STORE/STOP in forma mnemonica.";
                 break;
             case StatoTask.Difficile:
-                testoObiettivo.text = "OBIETTIVO 3: 1949 - CICLO MANUALE\nInserisci SchedaLoop. Completa 3 volte la sequenza A, B, PROCESS e OUTPUT.";
+                testoObiettivo.text = "OBIETTIVO 3: RIPETIZIONE MANUALE\nInserisci SchedaLoop. Ripeti tre volte LOAD CONT., ADD 5, PROCESS e OUTPUT. Totali parziali: 5, 10, 15.";
                 break;
         }
     }
