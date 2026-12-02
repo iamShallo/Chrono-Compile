@@ -127,7 +127,7 @@ interaction model.
 
 | LV3 — Virtual Machines and Visual Programming | LV4 — Artificial Intelligence and Prompt Engineering |
 | --- | --- |
-| <img src="Assets/Scenes/LV3/Immage/LV3.jpg" alt="LV3 background" width="420"> | <img src="Assets/Scenes/LV4/Immage/LV4.png" alt="LV4 background" width="420"> |
+| <img src="Assets/Scenes/LV3/Immage/LV3.jpg" alt="LV3 background" width="420"> | <img src="Assets/Scenes/LV4/Immage/SfondoLV4.jpeg" alt="LV4 background" width="420"> |
 
 ## Educational Framework
 
