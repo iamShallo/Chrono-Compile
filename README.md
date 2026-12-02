@@ -18,9 +18,9 @@ relationship between programmers, programs, and machines.
 
 | Scene | Historical context | Main activity |
 | --- | --- | --- |
-| `LV1` | 1945–1949: Early electronic computing | Selecting a punched-card prop and exploring wired configuration, stored-program memory, and repetition |
+| `LV1` | 1945–1949: Early electronic computing | Selecting exercise cards and exploring wired configuration, stored-program memory, and repetition |
 | `LV2` | 1960s-1970s: Structured programming | Rewriting programs based on line numbers, `GOTO`, conditional execution, and loops |
-| `LV3` | 1990s: Virtual machines and visual programming | Assembling code blocks, compiling a program, and selecting a compatible target platform |
+| `LV3` | 1990s: Virtual machines and visual programming | Assembling Java code blocks and observing a simulated multi-platform JVM test |
 | `LV4` | 2020s: Artificial intelligence and prompt engineering | Writing prompts that specify operations, error handling, and bounded iteration |
 | `Fine` | Final assessment | Reviewing game statistics and achievements, with access to the thesis questionnaire |
 
@@ -52,33 +52,69 @@ programming practice tangible: direct machine operation becomes structured
 code, then abstracted execution through a virtual machine, and finally
 natural-language specification.
 
-### Level 1: Punched-card selection and historical progression
+### Level 1: Early computing and punched-card interaction
 
-Level 1 now asks the player to browse, select, and insert the card required
-for each task. Attempting to operate the machine without the correct card
-produces a reader error. The three tasks present a simplified progression
-across distinct late-1940s computing ideas:
+Players browse, select, and insert the card required for the current task.
+Trying to operate the machine without the correct card produces a reader
+message. The three tasks form a didactic comparison of developments from
+1945 to 1949, rather than a simulation of one specific computer:
 
-1. **1945 — ENIAC-inspired wired configuration:** the player inserts
-   `SchedaSomma` with the operands 12 and 5, powers the machine, loads both
-   inputs, processes the addition, and prints the result. The card represents
-   data, not the complete program; the task's card reader and selection
-   interface are explicit gameplay simplifications.
-2. **1948 — Stored-program concept:** the player inserts `SchedaIntermedia`,
-   loads the operands, and runs the mnemonic sequence `LOAD A`, `ADD B`,
-   `STORE R`, `STOP`. This introduces instructions stored in memory. The
-   selectable card is a teaching device, not the Manchester Baby's original
-   programming medium.
-3. **1949 — Loop and control flow:** the player inserts `SchedaLoop` and
-   manually repeats the input, processing, and output sequence three times.
-   Each iteration adds 5 to a counter, producing a final value of 15. The
-   task refers to late-1940s stored-program systems such as EDSAC, but its
-   card and manually repeated cycle are simplified representations; EDSAC
-   programs were entered using punched tape.
+1. **ENIAC-inspired configuration:** insert the exercise card identifying the
+   addition and its operands (`A=12`, `B=5`), power the machine, load the
+   values, process the operation, and produce the result on a punched output
+   card. The card reader and controls are gameplay abstractions; the terminal
+   clarifies that the physical wiring is not simulated.
+2. **Stored program:** insert the exercise guide card, load the values, and
+   process the mnemonic sequence `LOAD A`, `ADD B`, `STORE R`, `STOP`. The
+   card is a gameplay aid; the instructions are a simplified representation
+   of a program held in memory.
+3. **Manual repetition:** insert the loop exercise card and repeat
+   `LOAD CONT.`, `ADD 5`, `PROCESS`, and `OUTPUT` three times, producing
+   partial totals of 5, 10, and 15. The game makes clear that the repetition
+   is manual, not an automatically executed branch or a historical punched
+   tape.
 
-The tasks are intended as a comparison of historical developments, not as a
-faithful simulation of one computer. Level transition panels also display a
-source attribution for their period image.
+The objectives, operator messages, and contextual help distinguish the
+historical ideas from the game's simplifications.
+
+### Level 2: BASIC and structured control flow
+
+The level uses numbered-line BASIC-style examples to introduce sequential
+execution, `GOTO`, conditional branches, and loops. Players remove a
+redundant jump, restructure a positive/negative decision into `IF/ELSE`, and
+replace a line-number-based repetition with `FOR/NEXT`. The help panel notes
+that BASIC syntax varied between dialects and that the structured examples
+represent later BASIC forms, rather than claiming that every construct was
+part of the original Dartmouth BASIC.
+
+### Level 3: Java code blocks and a simulated virtual machine
+
+Players assemble Java statements by filling visual block slots. A live code
+preview reflects their choices; validation checks the required block order
+for addition, a conditional, and a loop with its increment inside the loop
+scope. A successful task displays its expected output and animates a
+simulated JVM demonstration across Windows, macOS, and Linux. This is a
+teaching simulation of cross-platform execution, not a call to a Java
+compiler or actual virtual machines.
+
+### Level 4: Python examples and prompt constraints
+
+The player describes a task in natural language and receives a locally
+generated teaching example: adding two numbers, dividing with explicit
+zero-error handling, or running a loop with a numeric bound. The code appears
+in the chat and code panel; the player uses the animated Copy and Paste
+controls before the educational validator/interpreter reports output or an
+error. The assistant is simulated locally and does not send prompts to an
+external AI service. Ambiguous requests, missing error handling, and
+unbounded loops produce feedback intended to help the player refine the
+prompt.
+
+### Shared help and transitions
+
+All levels use contextual help panels with consistent responsive layout,
+accessibility-aware text styling, and animated opening/closing. Period
+introductions present contextual text, an image, and its source attribution;
+transition prompts let players continue when they are ready.
 
 ## Level Environments
 
@@ -184,12 +220,15 @@ the design and evaluation decisions.
 
 - Four chronological programming scenarios with different interaction models.
 - Three difficulty stages in each level.
-- Punched-card selection and historically contextualized tasks in Level 1.
-- Contextual help panels and objective prompts.
-- Terminal-style output, typewriter text, generated code previews, and
-  simulated AI chat.
-- Scene transitions with period-image source attribution, fade effects,
-  button animations, and screen-shake feedback.
+- Punched-card selection and historical context in Level 1.
+- BASIC control-flow exercises and contextual historical notes in Level 2.
+- Java code-block assembly, live previews, and a simulated multi-platform
+  virtual-machine demonstration in Level 3.
+- Python teaching examples, prompt validation, animated copy/paste controls,
+  and execution/error feedback in Level 4.
+- Consistent, responsive help panels and contextual objectives.
+- Period introductions with image-source attribution, fade transitions,
+  typewriter text, button animations, and screen-shake feedback.
 - Accessibility support through an optional OpenDyslexic font for players with
   dyslexia.
 - Session statistics, including elapsed time, errors, and help usage.
