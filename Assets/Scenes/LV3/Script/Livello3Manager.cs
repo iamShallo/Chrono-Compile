@@ -249,14 +249,17 @@ public class Livello3Manager : MonoBehaviour
         switch (blocco)
         {
             case TipoBlocco.Vuoto: img.color = Color.white; txt.text = ""; break;
-            case TipoBlocco.InputA: img.color = new Color(0.2f, 0.6f, 1f); txt.text = "INPUT A"; break;
-            case TipoBlocco.InputB: img.color = new Color(0.2f, 0.6f, 1f); txt.text = "INPUT B"; break;
-            case TipoBlocco.Add: img.color = new Color(1f, 0.4f, 0.4f); txt.text = "ADD"; break;
-            case TipoBlocco.Output: img.color = new Color(0.2f, 0.8f, 0.2f); txt.text = "OUTPUT"; break;
-            case TipoBlocco.BivioY: img.color = new Color(0.6f, 0.2f, 0.8f); txt.text = "BIVIO Y"; break;
-            case TipoBlocco.LoopAnello: img.color = new Color(1f, 0.6f, 0f); txt.text = "LOOP"; break;
-            case TipoBlocco.Increment: img.color = new Color(1f, 0.8f, 0f); txt.text = "++"; break;
+            case TipoBlocco.InputA: img.color = new Color32(0, 145, 255, 255); txt.text = "INPUT A"; break;
+            case TipoBlocco.InputB: img.color = new Color32(0, 75, 235, 255); txt.text = "INPUT B"; break;
+            case TipoBlocco.Add: img.color = new Color32(255, 45, 70, 255); txt.text = "ADD"; break;
+            case TipoBlocco.Output: img.color = new Color32(0, 190, 85, 255); txt.text = "OUTPUT"; break;
+            case TipoBlocco.BivioY: img.color = new Color32(160, 45, 230, 255); txt.text = "BIVIO Y"; break;
+            case TipoBlocco.LoopAnello: img.color = new Color32(255, 105, 0, 255); txt.text = "LOOP"; break;
+            case TipoBlocco.Increment: img.color = new Color32(255, 195, 0, 255); txt.text = "++"; break;
         }
+
+        txt.color = blocco == TipoBlocco.Increment ? new Color32(35, 35, 35, 255) : Color.white;
+        txt.fontStyle = FontStyles.Bold;
     }
 
     void EvidenziaSlotDiGiallo(int indice)
@@ -749,7 +752,9 @@ public class Livello3Manager : MonoBehaviour
             yield return new WaitForSeconds(1f);
             yield break;
         }
-        yield return Livello2Manager.AnimazioneIngressoLivello.ScriviTestoDebriefing(testoDebriefing, fraseDebriefing);
+        yield return Livello2Manager.AnimazioneIngressoLivello.ScriviTestoDebriefing(
+            testoDebriefing,
+            GameLocalization.TraduciSeNecessario(fraseDebriefing));
         yield return Livello2Manager.AnimazioneIngressoLivello.AttendiContinuazione(testoDebriefing);
     }
 

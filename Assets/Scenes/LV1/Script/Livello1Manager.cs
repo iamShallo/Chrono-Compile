@@ -554,9 +554,11 @@ public class Livello1Manager : MonoBehaviour
 
         string schedaRichiesta = NomeScheda(IndiceSchedaRichiesta());
         if (indiceSchedaInserita < 0)
-            schermoTerminale.text = $"[LETTORE SCHEDE: VUOTO]\nIl computer non può elaborare i dati senza una scheda.\n\n> AZIONE: Premi SCHEDA, scegli {schedaRichiesta} e premi INSERIRE.";
+            schermoTerminale.text = GameLocalization.TraduciSeNecessario(
+                $"[LETTORE SCHEDE: VUOTO]\nIl computer non può elaborare i dati senza una scheda.\n\n> AZIONE: Premi SCHEDA, scegli {schedaRichiesta} e premi INSERIRE.");
         else
-            schermoTerminale.text = $"[SCHEDA NON RICONOSCIUTA]\n{NomeScheda(indiceSchedaInserita)} non è valida per questa fase.\n\n> AZIONE: Rimuovila e inserisci {schedaRichiesta}.";
+            schermoTerminale.text = GameLocalization.TraduciSeNecessario(
+                $"[SCHEDA NON RICONOSCIUTA]\n{NomeScheda(indiceSchedaInserita)} non è valida per questa fase.\n\n> AZIONE: Rimuovila e inserisci {schedaRichiesta}.");
     }
 
     void CreaInterfacciaScheda()
@@ -699,7 +701,7 @@ public class Livello1Manager : MonoBehaviour
         rect.anchoredPosition = posizione;
         rect.sizeDelta = dimensione;
         TextMeshProUGUI componenteTesto = elemento.GetComponent<TextMeshProUGUI>();
-        componenteTesto.text = testo;
+        componenteTesto.text = GameLocalization.TraduciSeNecessario(testo);
         componenteTesto.font = TMP_Settings.defaultFontAsset;
         componenteTesto.fontSize = grandezza;
         componenteTesto.color = Color.white;
@@ -744,7 +746,8 @@ public class Livello1Manager : MonoBehaviour
             return;
         indiceSchedaSelezionata = indiceSchedaMostrata;
         contornoAnteprimaScheda.enabled = true;
-        testoDettaglioScheda.text = $"{NomeScheda(indiceSchedaSelezionata)} selezionata. Premi INSERIRE per caricarla.";
+        testoDettaglioScheda.text = GameLocalization.TraduciSeNecessario(
+            $"{NomeScheda(indiceSchedaSelezionata)} selezionata. Premi INSERIRE per caricarla.");
         AggiornaStatoBottoneScheda();
     }
 
@@ -758,9 +761,9 @@ public class Livello1Manager : MonoBehaviour
         if (contornoAnteprimaScheda != null)
             contornoAnteprimaScheda.enabled = indiceSchedaSelezionata >= 0;
         if (testoDettaglioScheda != null)
-            testoDettaglioScheda.text = indiceSchedaSelezionata >= 0
+            testoDettaglioScheda.text = GameLocalization.TraduciSeNecessario(indiceSchedaSelezionata >= 0
                 ? $"{NomeScheda(indiceSchedaSelezionata)} selezionata. Premi INSERIRE per caricarla."
-                : $"Scheda {indiceSchedaMostrata + 1} di {schedePerforate.Length}: tocca l'immagine per selezionarla.";
+                : $"Scheda {indiceSchedaMostrata + 1} di {schedePerforate.Length}: tocca l'immagine per selezionarla.");
         AggiornaStatoBottoneScheda();
     }
 
@@ -788,7 +791,8 @@ public class Livello1Manager : MonoBehaviour
 
         if (indiceSchedaSelezionata < 0)
         {
-            testoDettaglioScheda.text = "Prima seleziona una scheda toccando la sua immagine.";
+            testoDettaglioScheda.text = GameLocalization.TraduciSeNecessario(
+                "Prima seleziona una scheda toccando la sua immagine.");
             return;
         }
 
@@ -798,9 +802,9 @@ public class Livello1Manager : MonoBehaviour
         AggiornaStatoBottoneScheda();
 
         bool corretta = indiceSchedaInserita == IndiceSchedaRichiesta();
-        testoDettaglioScheda.text = corretta
+        testoDettaglioScheda.text = GameLocalization.TraduciSeNecessario(corretta
             ? $"{NomeScheda(indiceSchedaInserita)} inserita. La macchina può leggere i dati."
-            : $"{NomeScheda(indiceSchedaInserita)} inserita, ma non è quella richiesta in questa fase.";
+            : $"{NomeScheda(indiceSchedaInserita)} inserita, ma non è quella richiesta in questa fase.");
         if (levaPower != null && levaPower.isOn)
         {
             if (corretta)

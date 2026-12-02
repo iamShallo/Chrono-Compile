@@ -18,6 +18,7 @@ public class Livello5Manager : MonoBehaviour
         Livello5Manager[] managerSulLivello = GetComponents<Livello5Manager>();
         if (managerSulLivello.Length > 0 && managerSulLivello[0] != this) return;
 
+        ImpostaImmagineFinaleLingua();
         MenuManager.ConfiguraTestoAccessibilitaCompatto(testoStatistiche);
         MenuManager.ConfiguraTestoAccessibilitaCompatto(testoAchievement);
         if (testoStatistiche != null) testoStatistiche.text = "";
@@ -32,7 +33,8 @@ public class Livello5Manager : MonoBehaviour
 
     IEnumerator MostraRisultatiAnimati()
     {
-        yield return StartCoroutine(MostraTestoProgressivamente(testoStatistiche, GameAnalytics.OttieniReportFinale()));
+        string reportStatistiche = GameLocalization.TraduciSeNecessario(GameAnalytics.OttieniReportFinale());
+        yield return StartCoroutine(MostraTestoProgressivamente(testoStatistiche, reportStatistiche));
 
         if (pannelloAchievement != null)
         {
@@ -42,7 +44,37 @@ public class Livello5Manager : MonoBehaviour
         }
 
         if (testoAchievement != null && testoAchievement != testoStatistiche)
-            yield return StartCoroutine(MostraTestoProgressivamente(testoAchievement, GameAnalytics.OttieniReportAchievementFinale()));
+        {
+            string reportAchievement = GameLocalization.TraduciSeNecessario(GameAnalytics.OttieniReportAchievementFinale());
+            yield return StartCoroutine(MostraTestoProgressivamente(testoAchievement, reportAchievement));
+        }
+    }
+
+    void ImpostaImmagineFinaleLingua()
+    {
+        Image[] immagini = FindObjectsByType<Image>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        Image immagineItaliana = null;
+        Image immagineInglese = null;
+        foreach (Image immagine in immagini)
+        {
+            if (immagine.gameObject.scene != gameObject.scene)
+                continue;
+
+            if (immagine.gameObject.name == "FineIt")
+                immagineItaliana = immagine;
+            else if (immagine.gameObject.name == "FineEng")
+                immagineInglese = immagine;
+        }
+
+        if (immagineItaliana == null || immagineInglese == null)
+        {
+            Debug.LogError("La scena Fine deve contenere le immagini UI FineIt e FineEng.", this);
+            return;
+        }
+
+        bool inglese = GameLocalization.IngleseAttivo;
+        immagineItaliana.gameObject.SetActive(!inglese);
+        immagineInglese.gameObject.SetActive(inglese);
     }
 
     IEnumerator MostraTestoProgressivamente(TextMeshProUGUI testo, string contenuto)

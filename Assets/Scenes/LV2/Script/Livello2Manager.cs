@@ -116,7 +116,9 @@ public class Livello2Manager : MonoBehaviour
             GameObject oggettoTesto = new GameObject("TestoPeriodoIngresso", typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
             oggettoTesto.transform.SetParent(pannelloTransizione.transform, false);
             testo = oggettoTesto.GetComponent<TextMeshProUGUI>();
-            testo.text = $"<size=70%>ARCHIVIO CRONOLOGICO // COORDINATA TEMPORALE</size>\n<b>PERIODO INDIVIDUATO</b>\n{descrizionePeriodo}";
+            string descrizioneTradotta = GameLocalization.TraduciSeNecessario(descrizionePeriodo);
+            testo.text = GameLocalization.TraduciSeNecessario(
+                $"<size=70%>ARCHIVIO CRONOLOGICO // COORDINATA TEMPORALE</size>\n<b>PERIODO INDIVIDUATO</b>\n{descrizioneTradotta}");
             testo.alignment = TextAlignmentOptions.Center;
             testo.fontSize = 27f;
             testo.color = Color.white;
@@ -139,7 +141,7 @@ public class Livello2Manager : MonoBehaviour
                 oggettoFonte = new GameObject("FonteFotoPeriodo", typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
                 oggettoFonte.transform.SetParent(pannelloTransizione.transform, false);
                 testoFonte = oggettoFonte.GetComponent<TextMeshProUGUI>();
-                testoFonte.text = $"Fonte immagine: {fonteFotoPeriodo}";
+                testoFonte.text = GameLocalization.TraduciSeNecessario($"Fonte immagine: {fonteFotoPeriodo}");
                 testoFonte.alignment = TextAlignmentOptions.Right;
                 testoFonte.fontSize = 17f;
                 testoFonte.color = new Color(0.65f, 0.65f, 0.65f, 0f);
@@ -245,7 +247,7 @@ public class Livello2Manager : MonoBehaviour
             if (avviso == null)
                 yield break;
 
-            avviso.text = messaggio;
+            avviso.text = GameLocalization.TraduciSeNecessario(messaggio);
             avviso.gameObject.SetActive(true);
             Color coloreOriginale = avviso.color;
             while (Mouse.current == null || !Mouse.current.leftButton.wasPressedThisFrame)
@@ -273,7 +275,7 @@ public class Livello2Manager : MonoBehaviour
             oggettoAvviso.transform.SetParent(genitoreAvviso, false);
             oggettoAvviso.transform.SetAsLastSibling();
             TextMeshProUGUI avviso = oggettoAvviso.GetComponent<TextMeshProUGUI>();
-            avviso.text = "CLICCA PER CONTINUARE";
+            avviso.text = GameLocalization.TraduciSeNecessario("CLICCA PER CONTINUARE");
             avviso.font = testoDebriefing.font;
             avviso.fontSharedMaterial = testoDebriefing.fontSharedMaterial;
             avviso.fontSize = testoDebriefing.fontSize * 0.8f;
@@ -311,6 +313,7 @@ public class Livello2Manager : MonoBehaviour
             if (testo == null)
                 yield break;
 
+            testo.text = GameLocalization.TraduciSeNecessario(testo.text);
             testo.ForceMeshUpdate();
             int caratteriTotali = testo.textInfo.characterCount;
             testo.maxVisibleCharacters = 0;
@@ -338,6 +341,7 @@ public class Livello2Manager : MonoBehaviour
             if (testo == null)
                 yield break;
 
+            contenuto = GameLocalization.TraduciSeNecessario(contenuto);
             testo.text = "";
             foreach (char carattere in contenuto)
             {

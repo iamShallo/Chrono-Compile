@@ -1,0 +1,829 @@
+using System.Collections.Generic;
+using TMPro;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+
+public sealed class GameLocalization : MonoBehaviour
+{
+    const string ChiaveLingua = "game_language_english";
+    static GameLocalization istanza;
+
+    readonly Dictionary<TMP_Text, string> testiOriginali = new Dictionary<TMP_Text, string>();
+    readonly Dictionary<TMP_Text, string> testiApplicati = new Dictionary<TMP_Text, string>();
+    readonly Dictionary<Text, string> testiLegacyOriginali = new Dictionary<Text, string>();
+    readonly Dictionary<Text, string> testiLegacyApplicati = new Dictionary<Text, string>();
+    Button bottoneLingua;
+    TMP_Text[] testiTmp = System.Array.Empty<TMP_Text>();
+    Text[] testiLegacy = System.Array.Empty<Text>();
+    float prossimaScansione;
+    float prossimaPulizia;
+    bool linguaApplicata;
+    bool ultimaLinguaInglese;
+
+    static readonly Dictionary<string, string> Traduzioni = new Dictionary<string, string>
+    {
+        { "Torna al Menù", "Back to Menu" },
+        { "ESCI DAL GIOCO", "QUIT GAME" },
+        { "Presente", "Present" },
+        { "FORM", "FORM" },
+        { "LIVELLI", "LEVELS" },
+        { "ACHIEVEMENT", "ACHIEVEMENTS" },
+        { "Anni 90", "1990s" },
+        { "Anni 60-70", "1960s-70s" },
+        { "Anni 40-50", "1940s-50s" },
+        { "Anni 40 — Nel silenzio delle sale di calcolo, i primi computer elettronici occupano intere stanze. È qui che il futuro inizia a prendere forma.", "1940s — In the silence of computing rooms, the first electronic computers fill entire rooms. This is where the future begins to take shape." },
+        { "Anni 60 — La corsa verso il futuro accelera: i computer entrano nei laboratori e la programmazione diventa il linguaggio di una nuova epoca.", "1960s — The race toward the future accelerates: computers enter laboratories and programming becomes the language of a new era." },
+        { "Anni 80 — La macchina del tempo arriva sulle scrivanie: il personal computer avvicina la potenza dell'informatica a una generazione intera.", "1980s — The time machine arrives on desks: the personal computer brings computing power to an entire generation." },
+        { "Presente — Il viaggio raggiunge il nostro tempo: la tecnologia è ovunque e il linguaggio naturale diventa la nuova interfaccia tra mente e macchina.", "Present — The journey reaches our time: technology is everywhere, and natural language becomes the new interface between mind and machine." },
+        { "INIZIA PARTITA", "START GAME" },
+        { "FONT DSA", "DYSLEXIA FONT" },
+        { "VAI AL FORM", "OPEN THE FORM" },
+        { "TORNA AL MENU", "BACK TO MENU" },
+        { "Invia", "Send" },
+        { "Utente", "User" },
+        { "IA locale", "Local AI" },
+        { "SISTEMA", "SYSTEM" },
+        { "Copia", "Copy" },
+        { "Incolla", "Paste" },
+        { "Enter text...", "Enter a prompt..." },
+        { "Es. Somma due numeri: 5 e 3", "e.g. Add two numbers: 5 and 3" },
+        { "Es. Dividi 10 per 0 e gestisci l'errore", "e.g. Divide 10 by 0 and handle the error" },
+        { "Es. Stampa i numeri con un ciclo fino a 10", "e.g. Print numbers in a loop up to 10" },
+        { "CLICCA PER CONTINUARE", "CLICK TO CONTINUE" },
+        { "CLICCA PER SALTO TEMPORALE", "CLICK TO START THE TIME JUMP" },
+        { "LETTORE DI SCHEDE PERFORATE", "PUNCHED CARD READER" },
+        { "Usa le frecce per sfogliare. Tocca la scheda per selezionarla, poi premi INSERIRE.", "Use the arrows to browse. Click a card to select it, then press INSERT." },
+        { "CHIUDI", "CLOSE" },
+        { "LETTORE DI SCHEDE: VUOTO", "CARD READER: EMPTY" },
+        { "DISPLAY: ONLINE", "DISPLAY: ONLINE" },
+        { "SELEZIONA UNA SCHEDA", "SELECT A CARD" },
+        { "Nessuna scheda selezionata.", "No card selected." },
+        { "Nessuna scheda inserita.", "No card inserted." },
+        { "Premi la scheda per selezionarla.", "Click a card to select it." },
+        { "selezionata.", "selected." },
+        { "Premi INSERIRE per caricarla.", "Press INSERT to load it." },
+        { "Premi RIMUOVI SCHEDA per rimuoverla.", "Press REMOVE CARD to remove it." },
+        { "inserita correttamente.", "inserted successfully." },
+        { "non è la scheda richiesta.", "is not the required card." },
+        { "La scheda inserita non corrisponde alla fase corrente.", "The inserted card does not match the current phase." },
+        { "Apri SCHEDA e inserisci quella corretta.", "Open CARD and insert the correct one." },
+        { "Apri SCHEDA per selezionare la scheda richiesta.", "Open CARD to select the required card." },
+        { "Tocca la scheda per selezionarla.", "Click the card to select it." },
+        { "Scheda 1 di 3: tocca l'immagine per selezionarla.", "Card 1 of 3: click the image to select it." },
+        { "Scheda 2 di 3: tocca l'immagine per selezionarla.", "Card 2 of 3: click the image to select it." },
+        { "Scheda 3 di 3: tocca l'immagine per selezionarla.", "Card 3 of 3: click the image to select it." },
+        { "SCHEDA SOMMA", "ADDITION CARD" },
+        { "SCHEDA INTERMEDIA", "INTERMEDIATE CARD" },
+        { "SCHEDA LOOP", "LOOP CARD" },
+        { "Inserisci una scheda per continuare.", "Insert a card to continue." },
+        { "Premi INSERIRE per continuare.", "Press INSERT to continue." },
+        { "La scheda è stata inserita.", "The card has been inserted." },
+        { "Attendi il completamento della transizione.", "Wait for the transition to complete." },
+        { "ARCHIVIO CRONOLOGICO // COORDINATA TEMPORALE", "CHRONOLOGICAL ARCHIVE // TIME COORDINATE" },
+        { "PERIODO INDIVIDUATO", "PERIOD IDENTIFIED" },
+        { "Fonte immagine", "Image source" },
+        { "AVVISO: font dislessia attivato.", "NOTICE: dyslexia font enabled." },
+        { "AVVISO: font dislessia disattivato.", "NOTICE: dyslexia font disabled." },
+        { "Font dislessia attivato", "Dyslexia font enabled" },
+        { "Font dislessia disattivato", "Dyslexia font disabled" },
+
+        { "OBIETTIVO 1: ENIAC - RICOSTRUZIONE DIDATTICA\nInserisci la scheda dati SchedaSomma. Accendi POWER, carica A=12 e B=5, aziona PROCESS e stampa il risultato 17.", "OBJECTIVE 1: ENIAC - EDUCATIONAL RECONSTRUCTION\nInsert the SchedaSomma data card. Turn on POWER, load A=12 and B=5, activate PROCESS, and print the result: 17." },
+        { "OBIETTIVO 2: PROGRAMMA IN MEMORIA\nInserisci la scheda-guida SchedaIntermedia. Carica A e B e aziona PROCESS per eseguire LOAD/ADD/STORE/STOP in forma mnemonica.", "OBJECTIVE 2: STORED PROGRAM\nInsert the SchedaIntermedia guide card. Load A and B, then activate PROCESS to run LOAD/ADD/STORE/STOP as mnemonics." },
+        { "OBIETTIVO 3: RIPETIZIONE MANUALE\nInserisci SchedaLoop. Ripeti tre volte LOAD CONT., ADD 5, PROCESS e OUTPUT. Totali parziali: 5, 10, 15.", "OBJECTIVE 3: MANUAL REPETITION\nInsert SchedaLoop. Repeat LOAD CONT., ADD 5, PROCESS, and OUTPUT three times. Running totals: 5, 10, 15." },
+        { "FASE 1 - ENIAC\n\nCOME COMPLETARE L'ATTIVITA':\nApri SCHEDA, seleziona la scheda dati dell'esercizio (SchedaSomma) e premi INSERIRE. Accendi POWER, carica INPUT A e INPUT B, aziona PROCESS e poi OUTPUT. Il risultato è 17, stampato su una scheda perforata.\n\nCONTESTO STORICO E SEMPLIFICAZIONE:\nL'ENIAC veniva configurato collegando cavi e impostando interruttori; le schede perforate potevano essere usate per dati e risultati. Nel gioco i comandi rappresentano l'operazione, ma i collegamenti fisici non sono simulati. Il lettore e la scheda scelta sono ausili didattici.", "PHASE 1 - ENIAC\n\nHOW TO COMPLETE THE TASK:\nOpen CARD, select the exercise data card (SchedaSomma), and press INSERT. Turn on POWER, load INPUT A and INPUT B, activate PROCESS, then OUTPUT. The result is 17, printed on a punched card.\n\nHISTORICAL CONTEXT AND SIMPLIFICATION:\nThe ENIAC was configured by connecting cables and setting switches; punched cards could be used for data and results. In this game, the controls represent the operation, but the physical wiring is not simulated. The reader and selected card are educational aids." },
+        { "FASE 2 - PROGRAMMA IN MEMORIA\n\nCOME COMPLETARE L'ATTIVITA':\nApri SCHEDA, seleziona la scheda-guida dell'esercizio (SchedaIntermedia) e premi INSERIRE. Carica i dati con LOAD A e ADD B, poi attiva PROCESS. Il modello esegue LOAD A, ADD B, STORE R e STOP.\n\nCONTESTO STORICO E SEMPLIFICAZIONE:\nIl Manchester Baby dimostrò il programma conservato in memoria insieme ai dati. Qui la scheda selezionata è un ausilio del gioco, non il supporto storico usato dal Baby; le istruzioni sono mnemoniche semplificate.", "PHASE 2 - STORED PROGRAM\n\nHOW TO COMPLETE THE TASK:\nOpen CARD, select the exercise guide card (SchedaIntermedia), and press INSERT. Load the data with LOAD A and ADD B, then activate PROCESS. The model runs LOAD A, ADD B, STORE R, and STOP.\n\nHISTORICAL CONTEXT AND SIMPLIFICATION:\nThe Manchester Baby demonstrated a program stored in memory alongside data. Here, the selected card is a game aid, not the historical medium used by the Baby; the instructions are simplified mnemonics." },
+        { "FASE 3 - RIPETIZIONE MANUALE\n\nCOME COMPLETARE L'ATTIVITA':\nInserisci SchedaLoop. Ripeti tre volte LOAD CONT., ADD 5, PROCESS e OUTPUT. I totali parziali sono 5, 10 e 15.\n\nCONTESTO STORICO E SEMPLIFICAZIONE:\nLe istruzioni di salto permettevano ai programmi memorizzati di ripetere sequenze. In questo gioco la ripetizione è attivata manualmente: la scheda è un supporto didattico, non un nastro perforato storico né un programma eseguito automaticamente.", "PHASE 3 - MANUAL REPETITION\n\nHOW TO COMPLETE THE TASK:\nInsert SchedaLoop. Repeat LOAD CONT., ADD 5, PROCESS, and OUTPUT three times. The running totals are 5, 10, and 15.\n\nHISTORICAL CONTEXT AND SIMPLIFICATION:\nJump instructions allowed stored programs to repeat sequences. In this game, repetition is triggered manually: the card is an educational aid, not a historical punched tape or an automatically executed program." },
+
+        { "CLICCA PER ELIMINARE", "CLICK TO REMOVE" },
+        { "REFACTOR IN IF/ELSE", "REFACTOR AS IF/ELSE" },
+        { "REFACTOR IN FOR LOOP", "REFACTOR AS FOR LOOP" },
+        { "> ANALISI: Il flusso salta a fine programma senza motivo (tic dell'epoca).\n> AZIONE RICHIESTA: Rimuovere il salto superfluo.", "> ANALYSIS: Execution jumps to the end of the program for no reason (a quirk of the era).\n> REQUIRED ACTION: Remove the unnecessary jump." },
+        { "> ANALISI: Seguire la logica richiede salti mentali su e giu' per il file.\n> AZIONE RICHIESTA: Imporre blocco logico IF/ELSE.", "> ANALYSIS: Following the logic requires mentally jumping up and down the file.\n> REQUIRED ACTION: Use an IF/ELSE logic block." },
+        { "> ANALISI: Inizializzazione, condizione e incremento sono sparsi ovunque.\n> AZIONE RICHIESTA: Compattare nel costrutto moderno FOR.", "> ANALYSIS: Initialization, condition, and increment are scattered throughout the code.\n> REQUIRED ACTION: Condense them into a modern FOR construct." },
+        { "> ELIMINAZIONE IN CORSO...\n> La macchina ora sa scorrere il codice verso il basso naturalmente.", "> REMOVAL IN PROGRESS...\n> The machine can now read the code naturally from top to bottom." },
+        { "> SUCCESSO: Flusso lineare ripristinato. Numeri di riga obsoleti rimossi.", "> SUCCESS: Linear flow restored. Obsolete line numbers removed." },
+        { "> APPLICAZIONE 'PROGRAMMAZIONE STRUTTURATA' (Edsger Dijkstra, 1968)...", "> APPLYING 'STRUCTURED PROGRAMMING' (Edsger Dijkstra, 1968)..." },
+        { "> SUCCESSO: Logica organizzata nei rami IF/ELSE. Il codice ora e' leggibile.", "> SUCCESS: Logic organized into IF/ELSE branches. The code is now readable." },
+        { "> RACCOLTA VARIABILI: Incapsulamento di Inizializzazione, Condizione e Incremento...", "> GATHERING VARIABLES: Encapsulating initialization, condition, and increment..." },
+        { "> RIVOLUZIONE COMPLETATA: 6 righe di Spaghetti Code ridotte a 3 righe eleganti.\n> L'era del GOTO e' finita.", "> REVOLUTION COMPLETE: six lines of spaghetti code reduced to three clean lines.\n> The GOTO era is over." },
+        { "> STRUTTURA DEL PROGRAMMA COMPLETATA. SISTEMA STABILE.\n> <color=#00FF66>PREMI SUBMIT PER AVVIARE IL SALTO TEMPORALE.</color>", "> PROGRAM STRUCTURE COMPLETE. SYSTEM STABLE.\n> <color=#00FF66>PRESS SUBMIT TO START THE TIME JUMP.</color>" },
+
+        { "OBIETTIVO 1: WORA\nIncastra i blocchi (A, B, Calcolo, Stampa). Controlla il codice Java autogenerato e premi INVIO per il test OS.", "OBJECTIVE 1: WORA\nArrange the blocks (A, B, Calculate, Print). Check the generated Java code and press ENTER to run the OS test." },
+        { "OBIETTIVO 2: BIVIO LOGICO\nScegli il blocco a Y per indicare visivamente la ramificazione del programma. Premi INVIO.", "OBJECTIVE 2: LOGIC BRANCH\nChoose the Y-shaped block to show the program branching. Press ENTER." },
+        { "OBIETTIVO 3: LOOP & SCOPE\nUtilizza il blocco LOOP per racchiudere le operazioni iterative al suo interno. Premi INVIO.", "OBJECTIVE 3: LOOP & SCOPE\nUse the LOOP block to enclose the iterative operations. Press ENTER." },
+        { "> JVM READY.\n> Assembla la sequenza base. Usa il tasto INVIO per compilare e testare.", "> JVM READY.\n> Assemble the basic sequence. Press ENTER to compile and test." },
+        { "> JVM READY.\n> Gestisci l'eccezione con il BIVIO Y. Premi INVIO per il test multi-piattaforma.", "> JVM READY.\n> Handle the exception with the Y BRANCH. Press ENTER for the cross-platform test." },
+        { "> JVM READY.\n> Chiudi la logica nello SCOPE del LOOP. Premi INVIO per il test finale.", "> JVM READY.\n> Keep the logic inside the LOOP SCOPE. Press ENTER for the final test." },
+        { "CARICAMENTO VM...", "LOADING VM..." },
+        { "AMBIENTE PRONTO", "ENVIRONMENT READY" },
+        { "COMPILAZIONE\nRIUSCITA", "BUILD\nSUCCEEDED" },
+        { "> ESECUZIONE COMPLETATA.\n> Output pronto; avvio della dimostrazione JVM (simulata) tra pochi secondi.", "> EXECUTION COMPLETE.\n> Output ready; starting the simulated JVM demonstration in a few seconds." },
+        { "> DIMOSTRAZIONE JVM (SIMULATA)\n> [1/3] Ambiente Windows.", "> SIMULATED JVM DEMONSTRATION\n> [1/3] Windows environment." },
+        { "> Ambiente Windows: OK.\n> [2/3] Ambiente macOS.", "> Windows environment: OK.\n> [2/3] macOS environment." },
+        { "> Ambiente macOS: OK.\n> [3/3] Ambiente Linux.", "> macOS environment: OK.\n> [3/3] Linux environment." },
+        { "> DIMOSTRAZIONE MULTIPIATTAFORMA COMPLETATA.\n> Le finestre dei sistemi operativi sono una rappresentazione didattica.", "> CROSS-PLATFORM DEMONSTRATION COMPLETE.\n> The operating system windows are an educational visualization." },
+        { "> MODULO ANNI '90 COMPLETATO CON SUCCESSO.\n> <color=#00FF66>PREMI SUBMIT PER CONCLUDERE LA SIMULAZIONE.</color>", "> 1990s MODULE COMPLETED SUCCESSFULLY.\n> <color=#00FF66>PRESS SUBMIT TO END THE SIMULATION.</color>" },
+        { "> ACCESSO NEGATO.\n> Devi completare e verificare (INVIO) tutte le fasi prima di procedere al salto temporale.", "> ACCESS DENIED.\n> Complete and verify (ENTER) every phase before proceeding with the time jump." },
+        { "> INIZIALIZZAZIONE SALTO TEMPORALE...\n> RITORNO AL PRESENTE IN CORSO.", "> INITIALIZING TIME JUMP...\n> RETURNING TO THE PRESENT." },
+
+        { "MANUALE ANNI '90 - FASE 1 (La Java Virtual Machine)\n\nGUIDA:\nClicca sugli slot vuoti e componi visivamente la sequenza. Il codice Java si aggiornerà in automatico!\n\nCENNI STORICI:\nNel 1995, Sun Microsystems lanciò Java. Il segreto del motto WORA (Write Once, Run Anywhere) era il compilatore: non traduceva in linguaggio macchina specifico, ma in 'Bytecode'. Una 'Virtual Machine' installata su ogni PC leggeva questo bytecode e lo eseguiva al volo, che fosse un PC Windows, un Mac o un terminale Linux!", "1990s MANUAL - PHASE 1 (The Java Virtual Machine)\n\nGUIDE:\nClick empty slots to assemble the sequence visually. The Java code updates automatically!\n\nHISTORICAL NOTE:\nIn 1995, Sun Microsystems released Java. The secret behind WORA (Write Once, Run Anywhere) was the compiler: it produced bytecode rather than machine code for a specific computer. A virtual machine on each PC interpreted that bytecode, whether it was running Windows, macOS, or Linux." },
+        { "MANUALE ANNI '90 - FASE 2 (Visual Branching ed Eccezioni)\n\nGUIDA:\nScegli il blocco 'BIVIO Y' per far ramificare il codice in due percorsi.\n\nCENNI STORICI:\nCon la diffusione delle Interfacce Grafiche (GUI), il codice non scorreva più solo dall'alto al basso. I programmi dovevano reagire agli eventi dell'utente. Il branching diventa fondamentale per gestire le eccezioni (come i blocchi Try/Catch), catturando gli errori prima che il programma vada in crash.", "1990s MANUAL - PHASE 2 (Visual Branching and Exceptions)\n\nGUIDE:\nChoose the 'Y BRANCH' block to split the code into two paths.\n\nHISTORICAL NOTE:\nAs graphical user interfaces (GUIs) spread, code no longer ran only from top to bottom. Programs had to respond to user events. Branching became essential for handling exceptions (such as with Try/Catch blocks) and catching errors before the program crashed." },
+        { "MANUALE ANNI '90 - FASE 3 (Visual Loop e Scope)\n\nGUIDA:\nScegli il blocco 'LOOP'. Assicurati di inserire l'operazione e l'incremento del contatore al suo interno.\n\nCENNI STORICI:\nL'approccio a blocchi visivi introduce fisicamente il concetto di 'Scope' (l'ambito di visibilità). Le parentesi graffe { } in Java, così come la cornice grafica del blocco Loop, creano un ambiente chiuso e protetto per le variabili. Un concetto che ispirerà profondamente gli ambienti educativi moderni.", "1990s MANUAL - PHASE 3 (Visual Loops and Scope)\n\nGUIDE:\nChoose the 'LOOP' block. Make sure the operation and counter increment are inside it.\n\nHISTORICAL NOTE:\nVisual blocks make the concept of scope explicit. Java's curly braces, like the visual frame around a loop block, create a closed area for variables. This idea would strongly influence modern educational environments." },
+
+        { "OBIETTIVO 1: LA SINTASSI SCOMPARE\nUsa il linguaggio naturale per chiedere all'IA di fare la SOMMA di DUE numeri.", "OBJECTIVE 1: SYNTAX DISAPPEARS\nUse natural language to ask the AI to ADD TWO numbers." },
+        { "OBIETTIVO 2: GLI EDGE CASES\nChiedi una DIVISIONE. Attenzione: se non specifichi di gestire l'ERRORE (zero), l'IA crasherà.", "OBJECTIVE 2: EDGE CASES\nAsk for a DIVISION. If you don't specify how to handle the ZERO error, the program will crash." },
+        { "OBIETTIVO 3: L'AMBIGUITÀ\nChiedi un CICLO FOR. Specifica un limite quantitativo (es. 10) o finirai in un loop infinito.", "OBJECTIVE 3: AMBIGUITY\nAsk for a FOR LOOP. Specify a numeric limit (e.g. 10), or the loop may run forever." },
+        { "Certamente, ecco il codice Python per eseguire un'addizione di due variabili:", "Sure, here's a complete Python program that adds two values:" },
+        { "Hai chiesto una somma, ma il tuo prompt è ambiguo. Quanti numeri devo sommare? Specifica 'due numeri'.", "You asked for a sum, but the prompt is ambiguous. How many numbers should I add? Specify 'two numbers'." },
+        { "Non posso aiutarti su questo ora. Il tuo obiettivo attuale è generare una funzione di **somma**.", "I can't help with that yet. Your current objective is to generate an addition program." },
+        { "Ottima richiesta. Ho generato il codice includendo il blocco Try/Except per gestire la divisione per zero in sicurezza.", "Good request. The generated program includes a try/except block to safely handle division by zero." },
+        { "Ecco una funzione base per la divisione:", "Here is a basic division program:" },
+        { "Restiamo concentrati. Per favore, chiedimi di eseguire una **divisione**.", "Let's stay focused. Ask me to perform a division." },
+        { "Perfetto. Ho creato un ciclo con un limite quantitativo preciso, in modo da evitare sovraccarichi.", "Done. I created a loop with a precise numeric limit to avoid runaway execution." },
+        { "Non hai specificato un limite numerico. Mostro il codice generato, ma l'interprete bloccherà il ciclo infinito senza eseguirlo.", "You didn't specify a numeric limit. I'll show the generated code, but the interpreter will block the infinite loop before running it." },
+        { "Ho bisogno che tu specifichi chiaramente la generazione di un **ciclo** o un loop.", "Please clearly ask me to generate a loop." },
+        { "> ERRORE: assegna i pulsanti Copia e Incolla nel manager Livello 4.", "> ERROR: assign the Copy and Paste buttons in the Level 4 manager." },
+        { "> CODICE AGGIUNTO ALLA CRONOLOGIA.\n> PREMI COPIA, POI INCOLLA PER ESEGUIRLO.", "> CODE ADDED TO THE CHAT HISTORY.\n> PRESS COPY, THEN PASTE TO RUN IT." },
+        { "> CODICE COPIATO DALLA CRONOLOGIA.\n> PREMI INCOLLA PER TRASFERIRLO E AVVIARE IL TEST.", "> CODE COPIED FROM CHAT HISTORY.\n> PRESS PASTE TO TRANSFER IT AND START THE TEST." },
+        { "> INCOLLO DEL CODICE NEL PANNELLO COMPILAZIONE...", "> PASTING CODE INTO THE BUILD PANEL..." },
+        { "> CODICE INCOLLATO.\n> CONTROLLO IN CORSO...", "> CODE PASTED.\n> CHECKING..." },
+        { "> INCOLLA NEL CAMPO CODICE:", "> PASTING INTO CODE FIELD:" },
+        { "> PREMI COPIA E POI INCOLLA PER AVVIARE IL TEST.", "> PRESS COPY, THEN PASTE TO START THE TEST." },
+        { "> PANNELLO COMPILAZIONE\n> Validazione Python didattica in corso...", "> BUILD PANEL\n> Validating the educational Python program..." },
+        { "> python programma.py\n> OUTPUT:", "> python program.py\n> OUTPUT:" },
+        { "\n> OBIETTIVO NON SUPERATO: specifica tutti i vincoli richiesti.", "\n> OBJECTIVE NOT MET: specify all required constraints." },
+        { "\n> ESECUZIONE COMPLETATA CON SUCCESSO.", "\n> EXECUTION COMPLETED SUCCESSFULLY." },
+        { "> COMPILAZIONE/ESECUZIONE: ERRORE\n>", "> BUILD/RUN ERROR\n>" },
+        { "Simulazione completata. La programmazione è passata dalla scrittura del codice al Prompt Engineering.\nPremi SUBMIT per terminare.", "Simulation complete. Programming has moved from writing code to prompt engineering.\nPress SUBMIT to finish." },
+        { "> ACCESSO NEGATO. Completa tutti i prompt prima di procedere.", "> ACCESS DENIED. Complete all prompts before continuing." },
+        { "> SALVATAGGIO PROGRESSI...\n> USCITA DALLA SIMULAZIONE IN CORSO.", "> SAVING PROGRESS...\n> EXITING THE SIMULATION." },
+        { "MANUALE 2020+ - FASE 1 (La fine della sintassi)\n\nGUIDA:\nUsa il linguaggio naturale per chiedere la risoluzione del problema. Non preoccuparti del codice.\n\nANALISI COGNITIVA:\nIn questa era, i Large Language Models (LLM) come ChatGPT o Gemini hanno azzerato il 'Carico Cognitivo Estraneo' (ricordarsi punti e virgola o parole chiave di sistema). L'attenzione si sposta interamente sul problema logico.", "2020s MANUAL - PHASE 1 (The End of Syntax)\n\nGUIDE:\nUse natural language to ask for a solution. Don't worry about the code.\n\nCOGNITIVE ANALYSIS:\nIn this era, large language models (LLMs) such as ChatGPT and Gemini reduce the extraneous cognitive load of remembering semicolons and keywords. Attention shifts to the logic of the problem." },
+        { "MANUALE 2020+ - FASE 2 (L'invisibilità dell'Edge Case)\n\nGUIDA:\nChiedi all'IA di dividere, ma ricordale espressamente cosa fare in caso di errore.\n\nANALISI COGNITIVA:\nL'IA è condiscendente. Se le chiedi una funzione base, te la dà, omettendo la sicurezza del codice. Il 'Carico Cognitivo Intrinseco' (la difficoltà reale del problema) ora consiste nel prevedere gli errori e comunicarli alla macchina in anticipo.", "2020s MANUAL - PHASE 2 (The Invisible Edge Case)\n\nGUIDE:\nAsk the AI to divide, and explicitly tell it what to do if an error occurs.\n\nCOGNITIVE ANALYSIS:\nA basic request may produce basic code that omits safeguards. The intrinsic cognitive load—the actual difficulty of the problem—now includes anticipating errors and communicating them to the machine in advance." },
+        { "MANUALE 2020+ - FASE 3 (Il Prompt Engineering)\n\nGUIDA:\nDefinisci vincoli esatti per il ciclo iterativo, inserendo numeri o limiti.\n\nANALISI COGNITIVA:\nIl linguaggio naturale è ambiguo, mentre il codice era deterministico. La sfida suprema del programmatore moderno (Prompt Engineer) è usare l'italiano o l'inglese con la stessa precisione chirurgica che si usava per il C++ o il Java, per non far deragliare l'AI.", "2020s MANUAL - PHASE 3 (Prompt Engineering)\n\nGUIDE:\nSet exact constraints for the loop, including numbers or limits.\n\nCOGNITIVE ANALYSIS:\nNatural language is ambiguous, while code is deterministic. The modern programmer's challenge is to use natural language with the precision once required for C++ or Java, so the AI stays on track." },
+
+        { "GOTO eliminato", "GOTO removed" },
+        { "Codice strutturato", "Structured code" },
+        { "Ciclo FOR", "FOR loop" },
+        { "Pipeline compilata", "Pipeline compiled" },
+        { "Bivio multi-piattaforma", "Cross-platform branch" },
+        { "Loop nello scope", "Loop in scope" },
+        { "Somma richiesta", "Addition requested" },
+        { "Errore gestito", "Error handled" },
+        { "Loop specificato", "Loop specified" },
+        { "Il fulmine ha paura", "The lightning is afraid" },
+        { "GOTO supersonico", "Supersonic GOTO" },
+        { "Compilatore indemoniato", "Demon compiler" },
+        { "Prompt telepatico", "Telepathic prompt" },
+        { "Panico da interruttore", "Switch panic" },
+        { "GOTO? Mai visto", "GOTO? Never heard of it" },
+        { "Loop mentale", "Mind loop" },
+        { "Zero assoluto", "Absolute zero" },
+        { "Errore 404: pazienza non trovata", "Error 404: patience not found" },
+        { "Bug magnete", "Bug magnet" },
+        { "Manuale? Mai aperto", "Manual? Never opened" },
+        { "Compilatore zen", "Zen compiler" },
+        { "Attiva correttamente status, power, input, processo e output.", "Correctly activate status, power, input, process, and output." },
+        { "Imposta le leve nell'ordine corretto per eseguire il salto condizionato.", "Set the levers in the correct order to execute the conditional jump." },
+        { "Completa tutte le fasi hardware del livello 1.", "Complete all hardware phases in Level 1." },
+        { "Riscrivi il programma senza usare istruzioni GOTO.", "Rewrite the program without using GOTO instructions." },
+        { "Completa il programma con una struttura chiara e leggibile.", "Complete the program with a clear, readable structure." },
+        { "Usa un ciclo FOR funzionante per risolvere la fase.", "Use a working FOR loop to complete the phase." },
+        { "Completa la fase della pipeline senza lasciare istruzioni incomplete.", "Complete the pipeline phase without leaving incomplete instructions." },
+        { "Scegli il percorso compatibile con la piattaforma richiesta.", "Choose the path compatible with the required platform." },
+        { "Risolvi il loop mantenendo tutte le istruzioni nel loro scope.", "Solve the loop while keeping all instructions within their scope." },
+        { "Inserisci il valore richiesto e completa la fase di somma.", "Enter the required value and complete the addition phase." },
+        { "Gestisci correttamente l'errore di divisione per zero.", "Handle the division-by-zero error correctly." },
+        { "Specifica e completa il loop richiesto dal prompt.", "Specify and complete the loop requested by the prompt." },
+        { "Completa il livello senza usare il manuale: il GOTO non sapra' mai che esisti.", "Complete the level without using the manual: GOTO will never know you were here." },
+        { "Completa il livello dopo aver commesso almeno un errore con le leve.", "Complete the level after making at least one lever error." },
+        { "Completa il livello dopo aver commesso almeno 3 errori: il loop e' nella tua testa.", "Complete the level after making at least three errors: the loop is in your head." },
+        { "Completa il livello dopo aver provocato almeno un errore di divisione per zero.", "Complete the level after triggering at least one division-by-zero error." },
+        { "Commetti il tuo primo errore: anche il computer ha bisogno di presentazioni.", "Make your first mistake: even the computer needs an introduction." },
+        { "Accumula 5 errori tipici tra leve, codice e prompt. Il bug ormai ti riconosce.", "Accumulate five typical errors across levers, code, and prompts. The bug knows you by now." },
+        { "Completa tutti i livelli senza aprire neanche una volta il manuale Help.", "Complete every level without opening the Help manual." },
+        { "Completa tutti i livelli senza commettere errori. La calma e' una feature.", "Complete every level without making a mistake. Calm is a feature." },
+        { "ottenuti", "unlocked" },
+        { "mancante", "locked" },
+        { "ACHIEVEMENT SBLOCCATO", "ACHIEVEMENT UNLOCKED" },
+        { "Achievement speciali", "Special achievements" },
+        { "Speciali e un po' assurdi", "Special and slightly ridiculous" },
+        { "COME OTTENERLI", "HOW TO UNLOCK THEM" },
+        { "La tua prossima sfida ti aspetta: torna al menù e scopri come sbloccare nuovi achievement!", "Your next challenge awaits: return to the menu to discover how to unlock more achievements!" },
+        { "Completa il livello in massimo 90 secondi.", "Complete the level in 90 seconds or less." },
+        { "Completa il livello: questo achievement e' sempre ottenibile.", "Complete the level: this achievement is always available." },
+        { "REPORT TEMPORALE DI MISSIONE:", "MISSION TIME REPORT:" },
+        { "Tempo totale:", "Total time:" },
+        { "Anomalie/Errori generati:", "Anomalies/Errors generated:" },
+        { "Consultazioni Manuale (Help):", "Manual consultations (Help):" },
+        { "Livello ", "Level " },
+        { "MISSIONE COMPLETATA", "MISSION COMPLETE" },
+        { "Fonte immagine:", "Image source:" },
+        { "Clicca per continuare", "Click to continue" },
+        { "NESSUNA SCHEDA", "NO CARD" },
+        { "SchedaSomma", "AdditionCard" },
+        { "SchedaIntermedia", "IntermediateCard" },
+        { "SchedaLoop", "LoopCard" },
+        { "selezionata. Premi INSERIRE per caricarla.", "selected. Press INSERT to load it." },
+        { "inserita. La macchina può leggere i dati.", "inserted. The machine can read its data." },
+        { "inserita, ma non è quella richiesta in questa fase.", "inserted, but it is not the card required for this phase." },
+        { "Prima seleziona una scheda toccando la sua immagine.", "Select a card first by clicking its image." },
+        { "RIMUOVI SCHEDA", "REMOVE CARD" },
+        { "Nessuna scheda", "No card" },
+        { "ERRORE LETTORE SCHEDE:", "CARD READER ERROR:" },
+        { "Rimuovila e inserisci ", "Remove it and insert " },
+        { "non è valida per questa fase.", "is not valid for this phase." },
+        { "scegli ", "select " },
+        { "Totale parziale:", "Running total:" },
+        { "Totale parziale: ", "Running total: " },
+        { "Ripeti LOAD CONT., ADD 5, PROCESS e OUTPUT.", "Repeat LOAD CONT., ADD 5, PROCESS, and OUTPUT." },
+        { "In attesa della scheda dati completa:", "Waiting for a complete data card:" },
+        { "sono necessari A e B.", "both A and B are required." },
+        { "> COMANDO ACCETTATO.\n> INIZIALIZZAZIONE SALTO TEMPORALE IN CORSO...", "> COMMAND ACCEPTED.\n> INITIALIZING TIME JUMP..." },
+        { "> ERRORE DI SINTASSI [Javac].\n> Trovati ", "> JAVAC SYNTAX ERROR.\n> Found " },
+        { " blocchi non definiti.", " undefined blocks." },
+        { "> EXCEPTION.\n> Nessun dato caricato (Richiesto: INPUT).", "> EXCEPTION.\n> No data loaded (INPUT required)." },
+        { "> ERRORE DI SINTASSI.\n> Hai lasciato ", "> SYNTAX ERROR.\n> You left " },
+        { " slot vuoti.", " empty slots." },
+        { "ENTER", "ENTER" },
+        { "ERRORI GENERATI:", "ERRORS GENERATED:" },
+        { "INSERIRE", "INSERT" },
+        { "SCHEDA", "CARD" },
+        { "STATUS", "STATUS" },
+        { "POWER", "POWER" },
+        { "PROCESS", "PROCESS" },
+        { "OUTPUT", "OUTPUT" },
+        { "RISERVATO", "RESERVED" },
+        { "NON USATO", "UNUSED" },
+        { "SCHEDE USCITA", "OUTPUT CARDS" },
+        { "BIVIO Y", "Y BRANCH" },
+        { "Bivio Y", "Y branch" },
+        { "Input A", "Input A" },
+        { "Input B", "Input B" },
+        { "Increment", "Increment" },
+        { "Loop", "Loop" },
+        { "Add", "Add" },
+        { "Output", "Output" },
+        { "Invio", "Enter" },
+        { "OBIETTIVO", "OBJECTIVE" },
+        { "FASE", "PHASE" },
+        { "LIVELLO", "LEVEL" },
+        { "ERRORE", "ERROR" },
+        { "SUCCESSO", "SUCCESS" },
+        { "SUCCESS!", "SUCCESS!" },
+        { "ATTENZIONE", "WARNING" },
+        { "AZIONE", "ACTION" },
+        { "Clicca", "Click" },
+        { "Premi", "Press" },
+        { "premi", "press" },
+        { "Inserisci", "Insert" },
+        { "Accendi", "Turn on" },
+        { "Carica", "Load" },
+        { "Totali parziali", "Running totals" },
+        { "Risultato finale", "Final result" },
+        { "Scheda dati letta", "Data card read" },
+        { "Configurazione rappresentata dai comandi", "Configuration represented by controls" },
+        { "Comando rappresentato", "Command represented" },
+        { "Nota: i collegamenti fisici non sono simulati.", "Note: physical wiring is not simulated." },
+        { "Output: risultato su scheda perforata", "Output: result on punched card" },
+        { "Il computer non riconosce i dati.", "The computer cannot recognize the data." },
+        { "Il computer non può elaborare i dati senza una scheda.", "The computer cannot process data without a card." },
+        { "La macchina può leggere i dati.", "The machine can read the data." },
+        { "Macchina spenta.", "Machine is off." },
+        { "In attesa della scheda dati completa: sono necessari A e B.", "Waiting for a complete data card: both A and B are required." },
+        { "Dati incompleti. Servono entrambi gli operandi, A=12 e B=5.", "Incomplete data. Both operands are required: A=12 and B=5." },
+        { "Circuiti non alimentati. Accendi il POWER.", "Circuits are not powered. Turn on POWER." },
+        { "[DATI LETTI]", "[DATA READ]" },
+        { "[DISPLAY: ONLINE]", "[DISPLAY: ONLINE]" },
+        { "[ENIAC — RICOSTRUZIONE DIDATTICA]", "[ENIAC — EDUCATIONAL RECONSTRUCTION]" },
+        { "[PROGRAMMA IN MEMORIA — MODELLO DIDATTICO]", "[STORED PROGRAM — EDUCATIONAL MODEL]" },
+        { "[FASE 2: PROGRAMMA MEMORIZZATO]", "[PHASE 2: STORED PROGRAM]" },
+        { "[FASE 3: RIPETIZIONE MANUALE]", "[PHASE 3: MANUAL REPETITION]" },
+        { "[ESERCIZIO SULLA RIPETIZIONE — MODELLO DIDATTICO]", "[MANUAL REPETITION EXERCISE — EDUCATIONAL MODEL]" },
+        { "[CONFIGURAZIONE INCOMPLETA]", "[INCOMPLETE CONFIGURATION]" },
+        { "[RIPETIZIONE MANUALE: ITERAZIONE", "[MANUAL REPETITION: ITERATION" },
+        { "[ESERCIZIO DI RIPETIZIONE COMPLETATO]", "[REPETITION EXERCISE COMPLETE]" },
+        { "[LETTORE SCHEDE: VUOTO]", "[CARD READER: EMPTY]" },
+        { "[SCHEDA NON RICONOSCIUTA]", "[UNRECOGNIZED CARD]" },
+        { "[RESETTING CIRCUITI]", "[RESETTING CIRCUITS]" },
+        { "[DATI LETTI]\nA=12, B=5\n\n> AZIONE: Aziona PROCESS per elaborare i dati.", "[DATA READ]\nA=12, B=5\n\n> ACTION: Activate PROCESS to calculate the result." },
+        { "[DISPLAY: ONLINE]\nATTENZIONE: Macchina spenta.\n\n> AZIONE: Alimenta il calcolatore azionando POWER.", "[DISPLAY: ONLINE]\nWARNING: Machine is off.\n\n> ACTION: Power on the computer by activating POWER." },
+        { "[DISPLAY: ONLINE]\nAttiva il POWER per accedere alla memoria digitale semplificata.", "[DISPLAY: ONLINE]\nTurn on POWER to access the simplified digital memory." },
+        { "[ESERCIZIO SULLA RIPETIZIONE — MODELLO DIDATTICO]\nAttiva POWER, poi inserisci i dati e ripeti manualmente i comandi.", "[MANUAL REPETITION EXERCISE — EDUCATIONAL MODEL]\nTurn on POWER, then enter the data and repeat the commands manually." },
+        { "[TIME JUMP SEQUENCE INITIATED]\nTRASFERIMENTO DATI NELLA MEMORIA MAGNETICA...", "[TIME JUMP SEQUENCE INITIATED]\nTRANSFERRING DATA TO MAGNETIC MEMORY..." },
+        { "[ENIAC — RICOSTRUZIONE DIDATTICA]\nScheda dati letta: A=12, B=5\nConfigurazione rappresentata dai comandi: ADD\nRisultato: 17\nOutput: risultato su scheda perforata\nNota: i collegamenti fisici non sono simulati.\n\nSUCCESS! PASSAGGIO ALLA FASE DI PROGRAMMA MEMORIZZATO...", "[ENIAC — EDUCATIONAL RECONSTRUCTION]\nData card read: A=12, B=5\nConfiguration represented by the controls: ADD\nResult: 17\nOutput: result on punched card\nNote: physical wiring is not simulated.\n\nSUCCESS! MOVING TO THE STORED-PROGRAM PHASE..." },
+        { "[ENIAC — RICOSTRUZIONE DIDATTICA]\nScheda dati letta: A=12, B=5\nComando rappresentato: ADD\nRisultato: 17\nNota: i collegamenti fisici non sono simulati.\n\n> AZIONE: Aziona OUTPUT per produrre una scheda perforata con il risultato.", "[ENIAC — EDUCATIONAL RECONSTRUCTION]\nData card read: A=12, B=5\nRepresented instruction: ADD\nResult: 17\nNote: physical wiring is not simulated.\n\n> ACTION: Activate OUTPUT to print a punched card with the result." },
+        { "[PROGRAMMA IN MEMORIA — MODELLO DIDATTICO]\n0: LOAD A\n1: ADD B\n2: STORE R\n3: STOP\nLa scheda selezionata è un ausilio del gioco;\nle istruzioni sono mostrate in forma mnemonica.\n\nSUCCESS! PASSAGGIO ALL'ESERCIZIO SULLA RIPETIZIONE...", "[STORED PROGRAM — EDUCATIONAL MODEL]\n0: LOAD A\n1: ADD B\n2: STORE R\n3: STOP\nThe selected card is a game aid;\ninstructions are shown as mnemonics.\n\nSUCCESS! MOVING TO THE REPETITION EXERCISE..." },
+        { "[CONFIGURAZIONE INCOMPLETA]\nIn attesa della scheda dati completa: sono necessari A e B.", "[INCOMPLETE CONFIGURATION]\nWaiting for the complete data card: both A and B are required." },
+        { "Scheda dati dell'esercizio riconosciuta. POWER attivo.", "Exercise data card recognized. POWER is on." },
+        { "POWER: ATTIVO", "POWER: ON" },
+        { "Inserisci la scheda perforata corretta per questa fase.", "Insert the correct punched card for this phase." },
+        { "> AZIONE: Premi SCHEDA, scegli ", "> ACTION: Press CARD, select " },
+        { " e premi INSERIRE.", " and press INSERT." },
+        { " non è valida per questa fase.", " is not valid for this phase." },
+        { "> AZIONE: Rimuovila e inserisci ", "> ACTION: Remove it and insert " },
+        { "ERRORE DI SISTEMA:\nCircuiti non alimentati. Accendi il POWER.", "SYSTEM ERROR:\nCircuits have no power. Turn on POWER." },
+        { "[CHRONOS]: La scheda dati non puo' essere stampata prima dell'elaborazione. Aziona PROCESS.", "[CHRONOS]: The data card cannot be printed before processing. Activate PROCESS." },
+        { "[CHRONOS]: Dati incompleti. Servono entrambi gli operandi, A=12 e B=5.", "[CHRONOS]: Incomplete data. Both operands are required: A=12 and B=5." },
+        { "ERRORE:\nEXECUTE non appartiene a questa configurazione cablata.", "ERROR:\nEXECUTE is not part of this wired configuration." },
+        { "ERRORE:\nEXECUTE non appartiene a questa fase.", "ERROR:\nEXECUTE is not part of this phase." },
+        { "ERRORE:\nLa seconda fase conserva il programma in memoria. Completa prima LOAD, ADD e STORE; non usare OUTPUT.", "ERROR:\nThe second phase stores the program in memory. Complete LOAD, ADD, and STORE first; do not use OUTPUT." },
+        { "ERRORE:\nLe celle di memoria devono contenere prima le parole del programma.", "ERROR:\nThe memory cells must first contain the program values." },
+        { "ERRORE:\nManca l'energia principale (POWER).", "ERROR:\nThe main power supply (POWER) is off." },
+        { "ERRORE:\nIl ciclo si completa manualmente. EXECUTE non avvia un'animazione automatica.", "ERROR:\nComplete the loop manually. EXECUTE does not start an automatic animation." },
+        { "ERRORE: Dati di input mancanti.", "ERROR: Input data is missing." },
+        { "ERRORE: Sistema non alimentato.", "ERROR: System has no power." },
+        { "20 REM CONTROLLO SEGNO", "20 REM SIGN CHECK" },
+        { "Le pareti della sintassi crollano. Dopo decenni passati a imparare la rigida lingua delle macchine, il paradigma si ribalta: ora sono le macchine a comprendere la nostra. Resta solo il dominio della pura intenzione.", "The walls of syntax come crashing down. After decades spent learning the rigid language of machines, the paradigm is reversed: now machines understand our language. Only the mastery of pure intent remains." },
+        { "[FASE 3: RIPETIZIONE MANUALE]\nAttiva LOAD CONT., ADD 5 e PROCESS; poi aziona OUTPUT.", "[PHASE 3: MANUAL REPETITION]\nActivate LOAD CONT., ADD 5, and PROCESS, then activate OUTPUT." },
+        { "[ESERCIZIO SULLA RIPETIZIONE — MODELLO DIDATTICO]\nRipeti 3 volte:\naccumulatore = accumulatore + 5\nstampa il totale parziale\n\nIterazioni manuali nel gioco:\n5 -> 10 -> 15\n\n> AZIONE: Aziona OUTPUT per completare questa iterazione.", "[MANUAL REPETITION EXERCISE — EDUCATIONAL MODEL]\nRepeat three times:\naccumulator = accumulator + 5\nprint the running total\n\nManual iterations in the game:\n5 -> 10 -> 15\n\n> ACTION: Activate OUTPUT to complete this iteration." },
+        { "[ESERCIZIO DI RIPETIZIONE COMPLETATO]\nTotali parziali: 5 -> 10 -> 15\nRisultato finale: 15\nOutput: emesso dopo la terza iterazione manuale\n\n>>> LIVELLO COMPLETATO.\n<color=#00FF66>PREMI SUBMIT PER CONTINUARE.</color>", "[REPETITION EXERCISE COMPLETE]\nRunning totals: 5 -> 10 -> 15\nFinal result: 15\nOutput: produced after the third manual iteration\n\n>>> LEVEL COMPLETE.\n<color=#00FF66>PRESS SUBMIT TO CONTINUE.</color>" },
+        { "La scheda selezionata è un ausilio del gioco, non il supporto storico usato dal Baby;", "The selected card is a game aid, not the historical medium used by the Baby;" },
+        { "Le istruzioni di salto permettevano ai programmi memorizzati di ripetere sequenze.", "Jump instructions allowed stored programs to repeat sequences." },
+        { "In questo gioco la ripetizione è attivata manualmente:", "In this game, repetition is triggered manually:" },
+        { "la scheda è un supporto didattico, non un nastro perforato storico né un programma eseguito automaticamente.", "the card is an educational aid, not a historical punched tape or an automatically executed program." },
+        { "La scheda è un ausilio didattico.", "The card is an educational aid." },
+        { ">>> LIVELLO COMPLETATO.", ">>> LEVEL COMPLETE." },
+        { "Seleziona una scheda prima di inserirla.", "Select a card before inserting it." },
+        { "è stata inserita. La macchina può leggere i dati.", "was inserted. The machine can read its data." },
+        { "è stata inserita, ma non è quella richiesta in questa fase.", "was inserted, but it is not the card required for this phase." },
+        { "Scheda ", "Card " },
+        { ": tocca l'immagine per selezionarla.", ": click its image to select it." },
+        { "Inserisci la scheda dati ", "Insert the data card " },
+        { "Inserisci la scheda-guida ", "Insert the guide card " },
+        { "Incastra i blocchi", "Arrange the blocks" },
+        { "Controlla il codice Java autogenerato e premi INVIO per il test OS.", "Check the generated Java code and press ENTER for the OS test." },
+        { "Scegli il blocco a Y per indicare visivamente la ramificazione del programma.", "Choose the Y-shaped block to show the program branching." },
+        { "Utilizza il blocco LOOP per racchiudere le operazioni iterative al suo interno.", "Use the LOOP block to enclose the iterative operations." },
+        { "Output pronto; avvio della dimostrazione JVM (simulata) tra pochi secondi.", "Output ready; starting the simulated JVM demonstration in a few seconds." },
+        { "Le finestre dei sistemi operativi sono una rappresentazione didattica.", "The operating system windows are an educational visualization." },
+        { "Il risultato è 17, stampato su una scheda perforata.", "The result is 17, printed on a punched card." },
+        { "Il lettore e la scheda scelta sono ausili didattici.", "The reader and selected card are educational aids." },
+        { "Il Manchester Baby dimostrò il programma conservato in memoria insieme ai dati.", "The Manchester Baby demonstrated a program stored in memory alongside data." },
+        { "La scheda è un supporto didattico, non un nastro perforato storico né un programma eseguito automaticamente.", "The card is an educational aid, not a historical punched tape or an automatically executed program." },
+        { "La scheda selezionata è un ausilio del gioco, non il supporto storico usato dal Baby; le istruzioni sono mnemoniche semplificate.", "The selected card is a game aid, not the historical medium used by the Baby; the instructions are simplified mnemonics." },
+
+        { "FASE 1: I NUMERI DI RIGA E IL GOTO\nNegli anni '60 l'esecuzione seguiva i numeri di riga. Clicca il GOTO ridondante alla fine per pulire il codice.", "PHASE 1: LINE NUMBERS AND GOTO\nIn the 1960s, execution followed line numbers. Click the redundant GOTO at the end to clean up the code." },
+        { "FASE 2: LO 'SPAGHETTI CODE'\nSenza costrutti moderni, i programmatori usavano GOTO condizionali creando percorsi illeggibili. Cliccalo per modernizzarlo.", "PHASE 2: SPAGHETTI CODE\nWithout modern constructs, programmers used conditional GOTOs that created unreadable paths. Click it to modernize the code." },
+        { "FASE 3: IL CICLO FOR\nPer contare fino a 3 servono ben 6 righe incasinate. Clicca il blocco finale per compattare tutto nell'elegante ciclo FOR.", "PHASE 3: THE FOR LOOP\nCounting to 3 takes six messy lines. Click the final block to condense everything into a neat FOR loop." },
+        { "MANUALE - FASE 1: BASIC A RIGHE NUMERATE\n\nLINGUAGGIO:\nBASIC significa Beginner's All-purpose Symbolic Instruction Code. Fu creato al Dartmouth College nel 1964 per rendere la programmazione piu' accessibile. Gli esempi richiamano il BASIC classico: numeri di riga, LET per assegnare, PRINT per stampare e GOTO per saltare a una riga.\n\nCOME GIOCARE:\nRimuovi il GOTO 60 finale: in questo programma il salto non serve, perche' l'esecuzione arriva comunque alla riga END. Le altre righe restano numerate.\n\nCONTESTO:\nBASIC ebbe molte versioni e la sintassi cambio' nel tempo; LET, PRINT e GOTO sono comuni nelle prime versioni, ma non ogni dialetto richiede LET o usa le stesse regole.", "MANUAL - PHASE 1: NUMBERED-LINE BASIC\n\nLANGUAGE:\nBASIC stands for Beginner's All-purpose Symbolic Instruction Code. It was created at Dartmouth College in 1964 to make programming more accessible. The examples evoke classic BASIC: line numbers, LET for assignment, PRINT for output, and GOTO to jump to a line.\n\nHOW TO PLAY:\nRemove the final GOTO 60: the jump is unnecessary because execution reaches the END line anyway. The other lines remain numbered.\n\nCONTEXT:\nBASIC had many versions and its syntax changed over time. LET, PRINT, and GOTO are common in early versions, but not every dialect requires LET or follows the same rules." },
+        { "MANUALE - FASE 2: IF/ELSE STRUTTURATO\n\nLINGUAGGIO:\nIl codice di partenza usa BASIC classico a righe numerate: IF ... THEN GOTO trasferisce il controllo a un'altra riga. La versione riorganizzata mostra IF/ELSE a blocchi, una forma disponibile in dialetti BASIC successivi come QuickBASIC; non e' la sintassi del Dartmouth BASIC originale.\n\nCOME GIOCARE:\nSostituisci i salti tra righe con due rami espliciti: uno stampa POSITIVO, l'altro NEGATIVO.\n\nCONTESTO:\nLa programmazione strutturata promuove sequenza, selezione e iterazione, rendendo piu' chiaro il flusso. Il GOTO resta una caratteristica del linguaggio: il livello mostra perche' limitarne l'uso puo' facilitare la lettura.", "MANUAL - PHASE 2: STRUCTURED IF/ELSE\n\nLANGUAGE:\nThe original code uses classic numbered-line BASIC: IF ... THEN GOTO transfers control to another line. The reorganized version shows block-based IF/ELSE, a form available in later BASIC dialects such as QuickBASIC; it is not the syntax of original Dartmouth BASIC.\n\nHOW TO PLAY:\nReplace jumps between lines with two explicit branches: one prints POSITIVE, the other NEGATIVE.\n\nCONTEXT:\nStructured programming promotes sequence, selection, and iteration, making the flow clearer. GOTO remains a language feature; the level demonstrates why limiting its use can make code easier to read." },
+        { "MANUALE - FASE 3: CICLO FOR/NEXT\n\nLINGUAGGIO:\nFOR ... TO ... NEXT e' un costrutto di ciclo presente in molte versioni BASIC. La forma mostrata segue la sintassi BASIC strutturata; i dettagli, come gli indici iniziali, possono variare tra le versioni.\n\nCOME GIOCARE:\nSostituisci il controllo e il salto all'indietro con FOR I = 0 TO 2 e NEXT I. Il ciclo stampa tre valori: 0, 1 e 2.\n\nCONTESTO:\nFOR/NEXT esprime un'iterazione con contatore, mentre il codice iniziale realizza la ripetizione con IF e GOTO. Sono due modi di descrivere il flusso; il costrutto non rende automaticamente ogni programma piu' veloce.", "MANUAL - PHASE 3: FOR/NEXT LOOP\n\nLANGUAGE:\nFOR ... TO ... NEXT is a loop construct found in many BASIC versions. The example follows structured BASIC syntax; details such as starting indices can vary between versions.\n\nHOW TO PLAY:\nReplace the condition and backward jump with FOR I = 0 TO 2 and NEXT I. The loop prints three values: 0, 1, and 2.\n\nCONTEXT:\nFOR/NEXT expresses a counted iteration, while the original code implements repetition with IF and GOTO. These are two ways to describe program flow; the construct does not automatically make every program faster." },
+        { "Il calore delle valvole termoioniche si dissolve nel buio. L'umanità smette di piegare il metallo e inizia a forgiare il pensiero: tra cavi, interruttori e schede perforate, la logica si prepara a farsi parola scritta.", "The glow of vacuum tubes fades into darkness. Humanity stops bending metal and begins shaping thought: among cables, switches, and punched cards, logic prepares to become written language." },
+        { "La Java Virtual Machine (JVM) traduce il bytecode per sistemi operativi differenti.", "The Java Virtual Machine (JVM) runs bytecode across different operating systems." },
+        { "Il Prompt Engineering richiede istruzioni precise per ottenere risultati affidabili.", "Prompt engineering requires precise instructions to produce reliable results." },
+        { "> ERRORE LOGICO.\n> Il programma deve restituire un OUTPUT.", "> LOGIC ERROR.\n> The program must return an OUTPUT." },
+        { "> ERRORE DI FLUSSO.\n> L'ordine corretto è: Input, Input, Calcolo, Stampa.", "> FLOW ERROR.\n> The correct order is: Input, Input, Calculate, Print." },
+        { "> ERRORE LOGICO.\n> Per iterare devi inserire il blocco LOOP seguito dall'INCREMENTO.", "> LOGIC ERROR.\n> To iterate, add the LOOP block followed by INCREMENT." },
+        { "Limite di esecuzione superato: massimo 100 iterazioni.", "Execution limit exceeded: maximum 100 iterations." },
+        { "Esecuzione bloccata: ciclo senza limite rilevato prima dell'avvio.", "Execution blocked: an unbounded loop was detected before startup." },
+        { "Errore di sintassi: codice non supportato dall'interprete Python didattico.", "Syntax error: code is not supported by the educational Python interpreter." },
+        { "Il codice copiato non è arrivato al pannello Compilazione.", "The copied code did not reach the Build panel." },
+        { "Risultato divisione:", "Division result:" },
+        { "Elaborazione: ", "Processing: " },
+        { "Ciclo terminato correttamente.", "Loop completed successfully." },
+        { "SISTEMA:", "SYSTEM:" },
+        { "> ERRORE:", "> ERROR:" },
+        { "> SUCCESSO:", "> SUCCESS:" },
+        { "> AZIONE:", "> ACTION:" },
+        { "Codice aggiunto", "Code added" },
+        { "codice non supportato", "unsupported code" },
+        { "Tutti i livelli", "All levels" },
+        { "Font dislessia", "Dyslexia font" },
+        { "Nuova richiesta", "New request" },
+        { "> ERRORE DI SINTASSI.\n> Mancano dei blocchi nel costrutto iterativo.", "> SYNTAX ERROR.\n> Some blocks are missing from the loop construct." },
+        { "> NULL POINTER EXCEPTION.\n> Calcola i dati (ADD), verificali (BIVIO Y), poi invia l'OUTPUT.", "> NULL POINTER EXCEPTION.\n> Calculate the data (ADD), check it (Y BRANCH), then send the OUTPUT." },
+        { "> [CHRONOS]: Attenzione! La Virtual Machine del '95 richiede che la variabile sia protetta dentro lo scope del LOOP prima di incrementarla.", "> [CHRONOS]: Warning! The 1995 Virtual Machine requires the variable to be protected inside the LOOP scope before it can be incremented." },
+        { "> CODICE AGGIUNTO ALLA CRONOLOGIA.", "> CODE ADDED TO CHAT HISTORY." },
+        { "> ESECUZIONE COMPLETATA.", "> EXECUTION COMPLETE." },
+        { "Il codice generato", "The generated code" },
+        { "Il codice copiato", "The copied code" },
+        { "Il codice non è valido", "The code is invalid" },
+        { "La divisione per zero", "Division by zero" },
+        { "di divisione per zero", "for division by zero" },
+        { "Errori tipici", "Typical errors" },
+        { "LV1 - Ciclo di Von Neumann", "Level 1 - Von Neumann Cycle" },
+        { "LV1 - Salto condizionato", "Level 1 - Conditional Jump" },
+        { "LV1 - Hardware completato", "Level 1 - Hardware Complete" },
+        { "LV2 - GOTO eliminato", "Level 2 - GOTO Removed" },
+        { "LV2 - Codice strutturato", "Level 2 - Structured Code" },
+        { "LV2 - Ciclo FOR", "Level 2 - FOR Loop" },
+        { "LV3 - Pipeline compilata", "Level 3 - Pipeline Compiled" },
+        { "LV3 - Bivio multi-piattaforma", "Level 3 - Cross-Platform Branch" },
+        { "LV3 - Loop nello scope", "Level 3 - Loop in Scope" },
+        { "LV4 - Somma richiesta", "Level 4 - Addition Requested" },
+        { "LV4 - Errore gestito", "Level 4 - Error Handled" },
+        { "LV4 - Loop specificato", "Level 4 - Loop Specified" },
+        { "LV1 - Il fulmine ha paura", "Level 1 - The Lightning Is Afraid" },
+        { "LV2 - GOTO supersonico", "Level 2 - Supersonic GOTO" },
+        { "LV3 - Compilatore indemoniato", "Level 3 - Possessed Compiler" },
+        { "LV4 - Prompt telepatico", "Level 4 - Telepathic Prompt" },
+        { "LV1 - Panico da interruttore", "Level 1 - Switch Panic" },
+        { "LV2 - GOTO? Mai visto", "Level 2 - GOTO? Never Heard of It" },
+        { "LV3 - Loop mentale", "Level 3 - Mind Loop" },
+        { "LV4 - Zero assoluto", "Level 4 - Absolute Zero" },
+        { "ACHIEVEMENT CHRONO::COMPILE :", "CHRONO::COMPILE — UNLOCKED ITEMS:" },
+        { "> LINGUAGGIO: BASIC", "> LANGUAGE: BASIC" },
+        { "La schermata", "The screen" },
+        { "Clicca per aprire il manuale", "Click to open the manual" },
+        { "AI", "AI" },
+        { "Invia il prompt", "Send the prompt" },
+        { "FONTE:", "SOURCE:" },
+        { "SUCCESS! PASSAGGIO ALLA FASE DI PROGRAMMA MEMORIZZATO...", "SUCCESS! MOVING TO THE STORED PROGRAM PHASE..." },
+        { "SUCCESS! PASSAGGIO ALL'ESERCIZIO SULLA RIPETIZIONE...", "SUCCESS! MOVING TO THE REPETITION EXERCISE..." },
+        { "TRASFERIMENTO DATI NELLA MEMORIA MAGNETICA...", "TRANSFERRING DATA TO MAGNETIC MEMORY..." },
+        { "ATTENZIONE: Macchina spenta.", "WARNING: Machine is off." },
+        { "Attiva il POWER per accedere alla memoria digitale semplificata.", "Turn on POWER to access the simplified digital memory." },
+        { "Attiva POWER, poi inserisci i dati e ripeti manualmente i comandi.", "Turn on POWER, then enter the data and repeat the commands manually." },
+        { "Attiva LOAD CONT., ADD 5 e PROCESS; poi aziona OUTPUT.", "Activate LOAD CONT., ADD 5, and PROCESS, then activate OUTPUT." },
+        { "Ripeti 3 volte:", "Repeat three times:" },
+        { "accumulatore = accumulatore + 5", "accumulator = accumulator + 5" },
+        { "stampa il totale parziale", "print the running total" },
+        { "Iterazioni manuali nel gioco:", "Manual iterations in the game:" },
+        { "Output: emesso dopo la terza iterazione manuale", "Output: produced after the third manual iteration" },
+        { "Totali parziali: 5 -> 10 -> 15", "Running totals: 5 -> 10 -> 15" },
+        { "Risultato: 17", "Result: 17" },
+        { "Risultato finale: 15", "Final result: 15" },
+        { "Risultato: 15", "Result: 15" },
+        { "La scheda selezionata è un ausilio del gioco;", "The selected card is a game aid;" },
+        { "le istruzioni sono mostrate in forma mnemonica.", "the instructions are shown as mnemonics." },
+        { "Scheda selezionata: ausilio del gioco.", "Selected card: game aid." },
+        { "Istruzioni in forma mnemonica.", "Instructions shown as mnemonics." },
+        { "Carica INPUT A e INPUT B.", "Load INPUT A and INPUT B." },
+        { "Carica i dati con LOAD A e ADD B, poi attiva PROCESS.", "Load the data with LOAD A and ADD B, then activate PROCESS." },
+        { "LOAD A / ADD B / STORE R / STOP", "LOAD A / ADD B / STORE R / STOP" },
+        { "Il modello esegue LOAD A, ADD B, STORE R e STOP.", "The model runs LOAD A, ADD B, STORE R, and STOP." },
+        { "L'era del GOTO e' finita.", "The GOTO era is over." },
+        { "Rimuovi il GOTO 60 finale:", "Remove the final GOTO 60:" },
+        { "Rimuovi", "Remove" },
+        { "Sostituisci i salti tra righe con due rami espliciti:", "Replace the jumps between lines with two explicit branches:" },
+        { "Sostituisci il controllo e il salto all'indietro con FOR I = 0 TO 2 e NEXT I.", "Replace the condition and backward jump with FOR I = 0 TO 2 and NEXT I." },
+        { "uno stampa POSITIVO, l'altro NEGATIVO.", "one prints POSITIVE, the other NEGATIVE." },
+        { "Il salto non serve", "The jump is unnecessary" },
+        { "Il salto non serve, perche' l'esecuzione arriva comunque alla riga END.", "The jump is unnecessary because execution reaches the END line anyway." },
+        { "[ELIMINAZIONE...]", "[REMOVING...]" },
+        { "I numeri di riga", "Line numbers" },
+        { "I numeri di riga e il GOTO", "Line numbers and GOTO" },
+        { "Lo 'Spaghetti Code'", "Spaghetti Code" },
+        { "Il ciclo FOR", "The FOR loop" },
+        { "Negli anni '60 l'esecuzione seguiva i numeri di riga.", "In the 1960s, execution followed line numbers." },
+        { "Clicca il GOTO ridondante alla fine per pulire il codice.", "Click the redundant GOTO at the end to clean up the code." },
+        { "Senza costrutti moderni, i programmatori usavano GOTO condizionali creando percorsi illeggibili.", "Without modern constructs, programmers used conditional GOTOs that created unreadable paths." },
+        { "Cliccalo per modernizzarlo.", "Click it to modernize the code." },
+        { "Per contare fino a 3 servono ben 6 righe incasinate.", "Counting to 3 takes six messy lines." },
+        { "Clicca il blocco finale per compattare tutto nell'elegante ciclo FOR.", "Click the final block to condense everything into a neat FOR loop." },
+        { "BASIC significa Beginner's All-purpose Symbolic Instruction Code.", "BASIC stands for Beginner's All-purpose Symbolic Instruction Code." },
+        { "Fu creato al Dartmouth College nel 1964 per rendere la programmazione piu' accessibile.", "It was created at Dartmouth College in 1964 to make programming more accessible." },
+        { "Gli esempi richiamano il BASIC classico:", "The examples evoke classic BASIC:" },
+        { "Rimuovi il GOTO 60 finale: in questo programma il salto non serve, perche' l'esecuzione arriva comunque alla riga END.", "Remove the final GOTO 60: the jump is unnecessary because execution reaches the END line anyway." },
+        { "Le altre righe restano numerate.", "The other lines remain numbered." },
+        { "BASIC ebbe molte versioni e la sintassi cambio' nel tempo;", "BASIC had many versions and its syntax changed over time;" },
+        { "ma non ogni dialetto richiede LET o usa le stesse regole.", "but not every dialect requires LET or uses the same rules." },
+        { "Il codice di partenza usa BASIC classico a righe numerate:", "The original code uses classic numbered-line BASIC:" },
+        { "trasferisce il controllo a un'altra riga.", "transfers control to another line." },
+        { "La versione riorganizzata mostra IF/ELSE a blocchi,", "The reorganized version shows block-based IF/ELSE," },
+        { "una forma disponibile in dialetti BASIC successivi come QuickBASIC;", "a form available in later BASIC dialects such as QuickBASIC;" },
+        { "non e' la sintassi del Dartmouth BASIC originale.", "it is not the syntax of original Dartmouth BASIC." },
+        { "La programmazione strutturata promuove sequenza, selezione e iterazione,", "Structured programming promotes sequence, selection, and iteration," },
+        { "rendendo piu' chiaro il flusso.", "making the flow clearer." },
+        { "Il GOTO resta una caratteristica del linguaggio:", "GOTO remains a language feature:" },
+        { "il livello mostra perche' limitarne l'uso puo' facilitare la lettura.", "the level demonstrates why limiting its use can make code easier to read." },
+        { "FOR ... TO ... NEXT e' un costrutto di ciclo presente in molte versioni BASIC.", "FOR ... TO ... NEXT is a loop construct found in many BASIC versions." },
+        { "La forma mostrata segue la sintassi BASIC strutturata;", "The example follows structured BASIC syntax;" },
+        { "i dettagli, come gli indici iniziali, possono variare tra le versioni.", "details, such as starting indices, can vary between versions." },
+        { "Il ciclo stampa tre valori: 0, 1 e 2.", "The loop prints three values: 0, 1, and 2." },
+        { "FOR/NEXT esprime un'iterazione con contatore,", "FOR/NEXT expresses a counted iteration," },
+        { "mentre il codice iniziale realizza la ripetizione con IF e GOTO.", "while the original code implements repetition with IF and GOTO." },
+        { "Sono due modi di descrivere il flusso;", "These are two ways to describe program flow;" },
+        { "il costrutto non rende automaticamente ogni programma piu' veloce.", "the construct does not automatically make every program faster." },
+        { "Fase 1:", "Phase 1:" },
+        { "Fase 2:", "Phase 2:" },
+        { "Fase 3:", "Phase 3:" },
+        { "RISULTATO:", "RESULT:" },
+        { "Risultato:", "Result:" },
+        { "POSITIVO", "POSITIVE" },
+        { "NEGATIVO", "NEGATIVE" },
+        { "Totale:", "Total:" },
+        { "OUTPUT DEL PROGRAMMA", "PROGRAM OUTPUT" },
+        { "STANDBY", "STANDBY" },
+        { "OPEN DYSLEXIC ATTIVATO", "OPEN DYSLEXIC ENABLED" },
+        { "Tutti i testi del viaggio sono stati aggiornati.", "All journey text has been updated." },
+        { "OPEN DYSLEXIC DISATTIVATO", "OPEN DYSLEXIC DISABLED" },
+        { "È stato ripristinato il carattere standard.", "The default font has been restored." },
+        { "New Text", "New Text" },
+        { "non appartiene a questa configurazione cablata.", "does not belong to this wired configuration." },
+        { "per elaborare i dati.", "to process the data." },
+        { "per produrre una scheda perforata con il risultato.", "to print a punched card with the result." },
+        { "Passaggio alla fase", "Moving to phase" },
+        { "PREMI SUBMIT PER CONTINUARE.", "PRESS SUBMIT TO CONTINUE." },
+        { "PREMI SUBMIT PER CONCLUDERE LA SIMULAZIONE.", "PRESS SUBMIT TO END THE SIMULATION." },
+        { "PREMI SUBMIT PER AVVIARE IL SALTO TEMPORALE.", "PRESS SUBMIT TO START THE TIME JUMP." },
+        { "FASE 1: BASIC A RIGHE NUMERATE", "PHASE 1: NUMBERED-LINE BASIC" },
+        { "FASE 2: IF/ELSE STRUTTURATO", "PHASE 2: STRUCTURED IF/ELSE" },
+        { "FASE 3: CICLO FOR/NEXT", "PHASE 3: FOR/NEXT LOOP" },
+        { "LINGUAGGIO:", "LANGUAGE:" },
+        { "COME GIOCARE:", "HOW TO PLAY:" },
+        { "CONTESTO:", "CONTEXT:" },
+        { "MANUALE - ", "MANUAL - " },
+        { "Il labirinto dei salti ciechi cade nel silenzio. Dalle ceneri dello Spaghetti Code sorge una nuova architettura: il codice trova la sua struttura. Una nuova era si avvicina: Java viene compilato in bytecode, eseguito dalla Java Virtual Machine. Con una JVM compatibile su Windows, Linux o macOS, lo stesso bytecode puo' essere eseguito su sistemi diversi senza ricompilare il programma per ciascuno.", "The maze of blind jumps falls silent. A new architecture rises from the ashes of spaghetti code: programs gain structure. A new era approaches: Java is compiled into bytecode and run by the Java Virtual Machine. With a compatible JVM on Windows, Linux, or macOS, the same bytecode can run across systems without recompiling the program for each one." },
+        { "Terza era: il codice divenne strutturato. Ora la macchina imparera' a comprendere intenzioni.", "Third era: code became structured. Now the machine will learn to understand intent." },
+        { "Era finale: la sintassi e' scomparsa. La precisione ora vive nelle domande.", "Final era: syntax has disappeared. Precision now lives in the questions." },
+        { "Sincronizzazione temporale completata. Ottant'anni di evoluzione computazionale attraversati in pochi istanti: gli strumenti mutano e le barriere cadono, ma il cuore dell'informatica resta la mente umana.", "Time synchronization complete. Eighty years of computing evolution crossed in moments: tools change and barriers fall, but the human mind remains at the heart of computing." },
+    };
+    static readonly HashSet<string> TraduzioniSoloTestoCompleto = new HashSet<string>
+    {
+        "Risultato divisione:",
+        "Elaborazione: ",
+        "Ciclo terminato correttamente."
+    };
+    static readonly KeyValuePair<string, string>[] TraduzioniOrdinate = OrdinaTraduzioni();
+    static readonly Dictionary<string, string> TraduzioniIngleseItaliano = new Dictionary<string, string>
+    {
+        { "User", "Utente" },
+        { "Local AI", "IA locale" },
+        { "Sure, here's a complete Python program that adds two numbers:", "Certamente, ecco il codice Python per eseguire un'addizione di due variabili:" },
+        { "Your request is ambiguous. How many numbers should I add? Please specify two numbers.", "Hai chiesto una somma, ma il tuo prompt è ambiguo. Quanti numeri devo sommare? Specifica 'due numeri'." },
+        { "I can't help with that yet. Your current objective is to generate an addition program.", "Non posso aiutarti su questo ora. Il tuo obiettivo attuale è generare una funzione di **somma**." },
+        { "Good request. The generated program uses try/except to handle division by zero safely.", "Ottima richiesta. Ho generato il codice includendo il blocco Try/Except per gestire la divisione per zero in sicurezza." },
+        { "Here is a basic division program:", "Ecco una funzione base per la divisione:" },
+        { "Let's stay focused. Please ask me to perform a division.", "Restiamo concentrati. Per favore, chiedimi di eseguire una **divisione**." },
+        { "Done. I created a loop with a precise limit to prevent runaway execution.", "Perfetto. Ho creato un ciclo con un limite quantitativo preciso, in modo da evitare sovraccarichi." },
+        { "You didn't specify a numeric limit. I'll show the code, but the interpreter will block the unbounded loop before running it.", "Non hai specificato un limite numerico. Mostro il codice generato, ma l'interprete bloccherà il ciclo infinito senza eseguirlo." },
+        { "Please clearly ask me to generate a loop.", "Ho bisogno che tu specifichi chiaramente la generazione di un **ciclo** o un loop." },
+        { "The generated code is ready for your next request.", "Il codice generato è pronto per la prossima richiesta." },
+        { "Simulation complete. Programming has moved from writing code to prompt engineering.\nPress SUBMIT to finish.", "Simulazione completata. La programmazione è passata dalla scrittura del codice al Prompt Engineering.\nPremi SUBMIT per terminare." }
+    };
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    static void CreaServizio()
+    {
+        PlayerPrefs.SetInt(ChiaveLingua, 0);
+        PlayerPrefs.Save();
+
+        if (istanza != null)
+            return;
+
+        GameObject oggetto = new GameObject(nameof(GameLocalization));
+        istanza = oggetto.AddComponent<GameLocalization>();
+        DontDestroyOnLoad(oggetto);
+    }
+
+    public static bool IngleseAttivo => PlayerPrefs.GetInt(ChiaveLingua, 0) == 1;
+
+    public static string TraduciSeNecessario(string testo)
+    {
+        if (IngleseAttivo)
+            return Traduci(testo);
+
+        if (Traduzioni.ContainsKey(testo))
+            return testo;
+
+        if (TraduzioniIngleseItaliano.TryGetValue(testo, out string traduzioneEsatta))
+            return traduzioneEsatta;
+
+        string risultato = testo;
+        foreach (KeyValuePair<string, string> voce in TraduzioniIngleseItaliano)
+        {
+            if (risultato.Contains(voce.Key))
+                risultato = risultato.Replace(voce.Key, voce.Value);
+        }
+
+        return risultato;
+    }
+
+    void Awake()
+    {
+        if (istanza != null && istanza != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
+
+        istanza = this;
+        DontDestroyOnLoad(gameObject);
+        SceneManager.sceneLoaded += OnSceneLoaded;
+    }
+
+    void OnDestroy()
+    {
+        if (istanza == this)
+        {
+            SceneManager.sceneLoaded -= OnSceneLoaded;
+            istanza = null;
+        }
+    }
+
+    void OnSceneLoaded(Scene scena, LoadSceneMode modalita)
+    {
+        bottoneLingua = null;
+        AggiornaCacheTesti();
+        CollegaBottoneLingua();
+        ApplicaTraduzioni();
+    }
+
+    void LateUpdate()
+    {
+        if (Time.unscaledTime >= prossimaScansione)
+        {
+            prossimaScansione = Time.unscaledTime + 0.5f;
+            AggiornaCacheTesti();
+        }
+
+        CollegaBottoneLingua();
+        ApplicaTraduzioni();
+    }
+
+    void AggiornaCacheTesti()
+    {
+        testiTmp = FindObjectsByType<TMP_Text>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        testiLegacy = FindObjectsByType<Text>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        if (Time.unscaledTime >= prossimaPulizia)
+        {
+            prossimaPulizia = Time.unscaledTime + 5f;
+            RimuoviTestiDistrutti(testiTmp, testiLegacy);
+        }
+    }
+
+    void CollegaBottoneLingua()
+    {
+        if (bottoneLingua != null || SceneManager.GetActiveScene().name != "Menu")
+            return;
+
+        Button[] bottoni = FindObjectsByType<Button>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        foreach (Button bottone in bottoni)
+        {
+            if (bottone.gameObject.scene != SceneManager.GetActiveScene())
+                continue;
+
+            if (!bottone.gameObject.name.Equals("Lingua", System.StringComparison.OrdinalIgnoreCase))
+                continue;
+
+            bottoneLingua = bottone;
+            bottoneLingua.onClick.RemoveListener(InvertiLingua);
+            bottoneLingua.onClick.AddListener(InvertiLingua);
+            AggiornaEtichettaLingua();
+            break;
+        }
+    }
+
+    void InvertiLingua()
+    {
+        PlayerPrefs.SetInt(ChiaveLingua, IngleseAttivo ? 0 : 1);
+        PlayerPrefs.Save();
+        ApplicaTraduzioni();
+        AggiornaEtichettaLingua();
+        MenuManager menuManager = FindFirstObjectByType<MenuManager>();
+        if (menuManager != null)
+            menuManager.AggiornaSfondoLingua();
+    }
+
+    void AggiornaEtichettaLingua()
+    {
+        if (bottoneLingua == null)
+            return;
+
+        string etichetta = IngleseAttivo ? "EN" : "IT";
+        foreach (TMP_Text testo in bottoneLingua.GetComponentsInChildren<TMP_Text>(true))
+            testo.text = etichetta;
+        foreach (Text testo in bottoneLingua.GetComponentsInChildren<Text>(true))
+            testo.text = etichetta;
+    }
+
+    void ApplicaTraduzioni()
+    {
+        bool inglese = IngleseAttivo;
+        bool linguaCambiata = !linguaApplicata || ultimaLinguaInglese != inglese;
+        foreach (TMP_Text testo in testiTmp)
+        {
+            if (testo == null || (bottoneLingua != null && testo.transform.IsChildOf(bottoneLingua.transform)))
+                continue;
+
+            bool testoCambiato = !testiOriginali.TryGetValue(testo, out string originale) ||
+                                 !testiApplicati.TryGetValue(testo, out string applicato) ||
+                                 testo.text != applicato;
+            if (!testoCambiato && !linguaCambiata)
+                continue;
+
+            if (testoCambiato)
+            {
+                originale = testo.text;
+                testiOriginali[testo] = originale;
+            }
+
+            string tradotto = inglese ? Traduci(originale) : originale;
+            if (testo.text != tradotto)
+                testo.text = tradotto;
+            testiApplicati[testo] = tradotto;
+        }
+
+        foreach (Text testo in testiLegacy)
+        {
+            if (testo == null)
+                continue;
+
+            bool testoCambiato = !testiLegacyOriginali.TryGetValue(testo, out string originale) ||
+                                 !testiLegacyApplicati.TryGetValue(testo, out string applicato) ||
+                                 testo.text != applicato;
+            if (!testoCambiato && !linguaCambiata)
+                continue;
+
+            if (testoCambiato)
+            {
+                originale = testo.text;
+                testiLegacyOriginali[testo] = originale;
+            }
+
+            string tradotto = inglese ? Traduci(originale) : originale;
+            if (testo.text != tradotto)
+                testo.text = tradotto;
+            testiLegacyApplicati[testo] = tradotto;
+        }
+
+        linguaApplicata = true;
+        ultimaLinguaInglese = inglese;
+    }
+
+    static string Traduci(string originale)
+    {
+        if (string.IsNullOrEmpty(originale))
+            return originale;
+
+        if (IniziaConCodiceSorgente(originale))
+            return originale;
+
+        if (Traduzioni.TryGetValue(originale, out string traduzioneEsatta))
+            return traduzioneEsatta;
+
+        bool contieneCodice = ContieneCodiceSorgente(originale);
+        string risultato = originale;
+        if (risultato.StartsWith("Scheda ", System.StringComparison.Ordinal))
+            risultato = risultato.Replace(" di ", " of ");
+
+        foreach (KeyValuePair<string, string> voce in TraduzioniOrdinate)
+        {
+            if (contieneCodice && TraduzioniSoloTestoCompleto.Contains(voce.Key))
+                continue;
+
+            if (voce.Key.Length > 2 && risultato.Contains(voce.Key))
+                risultato = risultato.Replace(voce.Key, voce.Value);
+        }
+
+        return risultato;
+    }
+
+    static KeyValuePair<string, string>[] OrdinaTraduzioni()
+    {
+        List<KeyValuePair<string, string>> traduzioni = new List<KeyValuePair<string, string>>(Traduzioni);
+        traduzioni.Sort((prima, seconda) => seconda.Key.Length.CompareTo(prima.Key.Length));
+        return traduzioni.ToArray();
+    }
+
+    static bool ContieneCodiceSorgente(string testo)
+    {
+        return testo.Contains("def ") ||
+               testo.Contains("if __name__ ==") ||
+               testo.Contains("System.out.") ||
+               testo.Contains("public class ") ||
+               testo.Contains("public static void main") ||
+               testo.Contains("#include ");
+    }
+
+    static bool IniziaConCodiceSorgente(string testo)
+    {
+        string testoVisibile = System.Text.RegularExpressions.Regex.Replace(testo, "<[^>]*>", "").TrimStart();
+        return testoVisibile.StartsWith("def ", System.StringComparison.Ordinal) ||
+               testoVisibile.StartsWith("if __name__ ==", System.StringComparison.Ordinal) ||
+               testoVisibile.StartsWith("public class ", System.StringComparison.Ordinal) ||
+               testoVisibile.StartsWith("public static void main", System.StringComparison.Ordinal) ||
+               testoVisibile.StartsWith("#include ", System.StringComparison.Ordinal);
+    }
+
+    void RimuoviTestiDistrutti(TMP_Text[] testiTmp, Text[] testiLegacy)
+    {
+        HashSet<TMP_Text> testiTmpAttivi = new HashSet<TMP_Text>(testiTmp);
+        List<TMP_Text> tmpDaRimuovere = new List<TMP_Text>();
+        foreach (TMP_Text testo in testiOriginali.Keys)
+        {
+            if (testo == null || !testiTmpAttivi.Contains(testo))
+                tmpDaRimuovere.Add(testo);
+        }
+        foreach (TMP_Text testo in tmpDaRimuovere)
+        {
+            testiOriginali.Remove(testo);
+            testiApplicati.Remove(testo);
+        }
+
+        HashSet<Text> testiLegacyAttivi = new HashSet<Text>(testiLegacy);
+        List<Text> legacyDaRimuovere = new List<Text>();
+        foreach (Text testo in testiLegacyOriginali.Keys)
+        {
+            if (testo == null || !testiLegacyAttivi.Contains(testo))
+                legacyDaRimuovere.Add(testo);
+        }
+        foreach (Text testo in legacyDaRimuovere)
+        {
+            testiLegacyOriginali.Remove(testo);
+            testiLegacyApplicati.Remove(testo);
+        }
+    }
+}

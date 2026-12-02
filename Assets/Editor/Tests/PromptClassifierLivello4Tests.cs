@@ -11,6 +11,11 @@ public class PromptClassifierLivello4Tests
     [TestCase(Livello4Manager.StatoTask.Media, "Una divisibilità sicura", Livello4Manager.EsitoPromptLivello4.NonRiconosciuto)]
     [TestCase(Livello4Manager.StatoTask.Difficile, "Crea un ciclo for con limite 10", Livello4Manager.EsitoPromptLivello4.Valido)]
     [TestCase(Livello4Manager.StatoTask.Difficile, "Crea un ciclo for con un limite", Livello4Manager.EsitoPromptLivello4.LimiteQuantitativoMancante)]
+    [TestCase(Livello4Manager.StatoTask.Facile, "Add two numbers: 5 and 3", Livello4Manager.EsitoPromptLivello4.Valido)]
+    [TestCase(Livello4Manager.StatoTask.Facile, "Add some numbers", Livello4Manager.EsitoPromptLivello4.RichiestaAmbigua)]
+    [TestCase(Livello4Manager.StatoTask.Media, "Divide 10 by zero and handle the error", Livello4Manager.EsitoPromptLivello4.Valido)]
+    [TestCase(Livello4Manager.StatoTask.Media, "Divide 10 by 0", Livello4Manager.EsitoPromptLivello4.Valido)]
+    [TestCase(Livello4Manager.StatoTask.Difficile, "Print numbers in a loop up to 10", Livello4Manager.EsitoPromptLivello4.Valido)]
     [TestCase(Livello4Manager.StatoTask.Difficile, "Crea una forma geometrica", Livello4Manager.EsitoPromptLivello4.NonRiconosciuto)]
     [TestCase(Livello4Manager.StatoTask.Difficile, "", Livello4Manager.EsitoPromptLivello4.NonRiconosciuto)]
     public void Valuta_RiconoscePromptValidiEAmbigui(

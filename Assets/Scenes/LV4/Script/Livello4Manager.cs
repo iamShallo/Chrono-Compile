@@ -34,18 +34,18 @@ public class Livello4Manager : MonoBehaviour
             switch (task)
             {
                 case StatoTask.Facile:
-                    if (!Contiene(parole, "somma", "addizione", "sommare", "aggiungi", "aggiungere"))
+                    if (!Contiene(parole, "somma", "addizione", "sommare", "aggiungi", "aggiungere", "add", "addition", "sum", "sumar"))
                         return EsitoPromptLivello4.NonRiconosciuto;
 
-                    return Contiene(parole, "due", "2")
+                    return Contiene(parole, "due", "two", "2")
                         ? EsitoPromptLivello4.Valido
                         : EsitoPromptLivello4.RichiestaAmbigua;
 
                 case StatoTask.Media:
-                    if (!Contiene(parole, "dividi", "divisione", "dividere"))
+                    if (!Contiene(parole, "dividi", "divisione", "dividere", "divide", "division"))
                         return EsitoPromptLivello4.NonRiconosciuto;
 
-                    return Contiene(parole, "zero", "errore", "eccezione", "0")
+                    return Contiene(parole, "zero", "errore", "eccezione", "error", "exception", "handle", "0")
                         ? EsitoPromptLivello4.Valido
                         : EsitoPromptLivello4.GestioneErroreMancante;
 
@@ -154,6 +154,7 @@ public class Livello4Manager : MonoBehaviour
 
     private bool attesaIA = false;
     private bool primoMessaggioInviato = false;
+    private bool rispostaPromptInglese;
     private bool codiceIncollato = false;
     private bool pulsanteCopiaConfigurato = false;
     private bool codiceGeneratoContieneBug = false;
@@ -198,20 +199,35 @@ public class Livello4Manager : MonoBehaviour
 
     void AggiornaInterfacciaMetaGioco()
     {
-        if (testoObiettivo == null) return;
+        if (testoObiettivo != null && taskCorrente == StatoTask.Facile)
+        {
+            testoObiettivo.text = GameLocalization.TraduciSeNecessario(
+                "OBIETTIVO 1: LA SINTASSI SCOMPARE\nUsa il linguaggio naturale per chiedere all'IA di fare la SOMMA di DUE numeri.");
+        }
+        else if (testoObiettivo != null && taskCorrente == StatoTask.Media)
+        {
+            testoObiettivo.text = GameLocalization.TraduciSeNecessario(
+                "OBIETTIVO 2: GLI EDGE CASES\nChiedi una DIVISIONE. Attenzione: se non specifichi di gestire l'ERRORE (zero), l'IA crasherà.");
+        }
+        else if (testoObiettivo != null && taskCorrente == StatoTask.Difficile)
+        {
+            testoObiettivo.text = GameLocalization.TraduciSeNecessario(
+                "OBIETTIVO 3: L'AMBIGUITÀ\nChiedi un CICLO FOR. Specifica un limite quantitativo (es. 10) o finirai in un loop infinito.");
+        }
 
-        if (taskCorrente == StatoTask.Facile)
-        {
-            testoObiettivo.text = "OBIETTIVO 1: LA SINTASSI SCOMPARE\nUsa il linguaggio naturale per chiedere all'IA di fare la SOMMA di DUE numeri.";
-        }
-        else if (taskCorrente == StatoTask.Media)
-        {
-            testoObiettivo.text = "OBIETTIVO 2: GLI EDGE CASES\nChiedi una DIVISIONE. Attenzione: se non specifichi di gestire l'ERRORE (zero), l'IA crasherà.";
-        }
-        else if (taskCorrente == StatoTask.Difficile)
-        {
-            testoObiettivo.text = "OBIETTIVO 3: L'AMBIGUITÀ\nChiedi un CICLO FOR. Specifica un limite quantitativo (es. 10) o finirai in un loop infinito.";
-        }
+        AggiornaPlaceholderPrompt();
+    }
+
+    void AggiornaPlaceholderPrompt()
+    {
+        if (campoPrompt == null || campoPrompt.placeholder == null)
+            return;
+
+        TMP_Text placeholder = campoPrompt.placeholder.GetComponent<TMP_Text>();
+        if (placeholder == null)
+            return;
+
+        placeholder.text = GameLocalization.IngleseAttivo ? "Write here..." : "Scrivi qui...";
     }
 
     // ==========================================
@@ -225,6 +241,7 @@ public class Livello4Manager : MonoBehaviour
 
         string promptUtente = campoPrompt.text;
         campoPrompt.text = "";
+        rispostaPromptInglese = PromptInglese(promptUtente);
 
         if (!primoMessaggioInviato)
         {
@@ -233,17 +250,95 @@ public class Livello4Manager : MonoBehaviour
         }
 
         AggiungiMessaggioChat("Utente", promptUtente, "#FFFFFF");
-        StartCoroutine(ElaboraRispostaIA(promptUtente.ToLower()));
+        StartCoroutine(ElaboraRispostaIA(promptUtente.ToLowerInvariant()));
     }
 
     void AggiungiMessaggioChat(string mittente, string messaggio, string coloreHex)
     {
-        testoChat.text += $"\n<color={coloreHex}><b>{mittente}:</b></color>\n{messaggio}\n";
+        testoChat.text += $"\n<color={coloreHex}><b>{GameLocalization.TraduciSeNecessario(mittente)}:</b></color>\n{GameLocalization.TraduciSeNecessario(messaggio)}\n";
         StartCoroutine(ScrollaInBasso());
     }
 
-    IEnumerator AggiungiMessaggioChatTypewriter(string mittente, string messaggio, string coloreHex)
+    static bool PromptInglese(string prompt)
     {
+        string[] parole = Regex.Split(prompt.ToLowerInvariant(), @"[^\p{L}\p{N}]+");
+        string[] paroleInglesi =
+        {
+            "add", "addition", "sum", "two", "numbers", "number", "divide", "division",
+            "error", "handle", "exception", "print", "loop", "for", "while", "up",
+            "with", "limit", "create", "make", "please", "the", "and", "write"
+        };
+        string[] paroleItaliane =
+        {
+            "somma", "addizione", "sommare", "aggiungi", "aggiungere", "due", "numeri",
+            "numero", "dividi", "divisione", "errore", "gestisci", "eccezione", "stampa",
+            "ciclo", "con", "limite", "crea", "fai", "per", "una", "il", "e", "scrivi"
+        };
+
+        int punteggioInglese = 0;
+        int punteggioItaliano = 0;
+        foreach (string parola in parole)
+        {
+            if (System.Array.IndexOf(paroleInglesi, parola) >= 0)
+                punteggioInglese++;
+            if (System.Array.IndexOf(paroleItaliane, parola) >= 0)
+                punteggioItaliano++;
+        }
+
+        return punteggioInglese == punteggioItaliano
+            ? GameLocalization.IngleseAttivo
+            : punteggioInglese > punteggioItaliano;
+    }
+
+    IEnumerator AggiungiRispostaIA(string messaggio)
+    {
+        if (!rispostaPromptInglese)
+        {
+            yield return StartCoroutine(AggiungiMessaggioChatTypewriter("ChronoAI", messaggio, "#55aaff"));
+            yield break;
+        }
+
+        switch (messaggio)
+        {
+            case "Sure, here's a complete Python program that adds two numbers:":
+                messaggio = "Here is a complete Python example that adds two values:";
+                break;
+            case "Your request is ambiguous. How many numbers should I add? Please specify two numbers.":
+                messaggio = "Your request is unclear. How many values should I add? Please specify two.";
+                break;
+            case "I can't help with that yet. Your current objective is to generate an addition program.":
+                messaggio = "I can only generate an addition program for this task.";
+                break;
+            case "Good request. The generated program uses try/except to handle division by zero safely.":
+                messaggio = "Good prompt. This program catches division-by-zero errors safely.";
+                break;
+            case "Here is a basic division program:":
+                messaggio = "Here is a simple division example:";
+                break;
+            case "Let's stay focused. Please ask me to perform a division.":
+                messaggio = "Please ask me to divide values and handle division by zero.";
+                break;
+            case "Done. I created a loop with a precise limit to prevent runaway execution.":
+                messaggio = "Done. I created a bounded loop to prevent it from running indefinitely.";
+                break;
+            case "You didn't specify a numeric limit. I'll show the code, but the interpreter will block the unbounded loop before running it.":
+                messaggio = "No numeric limit was provided. I will show the code, but execution will be blocked because the loop is unbounded.";
+                break;
+            case "Please clearly ask me to generate a loop.":
+                messaggio = "Please ask explicitly for a loop.";
+                break;
+        }
+
+        yield return StartCoroutine(AggiungiMessaggioChatTypewriter("ChronoAI", messaggio, "#55aaff", false));
+    }
+
+    IEnumerator AggiungiMessaggioChatTypewriter(string mittente, string messaggio, string coloreHex, bool localizza = true)
+    {
+        if (localizza)
+        {
+            mittente = GameLocalization.TraduciSeNecessario(mittente);
+            messaggio = GameLocalization.TraduciSeNecessario(messaggio);
+        }
         testoChat.text += $"\n<color={coloreHex}><b>{mittente}:</b></color>\n";
         bool isTag = false;
         foreach (char carattere in messaggio)
@@ -278,7 +373,9 @@ public class Livello4Manager : MonoBehaviour
     IEnumerator ElaboraRispostaIA(string prompt)
     {
         attesaIA = true;
-        string tempMsg = "\n<color=#55aaff><b>IA locale:</b></color>\n<i>Sto elaborando...</i>\n";
+        string tempMsg = rispostaPromptInglese
+            ? "\n<color=#55aaff><b>ChronoAI:</b></color>\n<i>Processing...</i>\n"
+            : "\n<color=#55aaff><b>ChronoAI:</b></color>\n<i>Sto elaborando...</i>\n";
         testoChat.text += tempMsg;
         StartCoroutine(ScrollaInBasso());
 
@@ -289,42 +386,45 @@ public class Livello4Manager : MonoBehaviour
         // --- FASE 1: FACILE ---
         if (taskCorrente == StatoTask.Facile)
         {
-            if (prompt.Contains("somma") || prompt.Contains("addizione") || prompt.Contains("sommare"))
+            if (prompt.Contains("somma") || prompt.Contains("addizione") || prompt.Contains("sommare") ||
+                prompt.Contains("add") || prompt.Contains("sum"))
             {
                 List<int> operandi = EstraiOperandiSomma(prompt);
-                if (prompt.Contains("due") || prompt.Contains("2") || operandi.Count == 2)
+                if (prompt.Contains("due") || prompt.Contains("two") || prompt.Contains("2") || operandi.Count == 2)
                 {
                     int a = operandi.Count > 0 ? operandi[0] : 5;
                     int b = operandi.Count > 1 ? operandi[1] : 3;
                     string codice = $"def somma(a, b):\n    return a + b\n\n\ndef main():\n    a = {a}\n    b = {b}\n    risultato = somma(a, b)\n    print(\"Risultato:\", a, \"+\", b, \"=\", risultato)\n\n\nif __name__ == \"__main__\":\n    main()";
-                    yield return StartCoroutine(AggiungiMessaggioChatTypewriter("IA locale", "Certamente, ecco il codice Python per eseguire un'addizione di due variabili:", "#55aaff"));
+                    yield return StartCoroutine(AggiungiRispostaIA("Sure, here's a complete Python program that adds two numbers:"));
                     yield return StartCoroutine(GeneraCodiceAnimato(codice));
                     yield return StartCoroutine(EseguiTerminale(codice, true));
                 }
                 else
                 {
-                    SegnalaPromptNonValido("due numeri");
-                    yield return StartCoroutine(AggiungiMessaggioChatTypewriter("IA locale", "Hai chiesto una somma, ma il tuo prompt è ambiguo. Quanti numeri devo sommare? Specifica 'due numeri'.", "#55aaff"));
+                    SegnalaPromptNonValido();
+                    yield return StartCoroutine(AggiungiRispostaIA("Your request is ambiguous. How many numbers should I add? Please specify two numbers."));
                 }
             }
             else
             {
-                SegnalaPromptNonValido("somma di due numeri");
-                yield return StartCoroutine(AggiungiMessaggioChatTypewriter("IA locale", "Non posso aiutarti su questo ora. Il tuo obiettivo attuale è generare una funzione di **somma**.", "#55aaff"));
+                SegnalaPromptNonValido();
+                yield return StartCoroutine(AggiungiRispostaIA("I can't help with that yet. Your current objective is to generate an addition program."));
             }
         }
         // --- FASE 2: MEDIA ---
         else if (taskCorrente == StatoTask.Media)
         {
-            if (prompt.Contains("dividi") || prompt.Contains("divisione") || prompt.Contains("dividere"))
+            if (prompt.Contains("dividi") || prompt.Contains("divisione") || prompt.Contains("dividere") ||
+                prompt.Contains("divide") || prompt.Contains("division"))
             {
-                if (prompt.Contains("zero") || prompt.Contains("errore") || prompt.Contains("eccezione") || prompt.Contains("0"))
+                if (prompt.Contains("zero") || prompt.Contains("errore") || prompt.Contains("eccezione") ||
+                    prompt.Contains("error") || prompt.Contains("exception") || prompt.Contains("handle") || prompt.Contains("0"))
                 {
                     List<int> numeri = EstraiNumeriPrompt(prompt);
                     int numeratore = numeri.Count > 0 ? numeri[0] : 10;
                     int denominatore = numeri.Count > 1 ? numeri[1] : 0;
                     string codice = $"def dividi(a, b):\n    try:\n        return a / b\n    except ZeroDivisionError:\n        return \"Errore: divisione per zero\"\n\n\ndef main():\n    numeratore = {numeratore}\n    denominatore = {denominatore}\n    risultato = dividi(numeratore, denominatore)\n    print(\"Risultato divisione:\", numeratore, \"/\", denominatore, \"=\", risultato)\n\n\nif __name__ == \"__main__\":\n    main()";
-                    yield return StartCoroutine(AggiungiMessaggioChatTypewriter("IA locale", "Ottima richiesta. Ho generato il codice includendo il blocco Try/Except per gestire la divisione per zero in sicurezza.", "#55aaff"));
+                    yield return StartCoroutine(AggiungiRispostaIA("Good request. The generated program uses try/except to handle division by zero safely."));
                     yield return StartCoroutine(GeneraCodiceAnimato(codice));
                     yield return StartCoroutine(EseguiTerminale(codice, true));
                 }
@@ -334,16 +434,16 @@ public class Livello4Manager : MonoBehaviour
                     int numeratore = numeri.Count > 0 ? numeri[0] : 10;
                     int denominatore = numeri.Count > 1 ? numeri[1] : 0;
                     string codice = $"def dividi(a, b):\n    return a / b\n\n\ndef main():\n    numeratore = {numeratore}\n    denominatore = {denominatore}\n    risultato = dividi(numeratore, denominatore)\n    print(\"Risultato divisione:\", numeratore, \"/\", denominatore, \"=\", risultato)\n\n\nif __name__ == \"__main__\":\n    main()";
-                    yield return StartCoroutine(AggiungiMessaggioChatTypewriter("IA locale", "Ecco una funzione base per la divisione:", "#55aaff"));
-                    SegnalaPromptNonValido("gestire l'errore zero");
+                    yield return StartCoroutine(AggiungiRispostaIA("Here is a basic division program:"));
+                    SegnalaPromptNonValido();
                     yield return StartCoroutine(GeneraCodiceAnimato(codice, true));
                     yield return StartCoroutine(EseguiTerminale(codice, false));
                 }
             }
             else
             {
-                SegnalaPromptNonValido("divisione con gestione dello zero");
-                yield return StartCoroutine(AggiungiMessaggioChatTypewriter("IA locale", "Restiamo concentrati. Per favore, chiedimi di eseguire una **divisione**.", "#55aaff"));
+                SegnalaPromptNonValido();
+                yield return StartCoroutine(AggiungiRispostaIA("Let's stay focused. Please ask me to perform a division."));
             }
         }
         // --- FASE 3: DIFFICILE ---
@@ -357,23 +457,23 @@ public class Livello4Manager : MonoBehaviour
                 {
                     int limite = numeri[0];
                     string codice = $"def main():\n    for i in range({limite}):\n        print(\"Elaborazione:\", i)\n    print(\"Ciclo terminato correttamente.\")\n\n\nif __name__ == \"__main__\":\n    main()";
-                    yield return StartCoroutine(AggiungiMessaggioChatTypewriter("IA locale", "Perfetto. Ho creato un ciclo con un limite quantitativo preciso, in modo da evitare sovraccarichi.", "#55aaff"));
+                    yield return StartCoroutine(AggiungiRispostaIA("Done. I created a loop with a precise limit to prevent runaway execution."));
                     yield return StartCoroutine(GeneraCodiceAnimato(codice));
                     yield return StartCoroutine(EseguiTerminale(codice, true));
                 }
                 else
                 {
                     string codice = "def main():\n    while True:\n        print(\"Ciclo in esecuzione...\")\n\n\nif __name__ == \"__main__\":\n    main()";
-                    yield return StartCoroutine(AggiungiMessaggioChatTypewriter("IA locale", "Non hai specificato un limite numerico. Mostro il codice generato, ma l'interprete bloccherà il ciclo infinito senza eseguirlo.", "#55aaff"));
-                    SegnalaPromptNonValido("ciclo for con limite 10");
+                    yield return StartCoroutine(AggiungiRispostaIA("You didn't specify a numeric limit. I'll show the code, but the interpreter will block the unbounded loop before running it."));
+                    SegnalaPromptNonValido();
                     yield return StartCoroutine(GeneraCodiceAnimato(codice, true));
                     yield return StartCoroutine(EseguiTerminale(codice, false));
                 }
             }
             else
             {
-                SegnalaPromptNonValido("ciclo for con un limite");
-                yield return StartCoroutine(AggiungiMessaggioChatTypewriter("IA locale", "Ho bisogno che tu specifichi chiaramente la generazione di un **ciclo** o un loop.", "#55aaff"));
+                SegnalaPromptNonValido();
+                yield return StartCoroutine(AggiungiRispostaIA("Please clearly ask me to generate a loop."));
             }
         }
 
@@ -388,8 +488,9 @@ public class Livello4Manager : MonoBehaviour
         codiceInAttesaDiCopia = codice;
         pulsanteCopiaConfigurato = ConfiguraPulsantiCodice();
         string coloreCodice = contieneBug ? "#FF3333" : "#00FF66";
+        const string mittente = "ChronoAI";
         yield return StartCoroutine(
-            AggiungiMessaggioChatTypewriter("IA locale", $"<color={coloreCodice}>{codice}</color>", "#55aaff"));
+            AggiungiMessaggioChatTypewriter(mittente, $"<color={coloreCodice}>{codice}</color>", "#55aaff", !rispostaPromptInglese));
 
         if (testoCodiceGenerato == null || !pulsanteCopiaConfigurato)
         {
@@ -619,7 +720,7 @@ public class Livello4Manager : MonoBehaviour
         return operandi;
     }
 
-    void SegnalaPromptNonValido(string suggerimento)
+    void SegnalaPromptNonValido()
     {
         if (faseUltimoErrore != taskCorrente)
         {
@@ -628,15 +729,30 @@ public class Livello4Manager : MonoBehaviour
         }
         erroriPromptConsecutivi++;
         if (erroriPromptConsecutivi >= 2)
-            AggiornaSuggerimentoInput(suggerimento);
+            AggiornaSuggerimentoInput();
     }
 
-    void AggiornaSuggerimentoInput(string suggerimento)
+    void AggiornaSuggerimentoInput()
     {
         if (campoPrompt == null || campoPrompt.placeholder == null) return;
-        TextMeshProUGUI testoPlaceholder = campoPrompt.placeholder.GetComponent<TextMeshProUGUI>();
+        TMP_Text testoPlaceholder = campoPrompt.placeholder.GetComponent<TMP_Text>();
         if (testoPlaceholder != null)
-            testoPlaceholder.text = $"<i>Suggerimento Chronos: prova a scrivere '{suggerimento}'...</i>";
+        {
+            string suggerimentoPerLingua = GameLocalization.IngleseAttivo
+                ? taskCorrente == StatoTask.Facile
+                    ? "add two numbers, for example 5 and 3"
+                    : taskCorrente == StatoTask.Media
+                        ? "divide 10 by 0 and handle the error"
+                        : "print numbers in a loop up to 10"
+                : taskCorrente == StatoTask.Facile
+                    ? "somma due numeri, per esempio 5 e 3"
+                    : taskCorrente == StatoTask.Media
+                        ? "dividi 10 per 0 e gestisci l'errore"
+                        : "stampa i numeri con un ciclo fino a 10";
+            testoPlaceholder.text = GameLocalization.IngleseAttivo
+                ? $"<i>Write here. Chronos hint: try '{suggerimentoPerLingua}'...</i>"
+                : $"<i>Scrivi qui. Suggerimento Chronos: prova '{suggerimentoPerLingua}'...</i>";
+        }
     }
 
     IEnumerator EseguiTerminale(string codice, bool richiestaConforme)
@@ -690,6 +806,7 @@ public class Livello4Manager : MonoBehaviour
         if (successo)
         {
             erroriPromptConsecutivi = 0;
+            AggiornaPlaceholderPrompt();
             yield return new WaitForSeconds(3.5f);
 
             if (taskCorrente == StatoTask.Facile)
@@ -710,7 +827,9 @@ public class Livello4Manager : MonoBehaviour
                 GameAnalytics.SbloccaAchievement(4, 3);
                 yield return StartCoroutine(AvanzaBarra(1.0f));
                 giocoFinito = true;
-                testoChat.text += "\n<color=#00FF66><b>SISTEMA:</b>\nSimulazione completata. La programmazione è passata dalla scrittura del codice al Prompt Engineering.\nPremi SUBMIT per terminare.</color>\n";
+                testoChat.text += "\n<color=#00FF66><b>" + GameLocalization.TraduciSeNecessario("SISTEMA") + ":</b>\n" +
+                    GameLocalization.TraduciSeNecessario("Simulazione completata. La programmazione è passata dalla scrittura del codice al Prompt Engineering.\nPremi SUBMIT per terminare.") +
+                    "</color>\n";
                 StartCoroutine(ScrollaInBasso());
                 lampeggioVerdeCoroutine = StartCoroutine(RespiroVerdeSubmit());
             }
@@ -824,7 +943,9 @@ public class Livello4Manager : MonoBehaviour
             yield return new WaitForSeconds(1f);
             yield break;
         }
-        yield return Livello2Manager.AnimazioneIngressoLivello.ScriviTestoDebriefing(testoDebriefing, fraseDebriefing);
+        yield return Livello2Manager.AnimazioneIngressoLivello.ScriviTestoDebriefing(
+            testoDebriefing,
+            GameLocalization.TraduciSeNecessario(fraseDebriefing));
         yield return Livello2Manager.AnimazioneIngressoLivello.AttendiContinuazione(testoDebriefing);
     }
 

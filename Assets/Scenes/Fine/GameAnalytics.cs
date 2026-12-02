@@ -431,8 +431,8 @@ public class AchievementNotification : MonoBehaviour
     {
         while (codaAchievement.Count > 0)
         {
-            testo.text = "<color=#FFD700><b>ACHIEVEMENT SBLOCCATO</b></color>\n" +
-                         $"<color=#FFFFFF>{codaAchievement.Dequeue()}</color>";
+            testo.text = $"<color=#FFD700><b>{GameLocalization.TraduciSeNecessario("ACHIEVEMENT SBLOCCATO")}</b></color>\n" +
+                         $"<color=#FFFFFF>{GameLocalization.TraduciSeNecessario(codaAchievement.Dequeue())}</color>";
             pannelloAchievement.SetActive(true);
             gruppoPannello.alpha = 0f;
             float ingresso = posizioneVisibile.x + distanzaAnimazione;

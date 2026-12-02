@@ -25,6 +25,8 @@ public class MenuManager : MonoBehaviour
     [Header("Sfondi (Immagini)")]
     public GameObject sfondoConBottoni;
     public GameObject sfondoSenzaBottoni;
+    public Sprite sfondoMenuItaliano;
+    public Sprite sfondoMenuInglese;
 
     [Header("Effetto Caricamento")]
     public Image pannelloFade; // L'immagine nera che copre lo schermo
@@ -57,6 +59,7 @@ public class MenuManager : MonoBehaviour
 
         if (sfondoConBottoni != null) sfondoConBottoni.SetActive(true);
         if (sfondoSenzaBottoni != null) sfondoSenzaBottoni.SetActive(false);
+        AggiornaSfondoLingua();
         ConfiguraBottoneFontDislessia();
         CreaAvvisoFontNelCanvas();
         ConfiguraTestoAchievement(testoAchievement);
@@ -115,6 +118,36 @@ public class MenuManager : MonoBehaviour
     public static bool FontDislessiaAttivo
     {
         get { return PlayerPrefs.GetInt(ChiaveFontDislessia, 0) == 1; }
+    }
+
+    public void AggiornaSfondoLingua()
+    {
+        Sprite sfondo = GameLocalization.IngleseAttivo ? sfondoMenuInglese : sfondoMenuItaliano;
+        if (sfondo == null)
+        {
+            Debug.LogError(
+                $"Sfondo del menu per la lingua {(GameLocalization.IngleseAttivo ? "inglese" : "italiana")} non assegnato.",
+                this);
+            return;
+        }
+
+        AggiornaImmagineSfondo(sfondoConBottoni, sfondo);
+        AggiornaImmagineSfondo(sfondoSenzaBottoni, sfondo);
+    }
+
+    static void AggiornaImmagineSfondo(GameObject oggettoSfondo, Sprite sprite)
+    {
+        if (oggettoSfondo == null)
+            return;
+
+        Image immagine = oggettoSfondo.GetComponent<Image>();
+        if (immagine == null)
+        {
+            Debug.LogError($"Lo sfondo '{oggettoSfondo.name}' deve avere un componente Image.", oggettoSfondo);
+            return;
+        }
+
+        immagine.sprite = sprite;
     }
 
     public static TMP_FontAsset OttieniFontAccessibilita()
