@@ -29,10 +29,12 @@ explicit objectives, terminal output, error messages, and debriefing text are
 used to support the learning process without removing the problem-solving
 component.
 
-The interface is available in Italian and English. Italian is selected at
-startup; players can choose the interface language from the main menu, and
-the selection remains active across scene changes. The menu artwork changes
-to match the selected language. The game also offers an optional OpenDyslexic
+Chrono-Compile was designed primarily for Italian secondary schools, so
+Italian is the default language. I added English as a second interface option
+because the thesis is written in English and the game needed to be clear
+during its presentation and evaluation. Players can switch languages from
+the main menu; their choice remains active across scene changes, and the menu
+artwork changes to match it. The game also offers an optional OpenDyslexic
 font setting.
 
 ## Game Structure and Progression
@@ -62,11 +64,9 @@ natural-language specification.
 
 Players browse, select, and insert the exercise card required for the current
 task. Trying to operate the machine without the correct card produces a
-reader message. The card images show examples of the three exercise cards:
+reader message. The image below shows one example of an exercise card:
 
-| Addition exercise | Stored-program exercise | Repetition exercise |
-| --- | --- | --- |
-| ![Addition exercise card](Assets/Scenes/LV1/Immage/SchedaSomma.jpeg) | ![Stored-program exercise card](Assets/Scenes/LV1/Immage/SchedaIntermedia.jpeg) | ![Repetition exercise card](Assets/Scenes/LV1/Immage/SchedaLoop.jpeg) |
+![Example of a Level 1 exercise card](Assets/Scenes/LV1/Immage/SchedaSomma.jpeg)
 
 The tasks form a didactic comparison of developments from 1945 to 1949, rather
 than a simulation of one specific computer:
@@ -130,9 +130,10 @@ accessibility-aware text styling, and animated opening/closing. Period
 introductions present contextual text, an image, and its source attribution;
 transition prompts let players continue when they are ready.
 
-The menu's Italian/English language control translates interface text,
-including dynamically created messages, objectives, help, and transition
-captions. It also switches between the corresponding menu backgrounds.
+The game includes an Italian-English localization system. Its language
+control updates interface text, including dynamically created messages,
+objectives, help, and transition captions, and switches between the
+corresponding menu backgrounds.
 
 ## Level Environments
 
