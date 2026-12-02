@@ -64,7 +64,7 @@ public class Livello1Manager : MonoBehaviour
 
     [Header("Debriefing")]
     public TextMeshProUGUI testoDebriefing;
-    [TextArea] public string fraseDebriefing = "Prima era: la macchina eseguiva. Prossima era: il codice iniziera' a ricordare.";
+    [TextArea] public string fraseDebriefing = "Il calore delle valvole termoioniche si dissolve nel buio. L'umanità smette di piegare il metallo e inizia a forgiare il pensiero: tra cavi, interruttori e schede perforate, la logica si prepara a farsi parola scritta.";
 
     private bool inTransizione = false;
     private bool powerEraAttivo = false;
@@ -93,6 +93,8 @@ public class Livello1Manager : MonoBehaviour
         }
 
         SpegniTutteLeLeveSenzaNotifica(false);
+        if (levaPower != null)
+            levaPower.onValueChanged.AddListener(OnPowerChanged);
         iterazioniCicloCompletate = 0;
         if (immagineSfondoScheda != null && sfondoNoScheda != null)
             immagineSfondoScheda.sprite = sfondoNoScheda;
@@ -153,6 +155,17 @@ public class Livello1Manager : MonoBehaviour
             case StatoTask.Media: GestisciTaskMedia(); break;
             case StatoTask.Difficile: GestisciTaskDifficile(); break;
         }
+    }
+
+    void OnPowerChanged(bool isOn)
+    {
+        ValutaInterruttori();
+    }
+
+    void OnDestroy()
+    {
+        if (levaPower != null)
+            levaPower.onValueChanged.RemoveListener(OnPowerChanged);
     }
 
     void GestisciTaskFacile()
@@ -364,6 +377,8 @@ public class Livello1Manager : MonoBehaviour
             false,
             fonteFotoPeriodo);
         inTransizione = false;
+        if (levaPower != null && levaPower.isOn)
+            ValutaInterruttori();
     }
 
     IEnumerator AvanzaBarraTemporale(float targetValue)
@@ -462,11 +477,7 @@ public class Livello1Manager : MonoBehaviour
             yield break;
         }
 
-        foreach (char carattere in fraseDebriefing)
-        {
-            testoDebriefing.text += carattere;
-            yield return new WaitForSeconds(0.04f);
-        }
+        yield return Livello2Manager.AnimazioneIngressoLivello.ScriviTestoDebriefing(testoDebriefing, fraseDebriefing);
         yield return Livello2Manager.AnimazioneIngressoLivello.AttendiContinuazione(testoDebriefing);
     }
 

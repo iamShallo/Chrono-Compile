@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
@@ -8,6 +9,14 @@ public class Livello3Manager : MonoBehaviour
 {
     public enum StatoTask { Facile, Media, Difficile }
     public enum TipoBlocco { Vuoto, InputA, InputB, Add, Output, BivioY, LoopAnello, Increment }
+
+    sealed class OverlayCaricamento
+    {
+        public Image banner;
+        public Image riempimento;
+        public TextMeshProUGUI stato;
+        public Outline contorno;
+    }
 
     [Header("Stato Livello")]
     public StatoTask taskCorrente = StatoTask.Facile;
@@ -22,7 +31,7 @@ public class Livello3Manager : MonoBehaviour
     public TextMeshProUGUI logConsole;
     public Image pannelloTransizione;
     public Sprite fotoPeriodo;
-    [TextArea] public string fonteFotoPeriodo = "fastweb";
+    public string fonteFotoPeriodo = "fastweb";
 
     [Header("Cambio Scena Finale")]
     public string nomeScenaSuccessiva = "LV4";
@@ -81,6 +90,8 @@ public class Livello3Manager : MonoBehaviour
     private Color coloreOriginaleSubmit;
     private Coroutine lampeggioVerdeCoroutine;
     private Coroutine animazioneHelp;
+    private readonly Dictionary<GameObject, OverlayCaricamento> overlayCaricamento =
+        new Dictionary<GameObject, OverlayCaricamento>();
 
 
     void Start()
@@ -271,35 +282,29 @@ public class Livello3Manager : MonoBehaviour
     {
         if (oggettoUI == null) yield break;
         Vector3 scalaOriginale = oggettoUI.localScale;
-        Image immagine = oggettoUI.GetComponent<Image>();
-        Color coloreOriginale = immagine != null ? immagine.color : Color.white;
-        const float durata = 0.32f;
+        oggettoUI.localScale = scalaOriginale * 0.5f;
         float tempo = 0f;
-
-        while (tempo < durata)
+        while (tempo < 1f)
         {
-            tempo += Time.deltaTime;
-            float t = Mathf.Clamp01(tempo / durata);
-            float scala = t < 0.65f
-                ? Mathf.Lerp(0.78f, 1.12f, t / 0.65f)
-                : Mathf.Lerp(1.12f, 1f, (t - 0.65f) / 0.35f);
-            oggettoUI.localScale = scalaOriginale * scala;
-            if (immagine != null)
-                immagine.color = Color.Lerp(coloreOriginale, Color.white, Mathf.Sin(t * Mathf.PI) * 0.3f);
+            tempo += Time.deltaTime * 8f;
+            float curva = Mathf.Sin(Mathf.Clamp01(tempo) * Mathf.PI * 0.5f);
+            oggettoUI.localScale = Vector3.Lerp(scalaOriginale * 0.5f, scalaOriginale * 1.15f, curva);
             yield return null;
         }
-
         oggettoUI.localScale = scalaOriginale;
-        if (immagine != null) immagine.color = coloreOriginale;
     }
 
     void AggiornaAnteprimaCodice()
     {
         if (testoCodiceAnteprima == null) return;
 
-        // Struttura base in bianco puro, perfetta per risaltare sul grigio
-        string codiceGenerato = "<color=#FFFFFF>public class VirtualMachine {\n";
-        codiceGenerato += "    public static void main(String[] args) {\n</color>";
+        string codiceGenerato = ColoraCodice("public class", "#C792EA") + " " + ColoraCodice("VirtualMachine", "#82AAFF") + " {\n";
+        codiceGenerato += "    " + ColoraCodice("public static void", "#C792EA") + " " + ColoraCodice("main", "#82AAFF") + "(" + ColoraCodice("String", "#FFCB6B") + "[] args) {\n";
+        codiceGenerato += "        " + ColoraCodice("int", "#FFCB6B") + " a = " + ColoraCodice("12", "#F78C6C") + ";\n";
+        codiceGenerato += "        " + ColoraCodice("int", "#FFCB6B") + " b = " + ColoraCodice("5", "#F78C6C") + ";\n";
+        codiceGenerato += "        " + ColoraCodice("int", "#FFCB6B") + " result = " + ColoraCodice("0", "#F78C6C") + ";\n";
+        codiceGenerato += "        " + ColoraCodice("int", "#FFCB6B") + " i = " + ColoraCodice("0", "#F78C6C") + ";\n";
+        codiceGenerato += "        " + ColoraCodice("int", "#FFCB6B") + " total = " + ColoraCodice("0", "#F78C6C") + ";\n";
 
         if (taskCorrente == StatoTask.Facile)
             for (int i = 0; i < 4; i++) { codiceGenerato += "        " + RitornaCodiceDaBlocco(blocchiFacile[i]) + "\n"; }
@@ -308,23 +313,209 @@ public class Livello3Manager : MonoBehaviour
         else if (taskCorrente == StatoTask.Difficile)
             for (int i = 0; i < 2; i++) { codiceGenerato += "        " + RitornaCodiceDaBlocco(blocchiDifficile[i]) + "\n"; }
 
-        codiceGenerato += "<color=#FFFFFF>    }\n}</color>";
+        codiceGenerato += "    }\n}";
         testoCodiceAnteprima.text = codiceGenerato;
+    }
+
+    string ColoraCodice(string testo, string colore)
+    {
+        return $"<color={colore}>{testo}</color>";
     }
 
     string RitornaCodiceDaBlocco(TipoBlocco blocco)
     {
         switch (blocco)
         {
-            case TipoBlocco.InputA: return "<color=#00aaff>int</color> a = Scanner.read();";
-            case TipoBlocco.InputB: return "<color=#00aaff>int</color> b = Scanner.read();";
-            case TipoBlocco.Add: return "<color=#ff5555>int</color> result = a + b;";
-            case TipoBlocco.Output: return "<color=#55ff55>System.out.println</color>(result);";
-            case TipoBlocco.BivioY: return "<color=#aa55ff>if</color> (result > 0) { ... } <color=#aa55ff>else</color> { ... }";
-            case TipoBlocco.LoopAnello: return "int i = 0;\n        <color=#ffaa00>while</color> (i < 3) {"; // Il loop apre la parentesi graffa dello scope
-            case TipoBlocco.Increment: return "    i++;\n        }"; // L'incremento chiude lo scope
-            case TipoBlocco.Vuoto: return "<color=#555555>// ...</color>";
+            case TipoBlocco.InputA: return "a = " + ColoraCodice("12", "#F78C6C") + ";";
+            case TipoBlocco.InputB: return "b = " + ColoraCodice("5", "#F78C6C") + ";";
+            case TipoBlocco.Add: return "result = a + b;";
+            case TipoBlocco.Output: return ColoraCodice("System.out.println", "#82AAFF") + "(" + ColoraCodice("\"Risultato: \"", "#C3E88D") + " + result);";
+            case TipoBlocco.BivioY: return ColoraCodice("if", "#C792EA") + " (result >= " + ColoraCodice("0", "#F78C6C") + ") { " + ColoraCodice("System.out.println", "#82AAFF") + "(" + ColoraCodice("\"POSITIVO\"", "#C3E88D") + "); } " + ColoraCodice("else", "#C792EA") + " { " + ColoraCodice("System.out.println", "#82AAFF") + "(" + ColoraCodice("\"NEGATIVO\"", "#C3E88D") + "); }";
+            case TipoBlocco.LoopAnello: return ColoraCodice("while", "#C792EA") + " (i < " + ColoraCodice("3", "#F78C6C") + ") {\n            total += " + ColoraCodice("5", "#F78C6C") + ";\n            " + ColoraCodice("System.out.println", "#82AAFF") + "(" + ColoraCodice("\"Totale: \"", "#C3E88D") + " + total);";
+            case TipoBlocco.Increment: return "i++;\n        }";
+            case TipoBlocco.Vuoto: return ColoraCodice("// slot vuoto", "#7F848E");
             default: return "";
+        }
+    }
+
+    string EseguiProgrammaDidattico()
+    {
+        switch (taskCorrente)
+        {
+            case StatoTask.Facile:
+                int somma = 12 + 5;
+                return $"Risultato: {somma}";
+            case StatoTask.Media:
+                int risultato = 12 + 5;
+                return $"{(risultato >= 0 ? "POSITIVO" : "NEGATIVO")}\nRisultato: {risultato}";
+            case StatoTask.Difficile:
+                return "Totale: 5\nTotale: 10\nTotale: 15";
+            default:
+                return string.Empty;
+        }
+    }
+
+    OverlayCaricamento OttieniOverlayCaricamento(GameObject finestra)
+    {
+        if (finestra == null)
+            return null;
+
+        if (overlayCaricamento.TryGetValue(finestra, out OverlayCaricamento overlay))
+            return overlay;
+
+        RectTransform genitore = finestra.GetComponent<RectTransform>();
+        if (genitore == null)
+        {
+            Debug.LogError($"La finestra '{finestra.name}' deve avere un RectTransform per mostrare il caricamento.", finestra);
+            return null;
+        }
+
+        GameObject oggettoBanner = new GameObject("OverlayCaricamento", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Outline));
+        oggettoBanner.layer = finestra.layer;
+        oggettoBanner.transform.SetParent(genitore, false);
+        RectTransform bannerRect = oggettoBanner.GetComponent<RectTransform>();
+        bannerRect.anchorMin = new Vector2(0.06f, 0.04f);
+        bannerRect.anchorMax = new Vector2(0.94f, 0.38f);
+        bannerRect.offsetMin = Vector2.zero;
+        bannerRect.offsetMax = Vector2.zero;
+
+        Image banner = oggettoBanner.GetComponent<Image>();
+        banner.color = new Color(0.015f, 0.04f, 0.09f, 0.94f);
+        banner.raycastTarget = false;
+
+        Outline contorno = oggettoBanner.GetComponent<Outline>();
+        contorno.effectColor = new Color(0.1f, 0.75f, 1f, 0.95f);
+        contorno.effectDistance = new Vector2(2f, 2f);
+
+        GameObject oggettoStato = new GameObject("StatoCaricamento", typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
+        oggettoStato.layer = finestra.layer;
+        oggettoStato.transform.SetParent(oggettoBanner.transform, false);
+        RectTransform statoRect = oggettoStato.GetComponent<RectTransform>();
+        statoRect.anchorMin = new Vector2(0.04f, 0.42f);
+        statoRect.anchorMax = new Vector2(0.96f, 0.96f);
+        statoRect.offsetMin = Vector2.zero;
+        statoRect.offsetMax = Vector2.zero;
+        TextMeshProUGUI stato = oggettoStato.GetComponent<TextMeshProUGUI>();
+        stato.font = logConsole != null ? logConsole.font : TMP_Settings.defaultFontAsset;
+        stato.fontSize = 15f;
+        stato.fontStyle = FontStyles.Bold;
+        stato.alignment = TextAlignmentOptions.Center;
+        stato.color = Color.white;
+        stato.enableAutoSizing = true;
+        stato.fontSizeMin = 10f;
+        stato.fontSizeMax = 15f;
+        stato.raycastTarget = false;
+
+        GameObject oggettoTraccia = new GameObject("BarraCaricamento", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+        oggettoTraccia.layer = finestra.layer;
+        oggettoTraccia.transform.SetParent(oggettoBanner.transform, false);
+        RectTransform tracciaRect = oggettoTraccia.GetComponent<RectTransform>();
+        tracciaRect.anchorMin = new Vector2(0.08f, 0.15f);
+        tracciaRect.anchorMax = new Vector2(0.92f, 0.31f);
+        tracciaRect.offsetMin = Vector2.zero;
+        tracciaRect.offsetMax = Vector2.zero;
+        Image traccia = oggettoTraccia.GetComponent<Image>();
+        traccia.color = new Color(0.18f, 0.24f, 0.31f, 1f);
+        traccia.raycastTarget = false;
+
+        GameObject oggettoRiempimento = new GameObject("Avanzamento", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+        oggettoRiempimento.layer = finestra.layer;
+        oggettoRiempimento.transform.SetParent(oggettoTraccia.transform, false);
+        RectTransform riempimentoRect = oggettoRiempimento.GetComponent<RectTransform>();
+        riempimentoRect.anchorMin = Vector2.zero;
+        riempimentoRect.anchorMax = Vector2.one;
+        riempimentoRect.offsetMin = Vector2.zero;
+        riempimentoRect.offsetMax = Vector2.zero;
+        Image riempimento = oggettoRiempimento.GetComponent<Image>();
+        riempimento.color = new Color(0.12f, 0.72f, 1f, 1f);
+        riempimento.type = Image.Type.Filled;
+        riempimento.fillMethod = Image.FillMethod.Horizontal;
+        riempimento.fillOrigin = (int)Image.OriginHorizontal.Left;
+        riempimento.fillAmount = 0f;
+        riempimento.raycastTarget = false;
+
+        overlay = new OverlayCaricamento
+        {
+            banner = banner,
+            riempimento = riempimento,
+            stato = stato,
+            contorno = contorno
+        };
+        overlayCaricamento.Add(finestra, overlay);
+        oggettoBanner.SetActive(false);
+        return overlay;
+    }
+
+    IEnumerator AnimaCaricamentoSistema(GameObject finestra, float durata)
+    {
+        OverlayCaricamento overlay = OttieniOverlayCaricamento(finestra);
+        if (overlay == null)
+        {
+            yield return new WaitForSeconds(durata);
+            yield break;
+        }
+
+        overlay.banner.gameObject.SetActive(true);
+        overlay.banner.transform.SetAsLastSibling();
+        overlay.banner.color = new Color(0.015f, 0.04f, 0.09f, 0.94f);
+        overlay.contorno.effectColor = new Color(0.1f, 0.75f, 1f, 0.95f);
+        overlay.riempimento.color = new Color(0.12f, 0.72f, 1f, 1f);
+        overlay.riempimento.fillAmount = 0f;
+
+        float tempo = 0f;
+        while (tempo < durata)
+        {
+            tempo += Time.deltaTime;
+            float progresso = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(tempo / durata));
+            overlay.riempimento.fillAmount = progresso;
+            overlay.stato.text = $"CARICAMENTO VM... {Mathf.RoundToInt(progresso * 100f)}%";
+            yield return null;
+        }
+
+        overlay.riempimento.fillAmount = 1f;
+        overlay.stato.text = "AMBIENTE PRONTO";
+    }
+
+    IEnumerator AnimaEsitoCompilazione()
+    {
+        GameObject[] finestre = { finestraWindows, finestraMac, finestraLinux };
+        List<OverlayCaricamento> overlayDisponibili = new List<OverlayCaricamento>();
+        foreach (GameObject finestra in finestre)
+        {
+            OverlayCaricamento overlay = OttieniOverlayCaricamento(finestra);
+            if (overlay == null)
+                continue;
+
+            overlayDisponibili.Add(overlay);
+            overlay.stato.text = "COMPILAZIONE\nRIUSCITA";
+            overlay.riempimento.fillAmount = 1f;
+            overlay.riempimento.color = new Color(0.2f, 1f, 0.42f, 1f);
+        }
+
+        const float durataAnimazione = 1.2f;
+        float tempo = 0f;
+        while (tempo < durataAnimazione)
+        {
+            tempo += Time.deltaTime;
+            float impulso = (Mathf.Sin(tempo * 12f) + 1f) * 0.5f;
+            foreach (OverlayCaricamento overlay in overlayDisponibili)
+            {
+                overlay.banner.color = Color.Lerp(
+                    new Color(0.015f, 0.16f, 0.06f, 0.96f),
+                    new Color(0.04f, 0.48f, 0.16f, 0.98f),
+                    impulso);
+                overlay.contorno.effectColor = Color.Lerp(
+                    new Color(0.15f, 0.75f, 0.3f, 1f),
+                    new Color(0.45f, 1f, 0.55f, 1f),
+                    impulso);
+            }
+            yield return null;
+        }
+
+        foreach (OverlayCaricamento overlay in overlayDisponibili)
+        {
+            overlay.banner.color = new Color(0.04f, 0.38f, 0.12f, 0.98f);
+            overlay.contorno.effectColor = new Color(0.35f, 1f, 0.45f, 1f);
         }
     }
 
@@ -371,49 +562,44 @@ public class Livello3Manager : MonoBehaviour
         if (corretto)
         {
             if (immagineBottoneCheck != null) immagineBottoneCheck.color = Color.green;
-            StartCoroutine(RoutineTestMultiPiattaforma());
+            StartCoroutine(RoutineTestMultiPiattaforma(EseguiProgrammaDidattico()));
         }
         else
         {
             GameAnalytics.RegistraErrore();
             StartCoroutine(EffettoScreenShake());
             StartCoroutine(FlashRosso(immagineBottoneCheck, coloreOriginaleCheck));
-            StartCoroutine(FeedbackErroreConsole());
             if (logConsole != null) logConsole.text = logTesto;
         }
     }
 
-    IEnumerator FeedbackErroreConsole()
-    {
-        if (logConsole == null) yield break;
-
-        Color coloreOriginale = logConsole.color;
-        logConsole.color = new Color(1f, 0.38f, 0.32f, coloreOriginale.a);
-        yield return new WaitForSeconds(0.65f);
-        logConsole.color = coloreOriginale;
-    }
-
-    IEnumerator RoutineTestMultiPiattaforma()
+    IEnumerator RoutineTestMultiPiattaforma(string risultatoEsecuzione)
     {
         inTransizione = true;
 
-        if (logConsole != null) logConsole.text = "> [JAVAC] Analisi sintassi in corso...\n> Generazione file Bytecode (.class) completata.";
-        yield return new WaitForSeconds(2.0f);
+        if (testoCodiceAnteprima != null)
+            testoCodiceAnteprima.text = $"<color=#82AAFF>OUTPUT DEL PROGRAMMA</color>\n\n<color=#C3E88D>{risultatoEsecuzione}</color>";
+        if (logConsole != null)
+            logConsole.text = "> ESECUZIONE COMPLETATA.\n> Output pronto; avvio della dimostrazione JVM (simulata) tra pochi secondi.";
+        yield return new WaitForSeconds(3.0f);
 
-        if (logConsole != null) logConsole.text = "> [JVM] Inizializzazione Ambiente Virtuale...\n> [TEST 1/3] Avvio esecuzione su WINDOWS 95.\n> [░░░░░░░░░░]";
+        if (logConsole != null) logConsole.text = "> DIMOSTRAZIONE JVM (SIMULATA)\n> [1/3] Ambiente Windows.";
         if (finestraWindows != null) { finestraWindows.SetActive(true); StartCoroutine(EffettoPopUI(finestraWindows.transform)); }
-        yield return new WaitForSeconds(1.8f);
+        yield return StartCoroutine(AnimaCaricamentoSistema(finestraWindows, 1.8f));
 
-        if (logConsole != null) logConsole.text = "> [TEST 1/3] Windows: OK.\n> [TEST 2/3] Porting su architettura MAC OS in corso...\n> [████░░░░░░]";
+        if (logConsole != null) logConsole.text = "> Ambiente Windows: OK.\n> [2/3] Ambiente macOS.";
         if (finestraMac != null) { finestraMac.SetActive(true); StartCoroutine(EffettoPopUI(finestraMac.transform)); }
-        yield return new WaitForSeconds(1.8f);
+        yield return StartCoroutine(AnimaCaricamentoSistema(finestraMac, 1.8f));
 
-        if (logConsole != null) logConsole.text = "> [TEST 2/3] Mac OS: OK.\n> [TEST 3/3] Esecuzione diretta su Kernel LINUX...\n> [███████░░░]";
+        if (logConsole != null) logConsole.text = "> Ambiente macOS: OK.\n> [3/3] Ambiente Linux.";
         if (finestraLinux != null) { finestraLinux.SetActive(true); StartCoroutine(EffettoPopUI(finestraLinux.transform)); }
-        yield return new WaitForSeconds(2.0f);
+        yield return StartCoroutine(AnimaCaricamentoSistema(finestraLinux, 2.0f));
 
-        if (logConsole != null) logConsole.text = "> BUILD SUCCESSFUL.\n> Il paradigma 'Write Once, Run Anywhere' è stato validato su tutti i sistemi.";
-        yield return new WaitForSeconds(2.0f);
+        yield return StartCoroutine(AnimaEsitoCompilazione());
+
+        if (logConsole != null)
+            logConsole.text = "> DIMOSTRAZIONE MULTIPIATTAFORMA COMPLETATA.\n> Le finestre dei sistemi operativi sono una rappresentazione didattica.";
+        yield return new WaitForSeconds(3.0f);
 
         if (taskCorrente == StatoTask.Facile)
         {
@@ -563,11 +749,7 @@ public class Livello3Manager : MonoBehaviour
             yield return new WaitForSeconds(1f);
             yield break;
         }
-        foreach (char carattere in fraseDebriefing)
-        {
-            testoDebriefing.text += carattere;
-            yield return new WaitForSeconds(0.04f);
-        }
+        yield return Livello2Manager.AnimazioneIngressoLivello.ScriviTestoDebriefing(testoDebriefing, fraseDebriefing);
         yield return Livello2Manager.AnimazioneIngressoLivello.AttendiContinuazione(testoDebriefing);
     }
 
@@ -600,6 +782,8 @@ public class Livello3Manager : MonoBehaviour
         if (inTransizione) return;
         if (pannelloHelp == null || testoHelp == null) return;
 
+        if (animazioneHelp != null) StopCoroutine(animazioneHelp);
+
         switch (taskCorrente)
         {
             case StatoTask.Facile:
@@ -612,7 +796,7 @@ public class Livello3Manager : MonoBehaviour
                 testoHelp.text = "MANUALE ANNI '90 - FASE 3 (Visual Loop e Scope)\n\nGUIDA:\nScegli il blocco 'LOOP'. Assicurati di inserire l'operazione e l'incremento del contatore al suo interno.\n\nCENNI STORICI:\nL'approccio a blocchi visivi introduce fisicamente il concetto di 'Scope' (l'ambito di visibilità). Le parentesi graffe { } in Java, così come la cornice grafica del blocco Loop, creano un ambiente chiuso e protetto per le variabili. Un concetto che ispirerà profondamente gli ambienti educativi moderni.";
                 break;
         }
-        if (animazioneHelp != null) StopCoroutine(animazioneHelp);
+
         MenuManager.ConfiguraTestoAccessibilitaCompatto(testoHelp);
         MenuManager.ConfiguraPannelloHelpResponsive(pannelloHelp, testoHelp);
         animazioneHelp = StartCoroutine(MenuManager.AnimaPannelloHelp(pannelloHelp, true));

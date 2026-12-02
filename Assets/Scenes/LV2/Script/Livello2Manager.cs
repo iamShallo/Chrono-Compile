@@ -8,6 +8,7 @@ using UnityEngine.InputSystem;
 public class Livello2Manager : MonoBehaviour
 {
     public enum StatoTask { Facile, Media, Difficile }
+    const string IntestazioneTerminale = "> LINGUAGGIO: BASIC\n";
 
     [Header("Stato Corrente")]
     public StatoTask taskCorrente = StatoTask.Facile;
@@ -17,7 +18,7 @@ public class Livello2Manager : MonoBehaviour
     [Header("Transizione")]
     public Image pannelloTransizione;
     public Sprite fotoPeriodo;
-    [TextArea] public string fonteFotoPeriodo = "delcampe blog";
+    public string fonteFotoPeriodo = "delcampe blog";
 
     [Header("Schermo CRT")]
     public TextMeshProUGUI testoCodiceFisso;
@@ -53,7 +54,7 @@ public class Livello2Manager : MonoBehaviour
 
     [Header("Debriefing")]
     public TextMeshProUGUI testoDebriefing;
-    [TextArea] public string fraseDebriefing = "Seconda era: il codice non seguiva piu' solo istruzioni. Imparava a saltare e ripetersi.";
+    [TextArea] public string fraseDebriefing = "Il labirinto dei salti ciechi cade nel silenzio. Dalle ceneri dello Spaghetti Code sorge una nuova architettura: il codice trova la sua struttura. Una nuova era si avvicina: Java viene compilato in bytecode, eseguito dalla Java Virtual Machine. Con una JVM compatibile su Windows, Linux o macOS, lo stesso bytecode puo' essere eseguito su sistemi diversi senza ricompilare il programma per ciascuno.";
     private bool cursoreVisibile;
     private Coroutine animazioneHelp;
 
@@ -78,7 +79,11 @@ public class Livello2Manager : MonoBehaviour
 
     public static class AnimazioneIngressoLivello
     {
-        public static IEnumerator Esegui(Image pannelloTransizione, Sprite fotoPeriodo, string descrizionePeriodo, bool entraDaDestra, string fonteImmagine = null)
+        private static float accelerazioneScritturaFinoA;
+        private const float DurataAccelerazioneScrittura = 0.7f;
+        private const float MoltiplicatoreAccelerazioneScrittura = 0.15f;
+
+        public static IEnumerator Esegui(Image pannelloTransizione, Sprite fotoPeriodo, string descrizionePeriodo, bool entraDaDestra, string fonteFotoPeriodo = null)
         {
             if (pannelloTransizione == null)
                 yield break;
@@ -86,12 +91,9 @@ public class Livello2Manager : MonoBehaviour
             pannelloTransizione.gameObject.SetActive(true);
             pannelloTransizione.raycastTarget = true;
             pannelloTransizione.color = Color.black;
-            float distanzaIngresso = pannelloTransizione.rectTransform.rect.width * 0.75f;
 
             Image foto = null;
             TextMeshProUGUI testo = null;
-            TextMeshProUGUI fonte = null;
-            GameObject oggettoFonte = null;
             if (fotoPeriodo != null)
             {
                 GameObject oggettoFoto = new GameObject("FotoIngressoLivello", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
@@ -106,7 +108,7 @@ public class Livello2Manager : MonoBehaviour
                 rettangoloFoto.anchorMax = new Vector2(0.85f, 0.75f);
                 rettangoloFoto.offsetMin = Vector2.zero;
                 rettangoloFoto.offsetMax = Vector2.zero;
-                rettangoloFoto.anchoredPosition = new Vector2(entraDaDestra ? distanzaIngresso : -distanzaIngresso, 0f);
+                rettangoloFoto.anchoredPosition = new Vector2(entraDaDestra ? 1200f : -1200f, 0f);
                 rettangoloFoto.localScale = Vector3.one * 0.82f;
                 oggettoFoto.transform.SetAsLastSibling();
             }
@@ -116,12 +118,7 @@ public class Livello2Manager : MonoBehaviour
             testo = oggettoTesto.GetComponent<TextMeshProUGUI>();
             testo.text = $"<size=70%>ARCHIVIO CRONOLOGICO // COORDINATA TEMPORALE</size>\n<b>PERIODO INDIVIDUATO</b>\n{descrizionePeriodo}";
             testo.alignment = TextAlignmentOptions.Center;
-            testo.fontSize = 24f;
-            testo.fontSizeMin = 14f;
-            testo.fontSizeMax = 24f;
-            testo.enableAutoSizing = true;
-            testo.textWrappingMode = TextWrappingModes.Normal;
-            testo.overflowMode = TextOverflowModes.Truncate;
+            testo.fontSize = 27f;
             testo.color = Color.white;
             testo.maxVisibleCharacters = 0;
             testo.raycastTarget = false;
@@ -129,28 +126,29 @@ public class Livello2Manager : MonoBehaviour
                 MenuManager.ConfiguraTestoDinamico(testo);
 
             RectTransform rettangoloTesto = testo.rectTransform;
-            rettangoloTesto.anchorMin = new Vector2(0.06f, 0.07f);
-            rettangoloTesto.anchorMax = new Vector2(0.94f, 0.29f);
+            rettangoloTesto.anchorMin = new Vector2(0.12f, 0.08f);
+            rettangoloTesto.anchorMax = new Vector2(0.88f, 0.28f);
             rettangoloTesto.offsetMin = Vector2.zero;
             rettangoloTesto.offsetMax = Vector2.zero;
             oggettoTesto.transform.SetAsLastSibling();
 
-            if (!string.IsNullOrWhiteSpace(fonteImmagine))
+            GameObject oggettoFonte = null;
+            TextMeshProUGUI testoFonte = null;
+            if (!string.IsNullOrWhiteSpace(fonteFotoPeriodo))
             {
-                oggettoFonte = new GameObject("FonteImmaginePeriodo", typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
+                oggettoFonte = new GameObject("FonteFotoPeriodo", typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
                 oggettoFonte.transform.SetParent(pannelloTransizione.transform, false);
-                fonte = oggettoFonte.GetComponent<TextMeshProUGUI>();
-                fonte.text = $"Fonte immagine: {fonteImmagine}";
-                fonte.alignment = TextAlignmentOptions.Right;
-                fonte.fontSize = 12f;
-                fonte.color = new Color(0.55f, 0.55f, 0.55f, 0f);
-                fonte.raycastTarget = false;
-                RectTransform rettangoloFonte = fonte.rectTransform;
-                rettangoloFonte.anchorMin = new Vector2(0.06f, 0.285f);
-                rettangoloFonte.anchorMax = new Vector2(0.45f, 0.305f);
+                testoFonte = oggettoFonte.GetComponent<TextMeshProUGUI>();
+                testoFonte.text = $"Fonte immagine: {fonteFotoPeriodo}";
+                testoFonte.alignment = TextAlignmentOptions.Right;
+                testoFonte.fontSize = 17f;
+                testoFonte.color = new Color(0.65f, 0.65f, 0.65f, 0f);
+                testoFonte.raycastTarget = false;
+                RectTransform rettangoloFonte = testoFonte.rectTransform;
+                rettangoloFonte.anchorMin = new Vector2(0.52f, 0.285f);
+                rettangoloFonte.anchorMax = new Vector2(0.88f, 0.32f);
                 rettangoloFonte.offsetMin = Vector2.zero;
                 rettangoloFonte.offsetMax = Vector2.zero;
-                fonte.alignment = TextAlignmentOptions.Left;
                 oggettoFonte.transform.SetAsLastSibling();
             }
 
@@ -162,8 +160,8 @@ public class Livello2Manager : MonoBehaviour
             avviso.color = Color.white;
             avviso.raycastTarget = false;
             RectTransform rettangoloAvviso = avviso.rectTransform;
-            rettangoloAvviso.anchorMin = new Vector2(0.06f, 0.015f);
-            rettangoloAvviso.anchorMax = new Vector2(0.94f, 0.065f);
+            rettangoloAvviso.anchorMin = new Vector2(0.12f, 0.015f);
+            rettangoloAvviso.anchorMax = new Vector2(0.88f, 0.075f);
             rettangoloAvviso.offsetMin = Vector2.zero;
             rettangoloAvviso.offsetMax = Vector2.zero;
             oggettoAvviso.transform.SetAsLastSibling();
@@ -179,7 +177,7 @@ public class Livello2Manager : MonoBehaviour
                 if (foto != null)
                 {
                     foto.rectTransform.anchoredPosition = new Vector2(
-                        Mathf.Lerp(entraDaDestra ? distanzaIngresso : -distanzaIngresso, 0f, andamento), 0f);
+                        Mathf.Lerp(entraDaDestra ? 1200f : -1200f, 0f, andamento), 0f);
                     foto.rectTransform.localScale = Vector3.one * Mathf.Lerp(0.82f, 1f, andamento);
                     foto.color = Color.white;
                 }
@@ -188,19 +186,18 @@ public class Livello2Manager : MonoBehaviour
 
             if (foto != null)
                 foto.rectTransform.anchoredPosition = Vector2.zero;
-
-            if (fonte != null)
+            if (testoFonte != null)
             {
-                float tempoFonte = Time.time;
-                while (Time.time < tempoFonte + 1.0f)
+                float durataComparsaFonte = 0.8f;
+                tempoInizio = Time.time;
+                while (Time.time < tempoInizio + durataComparsaFonte)
                 {
-                    float alpha = Mathf.Clamp01((Time.time - tempoFonte) / 1.0f);
-                    fonte.color = new Color(0.55f, 0.55f, 0.55f, Mathf.SmoothStep(0f, 1f, alpha));
+                    float t = Mathf.Clamp01((Time.time - tempoInizio) / durataComparsaFonte);
+                    testoFonte.color = new Color(0.65f, 0.65f, 0.65f, Mathf.SmoothStep(0f, 1f, t));
                     yield return null;
                 }
-                fonte.color = new Color(0.55f, 0.55f, 0.55f, 1f);
+                testoFonte.color = new Color(0.65f, 0.65f, 0.65f, 1f);
             }
-
             yield return ScriviTesto(testo);
             yield return AttendiClickMouse(avviso, "CLICCA PER SALTO TEMPORALE");
 
@@ -217,8 +214,8 @@ public class Livello2Manager : MonoBehaviour
                 }
                 if (testo != null)
                     testo.color = new Color(1f, 1f, 1f, 1f - andamentoUscita);
-                if (fonte != null)
-                    fonte.color = new Color(0.55f, 0.55f, 0.55f, 1f - andamentoUscita);
+                if (testoFonte != null)
+                    testoFonte.color = new Color(0.65f, 0.65f, 0.65f, 1f - andamentoUscita);
                 yield return null;
             }
 
@@ -233,9 +230,9 @@ public class Livello2Manager : MonoBehaviour
             }
 
             Object.Destroy(oggettoTesto);
-            Object.Destroy(oggettoAvviso);
             if (oggettoFonte != null)
                 Object.Destroy(oggettoFonte);
+            Object.Destroy(oggettoAvviso);
             if (foto != null)
                 Object.Destroy(foto.gameObject);
             pannelloTransizione.color = new Color(0f, 0f, 0f, 0f);
@@ -330,10 +327,42 @@ public class Livello2Manager : MonoBehaviour
                 else if (ultimoCarattere == ',' || ultimoCarattere == '\n')
                     ritardo = 0.14f;
 
-                yield return new WaitForSeconds(ritardo);
+                yield return AttendiScrittura(ritardo);
             }
 
             testo.maxVisibleCharacters = caratteriTotali;
+        }
+
+        public static IEnumerator ScriviTestoDebriefing(TextMeshProUGUI testo, string contenuto)
+        {
+            if (testo == null)
+                yield break;
+
+            testo.text = "";
+            foreach (char carattere in contenuto)
+            {
+                testo.text += carattere;
+                yield return AttendiScrittura(0.04f);
+            }
+        }
+
+        private static IEnumerator AttendiScrittura(float durata)
+        {
+            float trascorso = 0f;
+            while (trascorso < durata)
+            {
+                if ((Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame) ||
+                    (Touchscreen.current != null && Touchscreen.current.primaryTouch.press.wasPressedThisFrame))
+                {
+                    accelerazioneScritturaFinoA = Time.unscaledTime + DurataAccelerazioneScrittura;
+                }
+
+                float moltiplicatoreTempo = Time.unscaledTime < accelerazioneScritturaFinoA
+                    ? 1f / MoltiplicatoreAccelerazioneScrittura
+                    : 1f;
+                trascorso += Time.unscaledDeltaTime * moltiplicatoreTempo;
+                yield return null;
+            }
         }
     }
 
@@ -361,23 +390,29 @@ public class Livello2Manager : MonoBehaviour
                 if (testoObiettivo) testoObiettivo.text = "FASE 1: I NUMERI DI RIGA E IL GOTO\nNegli anni '60 l'esecuzione seguiva i numeri di riga. Clicca il GOTO ridondante alla fine per pulire il codice.";
                 if (testoCodiceFisso) testoCodiceFisso.text = "10 LET X = 12\n20 LET Y = 5\n30 LET RES = X + Y\n40 PRINT RES";
                 if (testoRigaFacile) testoRigaFacile.text = "50 GOTO 60   <color=#FFFF00>[ <size=80%>CLICCA PER ELIMINARE</size> ]</color>\n60 END";
-                if (terminaleLog) terminaleLog.text = "> ANALISI: Il flusso salta a fine programma senza motivo (tic dell'epoca).\n> AZIONE RICHIESTA: Rimuovere il salto superfluo.";
+                ImpostaTerminale("> ANALISI: Il flusso salta a fine programma senza motivo (tic dell'epoca).\n> AZIONE RICHIESTA: Rimuovere il salto superfluo.");
                 break;
 
             case StatoTask.Media:
                 if (testoObiettivo) testoObiettivo.text = "FASE 2: LO 'SPAGHETTI CODE'\nSenza costrutti moderni, i programmatori usavano GOTO condizionali creando percorsi illeggibili. Cliccalo per modernizzarlo.";
                 if (testoCodiceFisso) testoCodiceFisso.text = "10 LET RES = 10 - 15\n20 REM CONTROLLO SEGNO";
                 if (testoRigaMedia) testoRigaMedia.text = "30 IF RES < 0 THEN GOTO 70   <color=#FFFF00>[ <size=80%>REFACTOR IN IF/ELSE</size> ]</color>\n40 PRINT \"POSITIVO\"\n50 GOTO 80\n70 PRINT \"NEGATIVO\"\n80 END";
-                if (terminaleLog) terminaleLog.text = "> ANALISI: Seguire la logica richiede salti mentali su e giu' per il file.\n> AZIONE RICHIESTA: Imporre blocco logico IF/ELSE.";
+                ImpostaTerminale("> ANALISI: Seguire la logica richiede salti mentali su e giu' per il file.\n> AZIONE RICHIESTA: Imporre blocco logico IF/ELSE.");
                 break;
 
             case StatoTask.Difficile:
                 if (testoObiettivo) testoObiettivo.text = "FASE 3: IL CICLO FOR\nPer contare fino a 3 servono ben 6 righe incasinate. Clicca il blocco finale per compattare tutto nell'elegante ciclo FOR.";
                 if (testoCodiceFisso) testoCodiceFisso.text = "10 LET I = 0\n20 IF I >= 3 THEN GOTO 60\n30 PRINT \"CICLO: \" + I";
                 if (testoRigaDifficile) testoRigaDifficile.text = "40 LET I = I + 1\n50 GOTO 20  <color=#FFFF00>[ <size=80%>REFACTOR IN FOR LOOP</size> ]</color>\n60 END";
-                if (terminaleLog) terminaleLog.text = "> ANALISI: Inizializzazione, condizione e incremento sono sparsi ovunque.\n> AZIONE RICHIESTA: Compattare nel costrutto moderno FOR.";
+                ImpostaTerminale("> ANALISI: Inizializzazione, condizione e incremento sono sparsi ovunque.\n> AZIONE RICHIESTA: Compattare nel costrutto moderno FOR.");
                 break;
         }
+    }
+
+    void ImpostaTerminale(string testo)
+    {
+        if (terminaleLog != null)
+            terminaleLog.text = IntestazioneTerminale + testo;
     }
 
     // --- MECCANICA TASTO SUBMIT ---
@@ -427,7 +462,7 @@ public class Livello2Manager : MonoBehaviour
     {
         inTransizione = true;
         if (testoDebriefing != null) testoDebriefing.text = "";
-        if (terminaleLog) terminaleLog.text = "> COMANDO ACCETTATO.\n> INIZIALIZZAZIONE SALTO TEMPORALE IN CORSO...";
+        ImpostaTerminale("> COMANDO ACCETTATO.\n> INIZIALIZZAZIONE SALTO TEMPORALE IN CORSO...");
 
         if (bottoneSubmit != null) bottoneSubmit.gameObject.SetActive(false);
         if (bottoneFacile != null) bottoneFacile.SetActive(false);
@@ -468,11 +503,7 @@ public class Livello2Manager : MonoBehaviour
             yield break;
         }
 
-        foreach (char carattere in fraseDebriefing)
-        {
-            testoDebriefing.text += carattere;
-            yield return new WaitForSeconds(0.04f);
-        }
+        yield return AnimazioneIngressoLivello.ScriviTestoDebriefing(testoDebriefing, fraseDebriefing);
         yield return AnimazioneIngressoLivello.AttendiContinuazione(testoDebriefing);
     }
 
@@ -528,16 +559,16 @@ public class Livello2Manager : MonoBehaviour
     IEnumerator RisolviFacileCoroutine()
     {
         inTransizione = true;
-        if (terminaleLog) terminaleLog.text = "> ELIMINAZIONE IN CORSO...\n> La macchina ora sa scorrere il codice verso il basso naturalmente.";
+        ImpostaTerminale("> ELIMINAZIONE IN CORSO...\n> La macchina ora sa scorrere il codice verso il basso naturalmente.");
 
         if (testoRigaFacile) testoRigaFacile.text = "<color=#FF3333><s>50 GOTO 60</s></color>\n60 END";
         yield return StartCoroutine(EffettoDistruzioneGoto(testoRigaFacile, "50 GOTO 60"));
         GameAnalytics.SbloccaAchievement(2, 1);
 
-        if (testoCodiceFisso) testoCodiceFisso.text = "let X = 12;\nlet Y = 5;\nlet RES = X + Y;\nprint(RES);";
-        if (testoRigaFacile) testoRigaFacile.text = "end;";
+        if (testoCodiceFisso) testoCodiceFisso.text = "10 LET X = 12\n20 LET Y = 5\n30 LET RES = X + Y\n40 PRINT RES";
+        if (testoRigaFacile) testoRigaFacile.text = "60 END";
 
-        if (terminaleLog) terminaleLog.text = "> SUCCESSO: Flusso lineare ripristinato. Numeri di riga obsoleti rimossi.";
+        ImpostaTerminale("> SUCCESSO: Flusso lineare ripristinato. Numeri di riga obsoleti rimossi.");
 
         yield return StartCoroutine(AvanzaBarra(0.33f));
         yield return new WaitForSeconds(4.0f);
@@ -559,17 +590,17 @@ public class Livello2Manager : MonoBehaviour
         inTransizione = true;
 
         if (testoRigaMedia) testoRigaMedia.text = "<color=#FF3333><s>30 IF RES < 0 THEN GOTO 70\n...[SPAGHETTI CODE]...</s></color>";
-        if (terminaleLog) terminaleLog.text = "> APPLICAZIONE 'PROGRAMMAZIONE STRUTTURATA' (Edsger Dijkstra, 1968)...";
+        ImpostaTerminale("> APPLICAZIONE 'PROGRAMMAZIONE STRUTTURATA' (Edsger Dijkstra, 1968)...");
         yield return StartCoroutine(EffettoDistruzioneGoto(testoRigaMedia, "30 IF RES < 0 THEN GOTO 70\n...[SPAGHETTI CODE]..."));
 
-        if (testoCodiceFisso) testoCodiceFisso.text = "int RES = 10 - 15;\n// CONTROLLO SEGNO\n";
+        if (testoCodiceFisso) testoCodiceFisso.text = "10 LET RES = 10 - 15\n20 REM CONTROLLO SEGNO\n";
 
-        string codiceDaScrivere = "<color=#00FF66>if (RES >= 0) {\n    print(\"POSITIVO\");\n}\nelse {\n    print(\"NEGATIVO\");\n}</color>";
+        string codiceDaScrivere = "<color=#00FF66>IF RES >= 0 THEN\n    PRINT \"POSITIVO\"\nELSE\n    PRINT \"NEGATIVO\"\nEND IF</color>";
 
         yield return StartCoroutine(TypewriterEffect(testoRigaMedia, codiceDaScrivere, 0.05f));
         GameAnalytics.SbloccaAchievement(2, 2);
 
-        if (terminaleLog) terminaleLog.text = "> SUCCESSO: Logica incapsulata in blocchi chiusi { }. Il codice ora e' leggibile.";
+        ImpostaTerminale("> SUCCESSO: Logica organizzata nei rami IF/ELSE. Il codice ora e' leggibile.");
 
         yield return StartCoroutine(AvanzaBarra(0.66f));
         yield return new WaitForSeconds(5.0f);
@@ -591,24 +622,24 @@ public class Livello2Manager : MonoBehaviour
         inTransizione = true;
 
         if (testoRigaDifficile) testoRigaDifficile.text = "<color=#FF3333><s>40 LET I = I + 1\n50 GOTO 20\n60 END</s></color>";
-        if (terminaleLog) terminaleLog.text = "> RACCOLTA VARIABILI: Incapsulamento di Inizializzazione, Condizione e Incremento...";
+        ImpostaTerminale("> RACCOLTA VARIABILI: Incapsulamento di Inizializzazione, Condizione e Incremento...");
         yield return StartCoroutine(EffettoDistruzioneGoto(testoRigaDifficile, "40 LET I = I + 1\n50 GOTO 20\n60 END"));
 
-        if (testoCodiceFisso) testoCodiceFisso.text = "// CICLO OTTIMIZZATO\n";
+        if (testoCodiceFisso) testoCodiceFisso.text = "10 LET I = 0\n20 REM CICLO CON FOR/NEXT\n";
 
-        string codiceDaScrivere = "<color=#00FF66>for (int i = 0; i < 3; i++) {\n    print(\"CICLO: \" + i);\n}</color>";
+        string codiceDaScrivere = "<color=#00FF66>FOR I = 0 TO 2\n    PRINT \"CICLO: \"; I\nNEXT I</color>";
 
         yield return StartCoroutine(TypewriterEffect(testoRigaDifficile, codiceDaScrivere, 0.05f));
         yield return new WaitForSeconds(1.5f);
 
-        if (terminaleLog) terminaleLog.text = "> RIVOLUZIONE COMPLETATA: 6 righe di Spaghetti Code ridotte a 3 righe eleganti.\n> L'era del GOTO e' finita.";
+        ImpostaTerminale("> RIVOLUZIONE COMPLETATA: 6 righe di Spaghetti Code ridotte a 3 righe eleganti.\n> L'era del GOTO e' finita.");
 
         yield return StartCoroutine(AvanzaBarra(1.0f));
 
         livelloCompletato = true;
         GameAnalytics.CompletaLivello(2);
         GameAnalytics.SbloccaAchievement(2, 3);
-        if (terminaleLog) terminaleLog.text = "> OTTIMIZZAZIONE 100%. SISTEMA STABILE.\n> <color=#00FF66>PREMI SUBMIT PER AVVIARE IL SALTO TEMPORALE.</color>";
+        ImpostaTerminale("> STRUTTURA DEL PROGRAMMA COMPLETATA. SISTEMA STABILE.\n> <color=#00FF66>PREMI SUBMIT PER AVVIARE IL SALTO TEMPORALE.</color>");
 
         lampeggioVerdeCoroutine = StartCoroutine(RespiroVerdeContinuo());
     }
@@ -621,8 +652,6 @@ public class Livello2Manager : MonoBehaviour
     {
         if (casellaTesto == null) yield break;
         casellaTesto.text = "";
-        if (terminaleLog != null)
-            terminaleLog.text = "> SCRITTURA IN CORSO...\n> TIENI PREMUTO SPAZIO O IL TASTO SINISTRO DEL MOUSE PER ACCELERARE.";
         bool isRichTextTag = false;
 
         foreach (char lettera in testoCompleto.ToCharArray())
@@ -632,11 +661,7 @@ public class Livello2Manager : MonoBehaviour
             if (lettera == '>') isRichTextTag = false;
 
             if (!isRichTextTag)
-            {
-                bool accelera = (Keyboard.current != null && Keyboard.current.spaceKey.isPressed) ||
-                    (Mouse.current != null && Mouse.current.leftButton.isPressed);
-                yield return new WaitForSeconds(accelera ? ritardoLettera * 0.1f : ritardoLettera);
-            }
+                yield return new WaitForSeconds(ritardoLettera);
         }
     }
 
@@ -693,22 +718,24 @@ public class Livello2Manager : MonoBehaviour
     public void ApriHelp()
     {
         GameAnalytics.RegistraAiuto();
-        if (inTransizione) return;
+        if (inTransizione && livelloCompletato) return;
         if (pannelloHelp == null || testoHelp == null) return;
+
+        if (animazioneHelp != null) StopCoroutine(animazioneHelp);
 
         switch (taskCorrente)
         {
             case StatoTask.Facile:
-                testoHelp.text = "MANUALE ANNI '60-'70 - FASE 1 (I Numeri di Riga)\n\nGUIDA:\nL'istruzione GOTO muoveva l'esecuzione a una riga specifica. Spesso veniva usata inutilmente. Cliccala per modernizzare il codice.\n\nCENNI STORICI:\nPerché il codice inizia con 10, 20, 30? All'epoca non esistevano editor moderni e il codice si scriveva riga per riga su terminali neri. Si andava di 10 in 10 per lasciarsi lo 'spazio' per inserire nuove istruzioni in mezzo in caso di errore (es. la riga 15). Usare la parola LET era obbligatorio per spiegare al computer che stavi assegnando un valore.";
+                testoHelp.text = "MANUALE - FASE 1: BASIC A RIGHE NUMERATE\n\nLINGUAGGIO:\nBASIC significa Beginner's All-purpose Symbolic Instruction Code. Fu creato al Dartmouth College nel 1964 per rendere la programmazione piu' accessibile. Gli esempi richiamano il BASIC classico: numeri di riga, LET per assegnare, PRINT per stampare e GOTO per saltare a una riga.\n\nCOME GIOCARE:\nRimuovi il GOTO 60 finale: in questo programma il salto non serve, perche' l'esecuzione arriva comunque alla riga END. Le altre righe restano numerate.\n\nCONTESTO:\nBASIC ebbe molte versioni e la sintassi cambio' nel tempo; LET, PRINT e GOTO sono comuni nelle prime versioni, ma non ogni dialetto richiede LET o usa le stesse regole.";
                 break;
             case StatoTask.Media:
-                testoHelp.text = "MANUALE ANNI '60-'70 - FASE 2 (If/Else)\n\nGUIDA:\nInvece di saltare con un GOTO a un'etichetta lontana, la logica moderna racchiude il codice dentro due rami: IF (se vero) ed ELSE (se falso).\n\nCENNI STORICI:\nNel 1968, Edsger Dijkstra pubblico' 'Go To Statement Considered Harmful'. Spiego' che quando i programmi saltano continuamente da un punto all'altro (usando i numeri di riga come bersaglio) diventano impossibili da comprendere, creando il caotico 'Spaghetti Code'.";
+                testoHelp.text = "MANUALE - FASE 2: IF/ELSE STRUTTURATO\n\nLINGUAGGIO:\nIl codice di partenza usa BASIC classico a righe numerate: IF ... THEN GOTO trasferisce il controllo a un'altra riga. La versione riorganizzata mostra IF/ELSE a blocchi, una forma disponibile in dialetti BASIC successivi come QuickBASIC; non e' la sintassi del Dartmouth BASIC originale.\n\nCOME GIOCARE:\nSostituisci i salti tra righe con due rami espliciti: uno stampa POSITIVO, l'altro NEGATIVO.\n\nCONTESTO:\nLa programmazione strutturata promuove sequenza, selezione e iterazione, rendendo piu' chiaro il flusso. Il GOTO resta una caratteristica del linguaggio: il livello mostra perche' limitarne l'uso puo' facilitare la lettura.";
                 break;
             case StatoTask.Difficile:
-                testoHelp.text = "MANUALE ANNI '60-'70 - FASE 3 (Il Ciclo FOR)\n\nGUIDA:\nUn ciclo con un contatore non deve essere gestito con salti manuali e incrementi sparsi. Il costrutto FOR compatta tutto in una sola riga.\n\nCENNI STORICI:\nIl teorema di Bohm-Jacopini dimostro' che ogni algoritmo puo' essere scritto con Sequenza, Selezione e Iterazione. L'incapsulamento dei cicli in costrutti come FOR e WHILE ha reso il codice compatto, seppellendo per sempre l'era dei salti di riga.";
+                testoHelp.text = "MANUALE - FASE 3: CICLO FOR/NEXT\n\nLINGUAGGIO:\nFOR ... TO ... NEXT e' un costrutto di ciclo presente in molte versioni BASIC. La forma mostrata segue la sintassi BASIC strutturata; i dettagli, come gli indici iniziali, possono variare tra le versioni.\n\nCOME GIOCARE:\nSostituisci il controllo e il salto all'indietro con FOR I = 0 TO 2 e NEXT I. Il ciclo stampa tre valori: 0, 1 e 2.\n\nCONTESTO:\nFOR/NEXT esprime un'iterazione con contatore, mentre il codice iniziale realizza la ripetizione con IF e GOTO. Sono due modi di descrivere il flusso; il costrutto non rende automaticamente ogni programma piu' veloce.";
                 break;
         }
-        if (animazioneHelp != null) StopCoroutine(animazioneHelp);
+
         MenuManager.ConfiguraTestoAccessibilitaCompatto(testoHelp);
         MenuManager.ConfiguraPannelloHelpResponsive(pannelloHelp, testoHelp);
         animazioneHelp = StartCoroutine(MenuManager.AnimaPannelloHelp(pannelloHelp, true));

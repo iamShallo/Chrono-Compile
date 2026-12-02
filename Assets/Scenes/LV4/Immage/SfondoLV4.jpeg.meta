@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 78c720d0ff1c744f3af8de978d24fd8b
+guid: 7d30accb0109c4e2abb11b3ee75d8881
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 1208040086343421634
-    second: image_0
+      213: -5902206106993889389
+    second: SfondoLV4_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -113,13 +113,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: image_0
+      name: SfondoLV4_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 1376
-        height: 768
+        width: 2752
+        height: 1536
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -128,8 +128,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 2ce8eecde02d3c010800000000000000
-      internalID: 1208040086343421634
+      spriteID: 39fec7121d6271ea0800000000000000
+      internalID: -5902206106993889389
       vertices: []
       indices: 
       edges: []
@@ -148,7 +148,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      image_0: 1208040086343421634
+      SfondoLV4_0: -5902206106993889389
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

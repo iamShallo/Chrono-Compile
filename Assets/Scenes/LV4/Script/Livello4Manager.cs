@@ -1,4 +1,8 @@
 using System.Collections;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Text;
+using System.Text.RegularExpressions;
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
@@ -7,6 +11,95 @@ using UnityEngine.SceneManagement;
 public class Livello4Manager : MonoBehaviour
 {
     public enum StatoTask { Facile, Media, Difficile }
+    public enum EsitoPromptLivello4
+    {
+        Valido,
+        RichiestaAmbigua,
+        NonRiconosciuto,
+        GestioneErroreMancante,
+        LimiteQuantitativoMancante
+    }
+
+    public static class PromptClassifierLivello4
+    {
+        public static EsitoPromptLivello4 Valuta(StatoTask task, string prompt)
+        {
+            if (string.IsNullOrWhiteSpace(prompt))
+                return EsitoPromptLivello4.NonRiconosciuto;
+
+            string[] parole = System.Text.RegularExpressions.Regex.Split(
+                prompt.ToLowerInvariant(),
+                @"[^\p{L}\p{N}]+");
+
+            switch (task)
+            {
+                case StatoTask.Facile:
+                    if (!Contiene(parole, "somma", "addizione", "sommare", "aggiungi", "aggiungere"))
+                        return EsitoPromptLivello4.NonRiconosciuto;
+
+                    return Contiene(parole, "due", "2")
+                        ? EsitoPromptLivello4.Valido
+                        : EsitoPromptLivello4.RichiestaAmbigua;
+
+                case StatoTask.Media:
+                    if (!Contiene(parole, "dividi", "divisione", "dividere"))
+                        return EsitoPromptLivello4.NonRiconosciuto;
+
+                    return Contiene(parole, "zero", "errore", "eccezione", "0")
+                        ? EsitoPromptLivello4.Valido
+                        : EsitoPromptLivello4.GestioneErroreMancante;
+
+                case StatoTask.Difficile:
+                    if (!Contiene(parole, "ciclo", "loop", "for", "while"))
+                        return EsitoPromptLivello4.NonRiconosciuto;
+
+                    return HaLimiteQuantitativo(parole)
+                        ? EsitoPromptLivello4.Valido
+                        : EsitoPromptLivello4.LimiteQuantitativoMancante;
+
+                default:
+                    return EsitoPromptLivello4.NonRiconosciuto;
+            }
+        }
+
+        static bool Contiene(string[] parole, params string[] termini)
+        {
+            foreach (string parola in parole)
+            {
+                foreach (string termine in termini)
+                {
+                    if (parola == termine)
+                        return true;
+                }
+            }
+
+            return false;
+        }
+
+        static bool HaLimiteQuantitativo(string[] parole)
+        {
+            foreach (string parola in parole)
+            {
+                if (parola.Length == 0)
+                    continue;
+
+                bool numerica = true;
+                foreach (char carattere in parola)
+                {
+                    if (!char.IsDigit(carattere))
+                    {
+                        numerica = false;
+                        break;
+                    }
+                }
+
+                if (numerica)
+                    return true;
+            }
+
+            return false;
+        }
+    }
 
     [Header("Stato Livello")]
     public StatoTask taskCorrente = StatoTask.Facile;
@@ -26,7 +119,7 @@ public class Livello4Manager : MonoBehaviour
     [Header("Meta-Gioco (UI)")]
     public Image pannelloTransizione;
     public Sprite fotoPeriodo;
-    [TextArea] public string fonteFotoPeriodo = "messaanuovo.it";
+    public string fonteFotoPeriodo = "messaanuovo.it";
     public Image barraTemporaleFill;
     public string nomeScenaSuccessiva = "Fine";
 
@@ -46,15 +139,24 @@ public class Livello4Manager : MonoBehaviour
     public TextMeshProUGUI testoDebriefing;
     [TextArea] public string fraseDebriefing = "Era finale: la sintassi e' scomparsa. La precisione ora vive nelle domande.";
 
+    [Header("Pulsanti codice (assegna i pulsanti Copia e Incolla della scena)")]
+    public Button bottoneCopiaCodice;
+    public Button bottoneIncollaCodice;
+
     [Header("Tasto SUBMIT (Fine Gioco)")]
     public Button bottoneSubmit;
     public Image immagineBottoneSubmit;
     private Color coloreOriginaleSubmit;
     private Coroutine lampeggioVerdeCoroutine;
     private Coroutine animazioneHelp;
+    private string codiceInAttesaDiCopia;
+    private string codiceCopiato;
 
     private bool attesaIA = false;
     private bool primoMessaggioInviato = false;
+    private bool codiceIncollato = false;
+    private bool pulsanteCopiaConfigurato = false;
+    private bool codiceGeneratoContieneBug = false;
     private int erroriPromptConsecutivi = 0;
     private StatoTask faseUltimoErrore;
 
@@ -71,6 +173,7 @@ public class Livello4Manager : MonoBehaviour
 
         if (immagineBottoneSubmit != null) coloreOriginaleSubmit = immagineBottoneSubmit.color;
 
+        ConfiguraPulsantiCodice();
         testoChat.text = "";
         testoCodiceGenerato.text = "<color=#555555>// In attesa del prompt per la generazione...</color>";
         testoTerminale.text = "> STANDBY";
@@ -111,78 +214,8 @@ public class Livello4Manager : MonoBehaviour
         }
     }
 
-    public enum EsitoPromptLivello4
-    {
-        NonRiconosciuto,
-        RichiestaAmbigua,
-        GestioneErroreMancante,
-        LimiteQuantitativoMancante,
-        Valido
-    }
-
-    public static class PromptClassifierLivello4
-    {
-        public static EsitoPromptLivello4 Valuta(Livello4Manager.StatoTask task, string prompt)
-        {
-            if (string.IsNullOrWhiteSpace(prompt)) return EsitoPromptLivello4.NonRiconosciuto;
-
-            switch (task)
-            {
-                case Livello4Manager.StatoTask.Facile:
-                    if (!ContieneUnaParola(prompt, "somma", "sommare", "addizione", "addiziona", "aggiungi", "aggiungere"))
-                        return EsitoPromptLivello4.NonRiconosciuto;
-                    return ContieneUnaParola(prompt, "due", "2")
-                        ? EsitoPromptLivello4.Valido
-                        : EsitoPromptLivello4.RichiestaAmbigua;
-
-                case Livello4Manager.StatoTask.Media:
-                    if (!ContieneUnaParola(prompt, "dividi", "dividimi", "dividere", "divisione", "diviso"))
-                        return EsitoPromptLivello4.NonRiconosciuto;
-                    return ContieneUnaParola(prompt, "zero", "errore", "errori", "eccezione", "eccezioni", "0")
-                        ? EsitoPromptLivello4.Valido
-                        : EsitoPromptLivello4.GestioneErroreMancante;
-
-                case Livello4Manager.StatoTask.Difficile:
-                    if (!ContieneUnaParola(prompt, "ciclo", "cicli", "loop", "loops", "for", "while"))
-                        return EsitoPromptLivello4.NonRiconosciuto;
-                    return ContieneQuantita(prompt)
-                        ? EsitoPromptLivello4.Valido
-                        : EsitoPromptLivello4.LimiteQuantitativoMancante;
-
-                default:
-                    return EsitoPromptLivello4.NonRiconosciuto;
-            }
-        }
-
-        static bool ContieneParola(string testo, string parola)
-        {
-            return System.Text.RegularExpressions.Regex.IsMatch(
-                testo,
-                $@"\b{System.Text.RegularExpressions.Regex.Escape(parola)}\b",
-                System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.CultureInvariant);
-        }
-
-        static bool ContieneUnaParola(string testo, params string[] parole)
-        {
-            foreach (string parola in parole)
-            {
-                if (ContieneParola(testo, parola)) return true;
-            }
-
-            return false;
-        }
-
-        static bool ContieneQuantita(string testo)
-        {
-            return System.Text.RegularExpressions.Regex.IsMatch(
-                testo,
-                @"(?<!\w)\d+(?!\w)",
-                System.Text.RegularExpressions.RegexOptions.CultureInvariant);
-        }
-    }
-
     // ==========================================
-    // LOGICA FINTA CHAT IA
+    // Risposte didattiche generate localmente dai prompt.
     // ==========================================
 
     public void InviaPrompt()
@@ -200,20 +233,18 @@ public class Livello4Manager : MonoBehaviour
         }
 
         AggiungiMessaggioChat("Utente", promptUtente, "#FFFFFF");
-        StartCoroutine(ElaboraRispostaIA(promptUtente));
+        StartCoroutine(ElaboraRispostaIA(promptUtente.ToLower()));
     }
 
     void AggiungiMessaggioChat(string mittente, string messaggio, string coloreHex)
     {
-        string allineamento = mittente == "Utente" ? "right" : "left";
-        string coloreBolla = mittente == "Utente" ? "#183C36FF" : "#1C2D49FF";
-        testoChat.text += $"\n<align={allineamento}><mark={coloreBolla}> <color={coloreHex}><b>{mittente}:</b></color>\n{messaggio} </mark></align>\n";
+        testoChat.text += $"\n<color={coloreHex}><b>{mittente}:</b></color>\n{messaggio}\n";
         StartCoroutine(ScrollaInBasso());
     }
 
     IEnumerator AggiungiMessaggioChatTypewriter(string mittente, string messaggio, string coloreHex)
     {
-        testoChat.text += $"\n<align=left><mark=#1C2D49FF> <color={coloreHex}><b>{mittente}:</b></color>\n";
+        testoChat.text += $"\n<color={coloreHex}><b>{mittente}:</b></color>\n";
         bool isTag = false;
         foreach (char carattere in messaggio)
         {
@@ -226,7 +257,7 @@ public class Livello4Manager : MonoBehaviour
                 yield return new WaitForSeconds(0.015f);
             }
         }
-        testoChat.text += " </mark></align>\n";
+        testoChat.text += "\n";
         StartCoroutine(ScrollaInBasso());
     }
 
@@ -247,92 +278,102 @@ public class Livello4Manager : MonoBehaviour
     IEnumerator ElaboraRispostaIA(string prompt)
     {
         attesaIA = true;
-        string tempMsg = "";
-        float tempoElaborazione = 0f;
-        while (tempoElaborazione < 1.5f)
-        {
-            int puntini = 1 + Mathf.FloorToInt(tempoElaborazione / 0.3f) % 3;
-            string indicatore = $"\n<align=left><mark=#1C2D49FF> <color=#55aaff><b>AI:</b></color>\n<i>AI sta elaborando{new string('.', puntini)}</i> </mark></align>\n";
-            if (!string.IsNullOrEmpty(tempMsg))
-                testoChat.text = testoChat.text.Replace(tempMsg, "");
-            tempMsg = indicatore;
-            testoChat.text += tempMsg;
-            StartCoroutine(ScrollaInBasso());
-            yield return new WaitForSeconds(0.3f);
-            tempoElaborazione += 0.3f;
-        }
+        string tempMsg = "\n<color=#55aaff><b>IA locale:</b></color>\n<i>Sto elaborando...</i>\n";
+        testoChat.text += tempMsg;
+        StartCoroutine(ScrollaInBasso());
+
+        yield return new WaitForSeconds(1.5f);
 
         testoChat.text = testoChat.text.Replace(tempMsg, "");
-        EsitoPromptLivello4 esitoPrompt = PromptClassifierLivello4.Valuta(taskCorrente, prompt);
 
         // --- FASE 1: FACILE ---
         if (taskCorrente == StatoTask.Facile)
         {
-            if (esitoPrompt == EsitoPromptLivello4.Valido)
+            if (prompt.Contains("somma") || prompt.Contains("addizione") || prompt.Contains("sommare"))
             {
-                yield return StartCoroutine(AggiungiMessaggioChatTypewriter("AI", "Certamente, ecco il codice Python per eseguire un'addizione di due variabili:", "#55aaff"));
-                yield return StartCoroutine(GeneraCodiceAnimato("def somma(a, b):\n    return a + b\n\nprint(somma(5, 3))"));
-                yield return StartCoroutine(EseguiTerminale("> RUN: script.py\n> OUTPUT: 8\n> TEST COMPLETATO CON SUCCESSO.", true));
-            }
-            else if (esitoPrompt == EsitoPromptLivello4.RichiestaAmbigua)
-            {
-                SegnalaPromptNonValido("due numeri");
-                yield return StartCoroutine(AggiungiMessaggioChatTypewriter("AI", "Hai chiesto una somma, ma il tuo prompt è ambiguo. Quanti numeri devo sommare? Specifica 'due numeri'.", "#55aaff"));
+                List<int> operandi = EstraiOperandiSomma(prompt);
+                if (prompt.Contains("due") || prompt.Contains("2") || operandi.Count == 2)
+                {
+                    int a = operandi.Count > 0 ? operandi[0] : 5;
+                    int b = operandi.Count > 1 ? operandi[1] : 3;
+                    string codice = $"def somma(a, b):\n    return a + b\n\n\ndef main():\n    a = {a}\n    b = {b}\n    risultato = somma(a, b)\n    print(\"Risultato:\", a, \"+\", b, \"=\", risultato)\n\n\nif __name__ == \"__main__\":\n    main()";
+                    yield return StartCoroutine(AggiungiMessaggioChatTypewriter("IA locale", "Certamente, ecco il codice Python per eseguire un'addizione di due variabili:", "#55aaff"));
+                    yield return StartCoroutine(GeneraCodiceAnimato(codice));
+                    yield return StartCoroutine(EseguiTerminale(codice, true));
+                }
+                else
+                {
+                    SegnalaPromptNonValido("due numeri");
+                    yield return StartCoroutine(AggiungiMessaggioChatTypewriter("IA locale", "Hai chiesto una somma, ma il tuo prompt è ambiguo. Quanti numeri devo sommare? Specifica 'due numeri'.", "#55aaff"));
+                }
             }
             else
             {
                 SegnalaPromptNonValido("somma di due numeri");
-                yield return StartCoroutine(AggiungiMessaggioChatTypewriter("AI", "Non posso aiutarti su questo ora. Il tuo obiettivo attuale è generare una funzione di **somma**.", "#55aaff"));
+                yield return StartCoroutine(AggiungiMessaggioChatTypewriter("IA locale", "Non posso aiutarti su questo ora. Il tuo obiettivo attuale è generare una funzione di **somma**.", "#55aaff"));
             }
         }
         // --- FASE 2: MEDIA ---
         else if (taskCorrente == StatoTask.Media)
         {
-            if (esitoPrompt != EsitoPromptLivello4.NonRiconosciuto)
+            if (prompt.Contains("dividi") || prompt.Contains("divisione") || prompt.Contains("dividere"))
             {
-                if (esitoPrompt == EsitoPromptLivello4.Valido)
+                if (prompt.Contains("zero") || prompt.Contains("errore") || prompt.Contains("eccezione") || prompt.Contains("0"))
                 {
-                    yield return StartCoroutine(AggiungiMessaggioChatTypewriter("AI", "Ottima richiesta. Ho generato il codice includendo il blocco Try/Except per gestire la divisione per zero in sicurezza.", "#55aaff"));
-                    yield return StartCoroutine(GeneraCodiceAnimato("def dividi(a, b):\n    try:\n        return a / b\n    except ZeroDivisionError:\n        return 'Errore: div per zero'\n\nprint(dividi(10, 0))"));
-                    yield return StartCoroutine(EseguiTerminale("> RUN: script.py\n> OUTPUT: Errore: div per zero\n> ECCEZIONE GESTITA. TEST SUPERATO.", true));
+                    List<int> numeri = EstraiNumeriPrompt(prompt);
+                    int numeratore = numeri.Count > 0 ? numeri[0] : 10;
+                    int denominatore = numeri.Count > 1 ? numeri[1] : 0;
+                    string codice = $"def dividi(a, b):\n    try:\n        return a / b\n    except ZeroDivisionError:\n        return \"Errore: divisione per zero\"\n\n\ndef main():\n    numeratore = {numeratore}\n    denominatore = {denominatore}\n    risultato = dividi(numeratore, denominatore)\n    print(\"Risultato divisione:\", numeratore, \"/\", denominatore, \"=\", risultato)\n\n\nif __name__ == \"__main__\":\n    main()";
+                    yield return StartCoroutine(AggiungiMessaggioChatTypewriter("IA locale", "Ottima richiesta. Ho generato il codice includendo il blocco Try/Except per gestire la divisione per zero in sicurezza.", "#55aaff"));
+                    yield return StartCoroutine(GeneraCodiceAnimato(codice));
+                    yield return StartCoroutine(EseguiTerminale(codice, true));
                 }
                 else
                 {
-                    yield return StartCoroutine(AggiungiMessaggioChatTypewriter("AI", "Ecco una funzione base per la divisione:", "#55aaff"));
+                    List<int> numeri = EstraiNumeriPrompt(prompt);
+                    int numeratore = numeri.Count > 0 ? numeri[0] : 10;
+                    int denominatore = numeri.Count > 1 ? numeri[1] : 0;
+                    string codice = $"def dividi(a, b):\n    return a / b\n\n\ndef main():\n    numeratore = {numeratore}\n    denominatore = {denominatore}\n    risultato = dividi(numeratore, denominatore)\n    print(\"Risultato divisione:\", numeratore, \"/\", denominatore, \"=\", risultato)\n\n\nif __name__ == \"__main__\":\n    main()";
+                    yield return StartCoroutine(AggiungiMessaggioChatTypewriter("IA locale", "Ecco una funzione base per la divisione:", "#55aaff"));
                     SegnalaPromptNonValido("gestire l'errore zero");
-                    yield return StartCoroutine(GeneraCodiceAnimato("def dividi(a, b):\n    return a / b\n\nprint(dividi(10, 0))", true));
-                    yield return StartCoroutine(EseguiTerminale("> RUN: script.py\n> <color=#FF3333>ZeroDivisionError: division by zero</color>\n> CRASH DI SISTEMA. Hai omesso le istruzioni sull'errore nel prompt.", false));
+                    yield return StartCoroutine(GeneraCodiceAnimato(codice, true));
+                    yield return StartCoroutine(EseguiTerminale(codice, false));
                 }
             }
             else
             {
                 SegnalaPromptNonValido("divisione con gestione dello zero");
-                yield return StartCoroutine(AggiungiMessaggioChatTypewriter("AI", "Restiamo concentrati. Per favore, chiedimi di eseguire una **divisione**.", "#55aaff"));
+                yield return StartCoroutine(AggiungiMessaggioChatTypewriter("IA locale", "Restiamo concentrati. Per favore, chiedimi di eseguire una **divisione**.", "#55aaff"));
             }
         }
         // --- FASE 3: DIFFICILE ---
         else if (taskCorrente == StatoTask.Difficile)
         {
-            if (esitoPrompt != EsitoPromptLivello4.NonRiconosciuto)
+            if (prompt.Contains("ciclo") || prompt.Contains("loop") || prompt.Contains("for") || prompt.Contains("while"))
             {
-                if (esitoPrompt == EsitoPromptLivello4.Valido)
+                List<int> numeri = EstraiNumeriPrompt(prompt);
+                bool limiteSpecificato = numeri.Count > 0;
+                if (limiteSpecificato)
                 {
-                    yield return StartCoroutine(AggiungiMessaggioChatTypewriter("AI", "Perfetto. Ho creato un ciclo con un limite quantitativo preciso, in modo da evitare sovraccarichi.", "#55aaff"));
-                    yield return StartCoroutine(GeneraCodiceAnimato("for i in range(10):\n    print('Elaborazione:', i)\n\nprint('Ciclo terminato correttamente.')"));
-                    yield return StartCoroutine(EseguiTerminale("> RUN: script.py\n> OUTPUT: Ciclo 0... 9\n> TEST SUPERATO IN SICUREZZA.", true));
+                    int limite = numeri[0];
+                    string codice = $"def main():\n    for i in range({limite}):\n        print(\"Elaborazione:\", i)\n    print(\"Ciclo terminato correttamente.\")\n\n\nif __name__ == \"__main__\":\n    main()";
+                    yield return StartCoroutine(AggiungiMessaggioChatTypewriter("IA locale", "Perfetto. Ho creato un ciclo con un limite quantitativo preciso, in modo da evitare sovraccarichi.", "#55aaff"));
+                    yield return StartCoroutine(GeneraCodiceAnimato(codice));
+                    yield return StartCoroutine(EseguiTerminale(codice, true));
                 }
                 else
                 {
-                    yield return StartCoroutine(AggiungiMessaggioChatTypewriter("AI", "Nessun limite specificato. Eseguo un ciclo indefinito come da tue istruzioni:", "#55aaff"));
+                    string codice = "def main():\n    while True:\n        print(\"Ciclo in esecuzione...\")\n\n\nif __name__ == \"__main__\":\n    main()";
+                    yield return StartCoroutine(AggiungiMessaggioChatTypewriter("IA locale", "Non hai specificato un limite numerico. Mostro il codice generato, ma l'interprete bloccherà il ciclo infinito senza eseguirlo.", "#55aaff"));
                     SegnalaPromptNonValido("ciclo for con limite 10");
-                    yield return StartCoroutine(GeneraCodiceAnimato("while True:\n    print('Ciclo in esecuzione...')\n", true));
-                    yield return StartCoroutine(EseguiTerminale("> RUN: script.py\n> <color=#FF3333>FATAL ERROR: OUT OF MEMORY (Infinite Loop Detected)</color>\n> L'IA richiede parametri quantitativi esatti.", false));
+                    yield return StartCoroutine(GeneraCodiceAnimato(codice, true));
+                    yield return StartCoroutine(EseguiTerminale(codice, false));
                 }
             }
             else
             {
                 SegnalaPromptNonValido("ciclo for con un limite");
-                yield return StartCoroutine(AggiungiMessaggioChatTypewriter("AI", "Ho bisogno che tu specifichi chiaramente la generazione di un **ciclo** o un loop.", "#55aaff"));
+                yield return StartCoroutine(AggiungiMessaggioChatTypewriter("IA locale", "Ho bisogno che tu specifichi chiaramente la generazione di un **ciclo** o un loop.", "#55aaff"));
             }
         }
 
@@ -341,18 +382,241 @@ public class Livello4Manager : MonoBehaviour
 
     IEnumerator GeneraCodiceAnimato(string codice, bool contieneBug = false)
     {
-        if (testoCodiceGenerato == null) yield break;
+        codiceIncollato = false;
+        codiceCopiato = null;
+        codiceGeneratoContieneBug = contieneBug;
+        codiceInAttesaDiCopia = codice;
+        pulsanteCopiaConfigurato = ConfiguraPulsantiCodice();
+        string coloreCodice = contieneBug ? "#FF3333" : "#00FF66";
+        yield return StartCoroutine(
+            AggiungiMessaggioChatTypewriter("IA locale", $"<color={coloreCodice}>{codice}</color>", "#55aaff"));
+
+        if (testoCodiceGenerato == null || !pulsanteCopiaConfigurato)
+        {
+            if (testoTerminale != null)
+                testoTerminale.text = "> ERRORE: assegna i pulsanti Copia e Incolla nel manager Livello 4.";
+            Debug.LogError("Pulsanti Copia/Incolla non assegnati. Trascina i pulsanti esistenti nei riferimenti del Livello4Manager.");
+            yield break;
+        }
+
+        bottoneCopiaCodice.gameObject.SetActive(true);
+        bottoneIncollaCodice.gameObject.SetActive(false);
+
+        if (testoTerminale != null)
+            testoTerminale.text = "> CODICE AGGIUNTO ALLA CRONOLOGIA.\n> PREMI COPIA, POI INCOLLA PER ESEGUIRLO.";
+        StartCoroutine(ScrollaInBasso());
+    }
+
+    bool ConfiguraPulsantiCodice()
+    {
+        if (bottoneCopiaCodice == null || bottoneIncollaCodice == null)
+        {
+            foreach (Button button in FindObjectsByType<Button>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                if (button.gameObject.scene != gameObject.scene)
+                    continue;
+
+                string identificatore = button.name.ToLowerInvariant();
+                foreach (TMP_Text label in button.GetComponentsInChildren<TMP_Text>(true))
+                    identificatore += " " + label.text.ToLowerInvariant();
+                foreach (UnityEngine.UI.Text label in button.GetComponentsInChildren<UnityEngine.UI.Text>(true))
+                    identificatore += " " + label.text.ToLowerInvariant();
+
+                if (bottoneCopiaCodice == null &&
+                    (identificatore.Contains("cop") || identificatore.Contains("copy")))
+                    bottoneCopiaCodice = button;
+                else if (bottoneIncollaCodice == null &&
+                         (identificatore.Contains("incoll") ||
+                          identificatore.Contains("paste") ||
+                          identificatore.Contains("esegui") ||
+                          identificatore.Contains("run")))
+                    bottoneIncollaCodice = button;
+            }
+        }
+
+        if (bottoneCopiaCodice == null || bottoneIncollaCodice == null)
+            return false;
+
+        bottoneCopiaCodice.onClick.RemoveListener(CopiaCodiceGenerato);
+        bottoneCopiaCodice.onClick.AddListener(CopiaCodiceGenerato);
+        bottoneIncollaCodice.onClick.RemoveListener(IncollaCodiceNelPannello);
+        bottoneIncollaCodice.onClick.AddListener(IncollaCodiceNelPannello);
+        bottoneCopiaCodice.gameObject.SetActive(false);
+        bottoneIncollaCodice.gameObject.SetActive(false);
+        return true;
+    }
+
+    void CopiaCodiceGenerato()
+    {
+        if (!pulsanteCopiaConfigurato || codiceIncollato || string.IsNullOrEmpty(codiceInAttesaDiCopia))
+            return;
+
+        codiceCopiato = codiceInAttesaDiCopia;
+        bottoneCopiaCodice.gameObject.SetActive(false);
+        bottoneIncollaCodice.gameObject.SetActive(true);
+        if (testoTerminale != null)
+            testoTerminale.text = "> CODICE COPIATO DALLA CRONOLOGIA.\n> PREMI INCOLLA PER TRASFERIRLO E AVVIARE IL TEST.";
+    }
+
+    void IncollaCodiceNelPannello()
+    {
+        if (!pulsanteCopiaConfigurato || codiceIncollato || string.IsNullOrEmpty(codiceCopiato))
+            return;
+
+        bottoneIncollaCodice.gameObject.SetActive(false);
+        StartCoroutine(AnimaIncollaCodice());
+    }
+
+    IEnumerator AnimaIncollaCodice()
+    {
+        if (testoTerminale != null)
+            testoTerminale.text = "> INCOLLO DEL CODICE NEL PANNELLO COMPILAZIONE...";
+
+        yield return new WaitForSeconds(0.25f);
         testoCodiceGenerato.text = "";
-        foreach (string riga in codice.Split('\n'))
+        string coloreCodice = codiceGeneratoContieneBug ? "#FF3333" : "#00FF66";
+        for (int indice = 1; indice <= codiceCopiato.Length; indice++)
         {
-            testoCodiceGenerato.text += $"<color=#00FF66>{riga}</color>\n";
-            yield return new WaitForSeconds(0.15f);
+            testoCodiceGenerato.text = $"<color={coloreCodice}>{codiceCopiato.Substring(0, indice)}</color>";
+            if (testoTerminale != null && (indice == codiceCopiato.Length || indice % 24 == 0))
+                testoTerminale.text = $"> INCOLLA NEL CAMPO CODICE: {Mathf.RoundToInt(indice * 100f / codiceCopiato.Length)}%";
+            yield return new WaitForSeconds(0.012f);
         }
-        if (contieneBug)
+
+        codiceIncollato = true;
+        if (testoTerminale != null)
+            testoTerminale.text = "> CODICE INCOLLATO.\n> CONTROLLO IN CORSO...";
+        StartCoroutine(ScrollaInBasso());
+    }
+
+    static List<int> EstraiNumeriPrompt(string prompt)
+    {
+        List<int> numeri = new List<int>();
+        MatchCollection corrispondenze = Regex.Matches(prompt, @"(?<!\w)-?\d+");
+        foreach (Match corrispondenza in corrispondenze)
         {
-            yield return new WaitForSeconds(1.2f);
-            testoCodiceGenerato.text = $"<color=#FF3333>{codice}\n\n# &lt;-- BUG CRITICO GENERATO DALL'IA!</color>";
+            if (int.TryParse(corrispondenza.Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int valore))
+                numeri.Add(valore);
         }
+        return numeri;
+    }
+
+    public static bool EseguiCodicePythonDidattico(string codice, out string output, out string errore)
+    {
+        Match match = Regex.Match(
+            codice,
+            @"^[ \t]*def somma\(a, b\):\n[ \t]+return a \+ b\n\n\n[ \t]*def main\(\):\n[ \t]+a = (-?\d+)\n[ \t]+b = (-?\d+)\n[ \t]+risultato = somma\(a, b\)\n[ \t]+print\(""Risultato:"", a, ""\+"", b, ""="", risultato\)\n\n\nif __name__ == ""__main__"":\n[ \t]+main\(\)[ \t]*$",
+            RegexOptions.CultureInvariant);
+        if (match.Success &&
+            int.TryParse(match.Groups[1].Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int addendoA) &&
+            int.TryParse(match.Groups[2].Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int addendoB))
+        {
+            long somma = (long)addendoA + addendoB;
+            output = $"Risultato: {addendoA} + {addendoB} = {somma.ToString(CultureInfo.InvariantCulture)}";
+            errore = null;
+            return true;
+        }
+
+        match = Regex.Match(
+            codice,
+            @"^[ \t]*def dividi\(a, b\):\n[ \t]+try:\n[ \t]+return a / b\n[ \t]+except ZeroDivisionError:\n[ \t]+return ""([^""]+)""\n\n\n[ \t]*def main\(\):\n[ \t]+numeratore = (-?\d+)\n[ \t]+denominatore = (-?\d+)\n[ \t]+risultato = dividi\(numeratore, denominatore\)\n[ \t]+print\(""Risultato divisione:"", numeratore, ""/"", denominatore, ""="", risultato\)\n\n\nif __name__ == ""__main__"":\n[ \t]+main\(\)[ \t]*$",
+            RegexOptions.CultureInvariant);
+        if (match.Success &&
+            int.TryParse(match.Groups[2].Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int numeratoreGestito) &&
+            int.TryParse(match.Groups[3].Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int denominatoreGestito))
+        {
+            if (denominatoreGestito == 0)
+                output = $"Risultato divisione: {match.Groups[1].Value}";
+            else
+                output = $"Risultato divisione: {numeratoreGestito} / {denominatoreGestito} = {FormatDivisionePython(numeratoreGestito, denominatoreGestito)}";
+            errore = null;
+            return true;
+        }
+
+        match = Regex.Match(
+            codice,
+            @"^[ \t]*def dividi\(a, b\):\n[ \t]+return a / b\n\n\n[ \t]*def main\(\):\n[ \t]+numeratore = (-?\d+)\n[ \t]+denominatore = (-?\d+)\n[ \t]+risultato = dividi\(numeratore, denominatore\)\n[ \t]+print\(""Risultato divisione:"", numeratore, ""/"", denominatore, ""="", risultato\)\n\n\nif __name__ == ""__main__"":\n[ \t]+main\(\)[ \t]*$",
+            RegexOptions.CultureInvariant);
+        if (match.Success &&
+            int.TryParse(match.Groups[1].Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int numeratore) &&
+            int.TryParse(match.Groups[2].Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int denominatore))
+        {
+            if (denominatore == 0)
+            {
+                output = null;
+                errore = "ZeroDivisionError: division by zero";
+                return false;
+            }
+
+            output = $"Risultato divisione: {numeratore} / {denominatore} = {FormatDivisionePython(numeratore, denominatore)}";
+            errore = null;
+            return true;
+        }
+
+        match = Regex.Match(
+            codice,
+            @"^[ \t]*def main\(\):\n[ \t]+for i in range\((\d+)\):\n[ \t]+print\(""Elaborazione:"", i\)\n[ \t]+print\(""Ciclo terminato correttamente\.""\)\n\n\nif __name__ == ""__main__"":\n[ \t]+main\(\)[ \t]*$",
+            RegexOptions.CultureInvariant);
+        if (match.Success &&
+            int.TryParse(match.Groups[1].Value, NumberStyles.None, CultureInfo.InvariantCulture, out int limite))
+        {
+            if (limite > 100)
+            {
+                output = null;
+                errore = "Limite di esecuzione superato: massimo 100 iterazioni.";
+                return false;
+            }
+
+            StringBuilder risultatoCiclo = new StringBuilder();
+            for (int indice = 0; indice < limite; indice++)
+            {
+                if (indice > 0)
+                    risultatoCiclo.Append('\n');
+                risultatoCiclo.Append("Elaborazione: ").Append(indice.ToString(CultureInfo.InvariantCulture));
+            }
+            if (limite > 0)
+                risultatoCiclo.Append('\n');
+            risultatoCiclo.Append("Ciclo terminato correttamente.");
+            output = risultatoCiclo.ToString();
+            errore = null;
+            return true;
+        }
+
+        if (Regex.IsMatch(
+            codice,
+            @"^[ \t]*def main\(\):\n[ \t]+while True:\n[ \t]+print\(""Ciclo in esecuzione\.\.\.""\)\n\n\nif __name__ == ""__main__"":\n[ \t]+main\(\)[ \t]*$",
+            RegexOptions.CultureInvariant))
+        {
+            output = null;
+            errore = "Esecuzione bloccata: ciclo senza limite rilevato prima dell'avvio.";
+            return false;
+        }
+
+        output = null;
+        errore = "Errore di sintassi: codice non supportato dall'interprete Python didattico.";
+        return false;
+    }
+
+    static string FormatDivisionePython(int numeratore, int denominatore)
+    {
+        string risultato = ((double)numeratore / denominatore).ToString("R", CultureInfo.InvariantCulture);
+        if (!risultato.Contains(".") && !risultato.Contains("E") && !risultato.Contains("e"))
+            risultato += ".0";
+        return risultato;
+    }
+
+    static List<int> EstraiOperandiSomma(string prompt)
+    {
+        Match match = Regex.Match(prompt, @"(?<!\w)(-?\d+)\s*(?:e|,)\s*(-?\d+)(?!\w)");
+        List<int> operandi = new List<int>();
+        if (match.Success &&
+            int.TryParse(match.Groups[1].Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int a) &&
+            int.TryParse(match.Groups[2].Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int b))
+        {
+            operandi.Add(a);
+            operandi.Add(b);
+        }
+        return operandi;
     }
 
     void SegnalaPromptNonValido(string suggerimento)
@@ -375,11 +639,53 @@ public class Livello4Manager : MonoBehaviour
             testoPlaceholder.text = $"<i>Suggerimento Chronos: prova a scrivere '{suggerimento}'...</i>";
     }
 
-    IEnumerator EseguiTerminale(string output, bool successo)
+    IEnumerator EseguiTerminale(string codice, bool richiestaConforme)
     {
-        testoTerminale.text = "> Compilazione JIT in corso...\n";
-        yield return new WaitForSeconds(1.0f);
-        testoTerminale.text += output;
+        if (!pulsanteCopiaConfigurato)
+        {
+            GameAnalytics.RegistraErrore();
+            yield break;
+        }
+
+        if (testoTerminale != null)
+            testoTerminale.text = "> PREMI COPIA E POI INCOLLA PER AVVIARE IL TEST.";
+        while (!codiceIncollato)
+            yield return null;
+
+        if (taskCorrente == StatoTask.Difficile && testoCodiceGenerato != null)
+            testoCodiceGenerato.text = "";
+
+        if (testoTerminale != null)
+            testoTerminale.text = "> PANNELLO COMPILAZIONE\n> Validazione Python didattica in corso...";
+        yield return new WaitForSeconds(0.8f);
+
+        bool esecuzioneRiuscita;
+        string output;
+        string errore;
+        if (codiceIncollato && !string.IsNullOrEmpty(codiceCopiato))
+            esecuzioneRiuscita = EseguiCodicePythonDidattico(codiceCopiato, out output, out errore);
+        else
+        {
+            esecuzioneRiuscita = false;
+            output = null;
+            errore = "Il codice copiato non è arrivato al pannello Compilazione.";
+        }
+        bool successo = esecuzioneRiuscita && richiestaConforme;
+        if (testoTerminale != null)
+        {
+            if (esecuzioneRiuscita)
+            {
+                testoTerminale.text = $"> python programma.py\n> OUTPUT:\n{output}";
+                if (!richiestaConforme)
+                    testoTerminale.text += "\n> OBIETTIVO NON SUPERATO: specifica tutti i vincoli richiesti.";
+                else
+                    testoTerminale.text += "\n> ESECUZIONE COMPLETATA CON SUCCESSO.";
+            }
+            else
+            {
+                testoTerminale.text = $"> COMPILAZIONE/ESECUZIONE: ERRORE\n> {errore}";
+            }
+        }
 
         if (successo)
         {
@@ -518,11 +824,7 @@ public class Livello4Manager : MonoBehaviour
             yield return new WaitForSeconds(1f);
             yield break;
         }
-        foreach (char carattere in fraseDebriefing)
-        {
-            testoDebriefing.text += carattere;
-            yield return new WaitForSeconds(0.04f);
-        }
+        yield return Livello2Manager.AnimazioneIngressoLivello.ScriviTestoDebriefing(testoDebriefing, fraseDebriefing);
         yield return Livello2Manager.AnimazioneIngressoLivello.AttendiContinuazione(testoDebriefing);
     }
 
@@ -555,10 +857,12 @@ public class Livello4Manager : MonoBehaviour
         if (inTransizione) return;
         if (pannelloHelp == null || testoHelp == null) return;
 
+        if (animazioneHelp != null) StopCoroutine(animazioneHelp);
+
         switch (taskCorrente)
         {
             case StatoTask.Facile:
-                testoHelp.text = "MANUALE 2020+ - FASE 1 (La fine della sintassi)\n\nGUIDA:\nUsa il linguaggio naturale per chiedere la risoluzione del problema. Non preoccuparti del codice.\n\nANALISI COGNITIVA:\nIn questa era, i Large Language Models (LLM) hanno azzerato il 'Carico Cognitivo Estraneo' (ricordarsi punti e virgola o parole chiave di sistema). L'attenzione si sposta interamente sul problema logico.";
+                testoHelp.text = "MANUALE 2020+ - FASE 1 (La fine della sintassi)\n\nGUIDA:\nUsa il linguaggio naturale per chiedere la risoluzione del problema. Non preoccuparti del codice.\n\nANALISI COGNITIVA:\nIn questa era, i Large Language Models (LLM) come ChatGPT o Gemini hanno azzerato il 'Carico Cognitivo Estraneo' (ricordarsi punti e virgola o parole chiave di sistema). L'attenzione si sposta interamente sul problema logico.";
                 break;
             case StatoTask.Media:
                 testoHelp.text = "MANUALE 2020+ - FASE 2 (L'invisibilità dell'Edge Case)\n\nGUIDA:\nChiedi all'IA di dividere, ma ricordale espressamente cosa fare in caso di errore.\n\nANALISI COGNITIVA:\nL'IA è condiscendente. Se le chiedi una funzione base, te la dà, omettendo la sicurezza del codice. Il 'Carico Cognitivo Intrinseco' (la difficoltà reale del problema) ora consiste nel prevedere gli errori e comunicarli alla macchina in anticipo.";
@@ -567,7 +871,7 @@ public class Livello4Manager : MonoBehaviour
                 testoHelp.text = "MANUALE 2020+ - FASE 3 (Il Prompt Engineering)\n\nGUIDA:\nDefinisci vincoli esatti per il ciclo iterativo, inserendo numeri o limiti.\n\nANALISI COGNITIVA:\nIl linguaggio naturale è ambiguo, mentre il codice era deterministico. La sfida suprema del programmatore moderno (Prompt Engineer) è usare l'italiano o l'inglese con la stessa precisione chirurgica che si usava per il C++ o il Java, per non far deragliare l'AI.";
                 break;
         }
-        if (animazioneHelp != null) StopCoroutine(animazioneHelp);
+
         MenuManager.ConfiguraTestoAccessibilitaCompatto(testoHelp);
         MenuManager.ConfiguraPannelloHelpResponsive(pannelloHelp, testoHelp);
         animazioneHelp = StartCoroutine(MenuManager.AnimaPannelloHelp(pannelloHelp, true));

@@ -809,6 +809,7 @@ MonoBehaviour:
   taskCorrente: 0
   pannelloTransizione: {fileID: 1169900753}
   fotoPeriodo: {fileID: -6589208904782247551, guid: 851c457a8766a4ae5bf37ca518ef25d4, type: 3}
+  fonteFotoPeriodo: delcampe blog
   testoCodiceFisso: {fileID: 1216359676}
   terminaleLog: {fileID: 1489367774}
   bottoneSubmit: {fileID: 488641799}
@@ -829,8 +830,11 @@ MonoBehaviour:
   testoAchievement: {fileID: 1792209888}
   testoDebriefing: {fileID: 811691901}
   fraseDebriefing: 'Il labirinto dei salti ciechi cade nel silenzio. Dalle ceneri
-    dello Spaghetti Code sorge una nuova architettura: il codice trova la sua struttura,
-    lo schermo conquista il colore e le macchine imparano a parlare una lingua universale.'
+    dello Spaghetti Code sorge una nuova architettura: il codice trova la sua struttura.
+    Una nuova era si avvicina: Java viene compilato in bytecode, eseguito dalla Java
+    Virtual Machine. Con una JVM compatibile su Windows, Linux o macOS, lo stesso
+    bytecode puo'' essere eseguito su sistemi diversi senza ricompilare il programma
+    per ciascuno.'
 --- !u!223 &371431794
 Canvas:
   m_ObjectHideFlags: 0
@@ -2381,7 +2385,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 9.1113, y: -23}
+  m_AnchoredPosition: {x: 9.1113, y: 15.4}
   m_SizeDelta: {x: 502.6225, y: 75.4809}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1515934579
