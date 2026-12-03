@@ -78,6 +78,38 @@ public static class GameAnalytics
     public static float tempoInizioPartita;
     public static int erroriTotali = 0;
     public static int aiutiUsati = 0;
+    public const int TotaleAchievement = NumeroLivelli * (FasiPerLivello + AchievementExtraPerLivello + AchievementSpecialiPerLivello) + AchievementSpeciali;
+
+    public static bool TuttiLivelliCompletati()
+    {
+        for (int livello = 0; livello < NumeroLivelli; livello++)
+            if (!livelloCompletato[livello])
+                return false;
+        return true;
+    }
+
+    public static int ContaAchievement()
+    {
+        int totale = 0;
+        foreach (bool ottenuto in achievementOttenuti)
+            if (ottenuto) totale++;
+        foreach (bool ottenuto in achievementSpecialiOttenuti)
+            if (ottenuto) totale++;
+        return totale;
+    }
+
+    public static int ContaAchievementValidiClassifica()
+    {
+        int totale = 0;
+        for (int livello = 0; livello < NumeroLivelli; livello++)
+            for (int achievement = 0; achievement < FasiPerLivello + AchievementExtraPerLivello; achievement++)
+                if (achievementOttenuti[livello, achievement]) totale++;
+
+        if (achievementOttenuti[1, FasiPerLivello + AchievementExtraPerLivello]) totale++;
+        if (achievementSpecialiOttenuti[2]) totale++;
+        if (achievementSpecialiOttenuti[3]) totale++;
+        return totale;
+    }
 
     // Chiama questo quando premi "Inizia Partita" nel Menu
     public static void ResetStatistiche()
@@ -268,6 +300,11 @@ public static class GameAnalytics
             report.AppendLine($"\n<color=#55AAFF>Livello {livello + 1}</color> <color=#00FF66>{ottenutiLivello}/{totaleLivello}</color>");
         }
 
+        int specialiOttenuti = 0;
+        foreach (bool ottenuto in achievementSpecialiOttenuti)
+            if (ottenuto) specialiOttenuti++;
+        report.AppendLine($"\n<color=#55AAFF>Achievement speciali</color> <color=#00FF66>{specialiOttenuti}/{AchievementSpeciali}</color>");
+        report.AppendLine($"<color=#55AAFF>Totale:</color> <color=#00FF66>{ContaAchievement()}/{TotaleAchievement}</color>");
         report.AppendLine("\n<color=#FFCC66>La tua prossima sfida ti aspetta: torna al menù e scopri come sbloccare nuovi achievement!</color>");
         return report.ToString();
     }

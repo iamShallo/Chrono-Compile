@@ -26,6 +26,7 @@ public class Livello5Manager : MonoBehaviour
         if (pannelloAchievement != null)
             pannelloAchievement.SetActive(testoAchievement == testoStatistiche);
         if (bottoneTornaMenu != null) bottoneTornaMenu.onClick.AddListener(TornaAlMenu);
+        gameObject.AddComponent<ClassificaOnline>().Inizializza(bottoneTornaMenu);
         StartCoroutine(MostraRisultatiAnimati());
         // Avvia il fade-in morbido da schermo nero appena entri nel LV5
         if (pannelloTransizione != null) StartCoroutine(EffettoFadeIn());

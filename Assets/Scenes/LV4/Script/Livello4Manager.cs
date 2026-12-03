@@ -7,6 +7,8 @@ using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 using UnityEngine.SceneManagement;
+using UnityEngine.InputSystem;
+using UnityEngine.EventSystems;
 
 public class Livello4Manager : MonoBehaviour
 {
@@ -160,6 +162,7 @@ public class Livello4Manager : MonoBehaviour
     private bool codiceGeneratoContieneBug = false;
     private int erroriPromptConsecutivi = 0;
     private StatoTask faseUltimoErrore;
+    private Vector2 posizioneTerminaleOriginale;
 
     void Start()
     {
@@ -173,6 +176,8 @@ public class Livello4Manager : MonoBehaviour
         if (barraTemporaleFill != null) barraTemporaleFill.fillAmount = 0f;
 
         if (immagineBottoneSubmit != null) coloreOriginaleSubmit = immagineBottoneSubmit.color;
+        if (testoTerminale != null) posizioneTerminaleOriginale = testoTerminale.rectTransform.anchoredPosition;
+        if (campoPrompt != null) campoPrompt.onSubmit.AddListener(InviaPromptDaTastiera);
 
         ConfiguraPulsantiCodice();
         testoChat.text = "";
@@ -183,6 +188,38 @@ public class Livello4Manager : MonoBehaviour
         MenuManager.ApplicaFontAccessibilita();
 
         AggiornaInterfacciaMetaGioco();
+    }
+
+    void OnDestroy()
+    {
+        if (campoPrompt != null) campoPrompt.onSubmit.RemoveListener(InviaPromptDaTastiera);
+    }
+
+    void Update()
+    {
+        Keyboard tastiera = Keyboard.current;
+        if (tastiera == null || inTransizione || giocoFinito)
+            return;
+
+        bool modificatore = tastiera.ctrlKey.isPressed || tastiera.leftCommandKey.isPressed || tastiera.rightCommandKey.isPressed;
+        if (modificatore && !tastiera.altKey.isPressed)
+            GestisciScorciatoie(tastiera.cKey.wasPressedThisFrame, tastiera.vKey.wasPressedThisFrame);
+    }
+
+    void GestisciScorciatoie(bool copia, bool incolla)
+    {
+        GameObject selezionato = EventSystem.current != null ? EventSystem.current.currentSelectedGameObject : null;
+        if (selezionato != null &&
+            ((selezionato.TryGetComponent(out TMP_InputField campoTmp) && campoTmp.isFocused) ||
+             (selezionato.TryGetComponent(out InputField campoTesto) && campoTesto.isFocused)))
+            return;
+        if (campoPrompt != null && campoPrompt.isFocused)
+            return;
+
+        if (copia && bottoneCopiaCodice != null && bottoneCopiaCodice.isActiveAndEnabled && bottoneCopiaCodice.IsInteractable())
+            CopiaCodiceGenerato();
+        else if (incolla && bottoneIncollaCodice != null && bottoneIncollaCodice.isActiveAndEnabled && bottoneIncollaCodice.IsInteractable())
+            IncollaCodiceNelPannello();
     }
 
     IEnumerator EffettoFadeIn()
@@ -239,6 +276,8 @@ public class Livello4Manager : MonoBehaviour
         if (attesaIA || inTransizione || giocoFinito) return;
         if (campoPrompt == null || string.IsNullOrWhiteSpace(campoPrompt.text)) return;
 
+        if (testoTerminale != null)
+            testoTerminale.rectTransform.anchoredPosition = posizioneTerminaleOriginale;
         string promptUtente = campoPrompt.text;
         campoPrompt.text = "";
         rispostaPromptInglese = PromptInglese(promptUtente);
@@ -251,6 +290,11 @@ public class Livello4Manager : MonoBehaviour
 
         AggiungiMessaggioChat("Utente", promptUtente, "#FFFFFF");
         StartCoroutine(ElaboraRispostaIA(promptUtente.ToLowerInvariant()));
+    }
+
+    void InviaPromptDaTastiera(string prompt)
+    {
+        InviaPrompt();
     }
 
     void AggiungiMessaggioChat(string mittente, string messaggio, string coloreHex)
@@ -584,6 +628,12 @@ public class Livello4Manager : MonoBehaviour
             yield return new WaitForSeconds(0.012f);
         }
 
+        if (taskCorrente == StatoTask.Difficile && testoTerminale != null)
+        {
+            Vector2 posizione = testoTerminale.rectTransform.anchoredPosition;
+            posizione.y = 107f;
+            testoTerminale.rectTransform.anchoredPosition = posizione;
+        }
         codiceIncollato = true;
         if (testoTerminale != null)
             testoTerminale.text = "> CODICE INCOLLATO.\n> CONTROLLO IN CORSO...";
