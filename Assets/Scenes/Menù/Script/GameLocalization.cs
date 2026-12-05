@@ -73,9 +73,6 @@ public sealed class GameLocalization : MonoBehaviour
         { "Scheda 1 di 3: tocca l'immagine per selezionarla.", "Card 1 of 3: click the image to select it." },
         { "Scheda 2 di 3: tocca l'immagine per selezionarla.", "Card 2 of 3: click the image to select it." },
         { "Scheda 3 di 3: tocca l'immagine per selezionarla.", "Card 3 of 3: click the image to select it." },
-        { "SCHEDA SOMMA", "ADDITION CARD" },
-        { "SCHEDA INTERMEDIA", "INTERMEDIATE CARD" },
-        { "SCHEDA LOOP", "LOOP CARD" },
         { "Inserisci una scheda per continuare.", "Insert a card to continue." },
         { "Premi INSERIRE per continuare.", "Press INSERT to continue." },
         { "La scheda è stata inserita.", "The card has been inserted." },
@@ -88,12 +85,12 @@ public sealed class GameLocalization : MonoBehaviour
         { "Font dislessia attivato", "Dyslexia font enabled" },
         { "Font dislessia disattivato", "Dyslexia font disabled" },
 
-        { "OBIETTIVO 1: ENIAC - RICOSTRUZIONE DIDATTICA\nInserisci la scheda dati SchedaSomma. Accendi POWER, carica A=12 e B=5, aziona PROCESS e stampa il risultato 17.", "OBJECTIVE 1: ENIAC - EDUCATIONAL RECONSTRUCTION\nInsert the SchedaSomma data card. Turn on POWER, load A=12 and B=5, activate PROCESS, and print the result: 17." },
-        { "OBIETTIVO 2: PROGRAMMA IN MEMORIA\nInserisci la scheda-guida SchedaIntermedia. Carica A e B e aziona PROCESS per eseguire LOAD/ADD/STORE/STOP in forma mnemonica.", "OBJECTIVE 2: STORED PROGRAM\nInsert the SchedaIntermedia guide card. Load A and B, then activate PROCESS to run LOAD/ADD/STORE/STOP as mnemonics." },
-        { "OBIETTIVO 3: RIPETIZIONE MANUALE\nInserisci SchedaLoop. Ripeti tre volte LOAD CONT., ADD 5, PROCESS e OUTPUT. Totali parziali: 5, 10, 15.", "OBJECTIVE 3: MANUAL REPETITION\nInsert SchedaLoop. Repeat LOAD CONT., ADD 5, PROCESS, and OUTPUT three times. Running totals: 5, 10, 15." },
-        { "FASE 1 - ENIAC\n\nCOME COMPLETARE L'ATTIVITA':\nApri SCHEDA, seleziona la scheda dati dell'esercizio (SchedaSomma) e premi INSERIRE. Accendi POWER, carica INPUT A e INPUT B, aziona PROCESS e poi OUTPUT. Il risultato è 17, stampato su una scheda perforata.\n\nCONTESTO STORICO E SEMPLIFICAZIONE:\nL'ENIAC veniva configurato collegando cavi e impostando interruttori; le schede perforate potevano essere usate per dati e risultati. Nel gioco i comandi rappresentano l'operazione, ma i collegamenti fisici non sono simulati. Il lettore e la scheda scelta sono ausili didattici.", "PHASE 1 - ENIAC\n\nHOW TO COMPLETE THE TASK:\nOpen CARD, select the exercise data card (SchedaSomma), and press INSERT. Turn on POWER, load INPUT A and INPUT B, activate PROCESS, then OUTPUT. The result is 17, printed on a punched card.\n\nHISTORICAL CONTEXT AND SIMPLIFICATION:\nThe ENIAC was configured by connecting cables and setting switches; punched cards could be used for data and results. In this game, the controls represent the operation, but the physical wiring is not simulated. The reader and selected card are educational aids." },
-        { "FASE 2 - PROGRAMMA IN MEMORIA\n\nCOME COMPLETARE L'ATTIVITA':\nApri SCHEDA, seleziona la scheda-guida dell'esercizio (SchedaIntermedia) e premi INSERIRE. Carica i dati con LOAD A e ADD B, poi attiva PROCESS. Il modello esegue LOAD A, ADD B, STORE R e STOP.\n\nCONTESTO STORICO E SEMPLIFICAZIONE:\nIl Manchester Baby dimostrò il programma conservato in memoria insieme ai dati. Qui la scheda selezionata è un ausilio del gioco, non il supporto storico usato dal Baby; le istruzioni sono mnemoniche semplificate.", "PHASE 2 - STORED PROGRAM\n\nHOW TO COMPLETE THE TASK:\nOpen CARD, select the exercise guide card (SchedaIntermedia), and press INSERT. Load the data with LOAD A and ADD B, then activate PROCESS. The model runs LOAD A, ADD B, STORE R, and STOP.\n\nHISTORICAL CONTEXT AND SIMPLIFICATION:\nThe Manchester Baby demonstrated a program stored in memory alongside data. Here, the selected card is a game aid, not the historical medium used by the Baby; the instructions are simplified mnemonics." },
-        { "FASE 3 - RIPETIZIONE MANUALE\n\nCOME COMPLETARE L'ATTIVITA':\nInserisci SchedaLoop. Ripeti tre volte LOAD CONT., ADD 5, PROCESS e OUTPUT. I totali parziali sono 5, 10 e 15.\n\nCONTESTO STORICO E SEMPLIFICAZIONE:\nLe istruzioni di salto permettevano ai programmi memorizzati di ripetere sequenze. In questo gioco la ripetizione è attivata manualmente: la scheda è un supporto didattico, non un nastro perforato storico né un programma eseguito automaticamente.", "PHASE 3 - MANUAL REPETITION\n\nHOW TO COMPLETE THE TASK:\nInsert SchedaLoop. Repeat LOAD CONT., ADD 5, PROCESS, and OUTPUT three times. The running totals are 5, 10, and 15.\n\nHISTORICAL CONTEXT AND SIMPLIFICATION:\nJump instructions allowed stored programs to repeat sequences. In this game, repetition is triggered manually: the card is an educational aid, not a historical punched tape or an automatically executed program." },
+        { "OBIETTIVO 1: ENIAC - RICOSTRUZIONE DIDATTICA\nInserisci la scheda dati Scheda 1. Accendi POWER, carica A=12 e B=5, aziona PROCESS e stampa il risultato 17.", "OBJECTIVE 1: ENIAC - EDUCATIONAL RECONSTRUCTION\nInsert the Card 1 data card. Turn on POWER, load A=12 and B=5, activate PROCESS, and print the result: 17." },
+        { "OBIETTIVO 2: PROGRAMMA IN MEMORIA\nInserisci la scheda-guida Scheda 2. Carica A e B e aziona PROCESS per eseguire LOAD/ADD/STORE/STOP in forma mnemonica.", "OBJECTIVE 2: STORED PROGRAM\nInsert the Card 2 guide card. Load A and B, then activate PROCESS to run LOAD/ADD/STORE/STOP as mnemonics." },
+        { "OBIETTIVO 3: RIPETIZIONE MANUALE\nInserisci Scheda 3. Ripeti tre volte LOAD CONT., ADD 5, PROCESS e OUTPUT. Totali parziali: 5, 10, 15.", "OBJECTIVE 3: MANUAL REPETITION\nInsert Card 3. Repeat LOAD CONT., ADD 5, PROCESS, and OUTPUT three times. Running totals: 5, 10, 15." },
+        { "FASE 1 - ENIAC\n\nCOME COMPLETARE L'ATTIVITA':\nApri SCHEDA, seleziona la scheda dati dell'esercizio (Scheda 1) e premi INSERIRE. Accendi POWER, carica INPUT A e INPUT B, aziona PROCESS e poi OUTPUT. Il risultato è 17, stampato su una scheda perforata.\n\nCONTESTO STORICO E SEMPLIFICAZIONE:\nL'ENIAC veniva configurato collegando cavi e impostando interruttori; le schede perforate potevano essere usate per dati e risultati. Nel gioco i comandi rappresentano l'operazione, ma i collegamenti fisici non sono simulati. L'ENIAC non aveva uno schermo come quello mostrato: lo abbiamo aggiunto per aiutarti a seguire le operazioni e comprendere i risultati. Il lettore e la scheda scelta sono ausili didattici.", "PHASE 1 - ENIAC\n\nHOW TO COMPLETE THE TASK:\nOpen CARD, select the exercise data card (Card 1), and press INSERT. Turn on POWER, load INPUT A and INPUT B, activate PROCESS, then OUTPUT. The result is 17, printed on a punched card.\n\nHISTORICAL CONTEXT AND SIMPLIFICATION:\nThe ENIAC was configured by connecting cables and setting switches; punched cards could be used for data and results. In this game, the controls represent the operation, but the physical wiring is not simulated. ENIAC did not have a screen like the one shown: we added it to help you follow the operations and understand the results. The reader and selected card are educational aids." },
+        { "FASE 2 - PROGRAMMA IN MEMORIA\n\nCOME COMPLETARE L'ATTIVITA':\nApri SCHEDA, seleziona la scheda-guida dell'esercizio (Scheda 2) e premi INSERIRE. Carica i dati con LOAD A e ADD B, poi attiva PROCESS. Il modello esegue LOAD A, ADD B, STORE R e STOP.\n\nCONTESTO STORICO E SEMPLIFICAZIONE:\nIl Manchester Baby dimostrò il programma conservato in memoria insieme ai dati. Qui la scheda selezionata è un ausilio del gioco, non il supporto storico usato dal Baby; le istruzioni sono mnemoniche semplificate.", "PHASE 2 - STORED PROGRAM\n\nHOW TO COMPLETE THE TASK:\nOpen CARD, select the exercise guide card (Card 2), and press INSERT. Load the data with LOAD A and ADD B, then activate PROCESS. The model runs LOAD A, ADD B, STORE R, and STOP.\n\nHISTORICAL CONTEXT AND SIMPLIFICATION:\nThe Manchester Baby demonstrated a program stored in memory alongside data. Here, the selected card is a game aid, not the historical medium used by the Baby; the instructions are simplified mnemonics." },
+        { "FASE 3 - RIPETIZIONE MANUALE\n\nCOME COMPLETARE L'ATTIVITA':\nInserisci Scheda 3. Ripeti tre volte LOAD CONT., ADD 5, PROCESS e OUTPUT. I totali parziali sono 5, 10 e 15.\n\nCONTESTO STORICO E SEMPLIFICAZIONE:\nLe istruzioni di salto permettevano ai programmi memorizzati di ripetere sequenze. In questo gioco la ripetizione è attivata manualmente: la scheda è un supporto didattico, non un nastro perforato storico né un programma eseguito automaticamente.", "PHASE 3 - MANUAL REPETITION\n\nHOW TO COMPLETE THE TASK:\nInsert Card 3. Repeat LOAD CONT., ADD 5, PROCESS, and OUTPUT three times. The running totals are 5, 10, and 15.\n\nHISTORICAL CONTEXT AND SIMPLIFICATION:\nJump instructions allowed stored programs to repeat sequences. In this game, repetition is triggered manually: the card is an educational aid, not a historical punched tape or an automatically executed program." },
 
         { "CLICCA PER ELIMINARE", "CLICK TO REMOVE" },
         { "REFACTOR IN IF/ELSE", "REFACTOR AS IF/ELSE" },
@@ -221,9 +218,9 @@ public sealed class GameLocalization : MonoBehaviour
         { "Fonte immagine:", "Image source:" },
         { "Clicca per continuare", "Click to continue" },
         { "NESSUNA SCHEDA", "NO CARD" },
-        { "SchedaSomma", "AdditionCard" },
-        { "SchedaIntermedia", "IntermediateCard" },
-        { "SchedaLoop", "LoopCard" },
+        { "Scheda 1", "Card 1" },
+        { "Scheda 2", "Card 2" },
+        { "Scheda 3", "Card 3" },
         { "selezionata. Premi INSERIRE per caricarla.", "selected. Press INSERT to load it." },
         { "inserita. La macchina può leggere i dati.", "inserted. The machine can read its data." },
         { "inserita, ma non è quella richiesta in questa fase.", "inserted, but it is not the card required for this phase." },
@@ -674,7 +671,10 @@ public sealed class GameLocalization : MonoBehaviour
         AggiornaEtichettaLingua();
         MenuManager menuManager = FindFirstObjectByType<MenuManager>();
         if (menuManager != null)
+        {
+            menuManager.ChiudiAvvisoFontDislessia();
             menuManager.AggiornaSfondoLingua();
+        }
     }
 
     void AggiornaEtichettaLingua()

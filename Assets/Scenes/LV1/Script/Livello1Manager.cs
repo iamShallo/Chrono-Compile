@@ -541,9 +541,9 @@ public class Livello1Manager : MonoBehaviour
     {
         switch (indice)
         {
-            case 0: return "SchedaSomma";
-            case 1: return "SchedaIntermedia";
-            case 2: return "SchedaLoop";
+            case 0: return "Scheda 1";
+            case 1: return "Scheda 2";
+            case 2: return "Scheda 3";
             default: return "Nessuna scheda";
         }
     }
@@ -835,13 +835,13 @@ public class Livello1Manager : MonoBehaviour
         switch (taskCorrente)
         {
             case StatoTask.Facile:
-                testoHelp.text = "FASE 1 - ENIAC\n\nCOME COMPLETARE L'ATTIVITA':\nApri SCHEDA, seleziona la scheda dati dell'esercizio (SchedaSomma) e premi INSERIRE. Accendi POWER, carica INPUT A e INPUT B, aziona PROCESS e poi OUTPUT. Il risultato è 17, stampato su una scheda perforata.\n\nCONTESTO STORICO E SEMPLIFICAZIONE:\nL'ENIAC veniva configurato collegando cavi e impostando interruttori; le schede perforate potevano essere usate per dati e risultati. Nel gioco i comandi rappresentano l'operazione, ma i collegamenti fisici non sono simulati. Il lettore e la scheda scelta sono ausili didattici.";
+                testoHelp.text = "FASE 1 - ENIAC\n\nCOME COMPLETARE L'ATTIVITA':\nApri SCHEDA, seleziona la scheda dati dell'esercizio (Scheda 1) e premi INSERIRE. Accendi POWER, carica INPUT A e INPUT B, aziona PROCESS e poi OUTPUT. Il risultato è 17, stampato su una scheda perforata.\n\nCONTESTO STORICO E SEMPLIFICAZIONE:\nL'ENIAC veniva configurato collegando cavi e impostando interruttori; le schede perforate potevano essere usate per dati e risultati. Nel gioco i comandi rappresentano l'operazione, ma i collegamenti fisici non sono simulati. L'ENIAC non aveva uno schermo come quello mostrato: aggiunto per aiutarti a seguire le operazioni e comprendere i risultati. Il lettore e la scheda scelta sono ausili didattici.";
                 break;
             case StatoTask.Media:
-                testoHelp.text = "FASE 2 - PROGRAMMA IN MEMORIA\n\nCOME COMPLETARE L'ATTIVITA':\nApri SCHEDA, seleziona la scheda-guida dell'esercizio (SchedaIntermedia) e premi INSERIRE. Carica i dati con LOAD A e ADD B, poi attiva PROCESS. Il modello esegue LOAD A, ADD B, STORE R e STOP.\n\nCONTESTO STORICO E SEMPLIFICAZIONE:\nIl Manchester Baby dimostrò il programma conservato in memoria insieme ai dati. Qui la scheda selezionata è un ausilio del gioco, non il supporto storico usato dal Baby; le istruzioni sono mnemoniche semplificate.";
+                testoHelp.text = "FASE 2 - PROGRAMMA IN MEMORIA\n\nCOME COMPLETARE L'ATTIVITA':\nApri SCHEDA, seleziona la scheda-guida dell'esercizio (Scheda 2) e premi INSERIRE. Carica i dati con LOAD A e ADD B, poi attiva PROCESS. Il modello esegue LOAD A, ADD B, STORE R e STOP.\n\nCONTESTO STORICO E SEMPLIFICAZIONE:\nIl Manchester Baby dimostrò il programma conservato in memoria insieme ai dati. Qui la scheda selezionata è un ausilio del gioco, non il supporto storico usato dal Baby; le istruzioni sono mnemoniche semplificate.";
                 break;
             case StatoTask.Difficile:
-                testoHelp.text = "FASE 3 - RIPETIZIONE MANUALE\n\nCOME COMPLETARE L'ATTIVITA':\nInserisci SchedaLoop. Ripeti tre volte LOAD CONT., ADD 5, PROCESS e OUTPUT. I totali parziali sono 5, 10 e 15.\n\nCONTESTO STORICO E SEMPLIFICAZIONE:\nLe istruzioni di salto permettevano ai programmi memorizzati di ripetere sequenze. In questo gioco la ripetizione è attivata manualmente: la scheda è un supporto didattico, non un nastro perforato storico né un programma eseguito automaticamente.";
+                testoHelp.text = "FASE 3 - RIPETIZIONE MANUALE\n\nCOME COMPLETARE L'ATTIVITA':\nInserisci Scheda 3. Ripeti tre volte LOAD CONT., ADD 5, PROCESS e OUTPUT. I totali parziali sono 5, 10 e 15.\n\nCONTESTO STORICO E SEMPLIFICAZIONE:\nLe istruzioni di salto permettevano ai programmi memorizzati di ripetere sequenze. In questo gioco la ripetizione è attivata manualmente: la scheda è un supporto didattico, non un nastro perforato storico né un programma eseguito automaticamente.";
                 break;
         }
         if (animazioneHelp != null) StopCoroutine(animazioneHelp);
@@ -902,13 +902,13 @@ public class Livello1Manager : MonoBehaviour
         switch (taskCorrente)
         {
             case StatoTask.Facile:
-                testoObiettivo.text = "OBIETTIVO 1: ENIAC - RICOSTRUZIONE DIDATTICA\nInserisci la scheda dati SchedaSomma. Accendi POWER, carica A=12 e B=5, aziona PROCESS e stampa il risultato 17.";
+                testoObiettivo.text = "OBIETTIVO 1: ENIAC - RICOSTRUZIONE DIDATTICA\nInserisci la scheda dati Scheda 1. Accendi POWER, carica A=12 e B=5, aziona PROCESS e stampa il risultato 17.";
                 break;
             case StatoTask.Media:
-                testoObiettivo.text = "OBIETTIVO 2: PROGRAMMA IN MEMORIA\nInserisci la scheda-guida SchedaIntermedia. Carica A e B e aziona PROCESS per eseguire LOAD/ADD/STORE/STOP in forma mnemonica.";
+                testoObiettivo.text = "OBIETTIVO 2: PROGRAMMA IN MEMORIA\nInserisci la scheda-guida Scheda 2. Carica A e B e aziona PROCESS per eseguire LOAD/ADD/STORE/STOP in forma mnemonica.";
                 break;
             case StatoTask.Difficile:
-                testoObiettivo.text = "OBIETTIVO 3: RIPETIZIONE MANUALE\nInserisci SchedaLoop. Ripeti tre volte LOAD CONT., ADD 5, PROCESS e OUTPUT. Totali parziali: 5, 10, 15.";
+                testoObiettivo.text = "OBIETTIVO 3: RIPETIZIONE MANUALE\nInserisci Scheda 3. Ripeti tre volte LOAD CONT., ADD 5, PROCESS e OUTPUT. Totali parziali: 5, 10, 15.";
                 break;
         }
     }

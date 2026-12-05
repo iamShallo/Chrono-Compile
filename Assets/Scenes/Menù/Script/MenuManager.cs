@@ -480,6 +480,21 @@ public class MenuManager : MonoBehaviour
         animazioneAvvisoFont = null;
     }
 
+    public void ChiudiAvvisoFontDislessia()
+    {
+        if (animazioneAvvisoFont != null)
+        {
+            StopCoroutine(animazioneAvvisoFont);
+            animazioneAvvisoFont = null;
+        }
+
+        if (avvisoFontDislessia == null)
+            return;
+
+        avvisoFontDislessia.GetComponent<CanvasGroup>().alpha = 0f;
+        avvisoFontDislessia.gameObject.SetActive(false);
+    }
+
     private void AggiornaContornoFontDislessia(bool attivo)
     {
         if (bottoneFontDislessia == null)
@@ -560,6 +575,7 @@ public class MenuManager : MonoBehaviour
     private void AvviaTransizione(string nomeScena)
     {
         if (inCaricamento) return;
+        ChiudiAvvisoFontDislessia();
         StartCoroutine(EffettoFadeELoad(nomeScena));
     }
 
@@ -593,6 +609,7 @@ public class MenuManager : MonoBehaviour
     public void ApriPannelloLivelli()
     {
         if (inCaricamento) return;
+        ChiudiAvvisoFontDislessia();
         ChiudiAchievement();
         if (pannelloPrincipale != null) pannelloPrincipale.SetActive(false);
         if (pannelloLivelli != null) pannelloLivelli.SetActive(true);
@@ -604,6 +621,7 @@ public class MenuManager : MonoBehaviour
     public void ChiudiPannelloLivelli()
     {
         if (inCaricamento) return;
+        ChiudiAvvisoFontDislessia();
         if (pannelloLivelli != null) pannelloLivelli.SetActive(false);
         if (pannelloPrincipale != null) pannelloPrincipale.SetActive(true);
 
@@ -616,6 +634,7 @@ public class MenuManager : MonoBehaviour
     {
         if (inCaricamento || pannelloAchievement == null || testoAchievement == null) return;
 
+        ChiudiAvvisoFontDislessia();
         if (animazioneAchievement != null)
             StopCoroutine(animazioneAchievement);
 
@@ -633,6 +652,7 @@ public class MenuManager : MonoBehaviour
         if (pannelloAchievement == null || !pannelloAchievement.activeSelf)
             return;
 
+        ChiudiAvvisoFontDislessia();
         if (animazioneAchievement != null)
             StopCoroutine(animazioneAchievement);
         animazioneAchievement = StartCoroutine(ChiudiAchievementAnimato());
@@ -672,12 +692,14 @@ public class MenuManager : MonoBehaviour
     public void ApriForm()
     {
         if (inCaricamento) return;
+        ChiudiAvvisoFontDislessia();
         Application.OpenURL("https://docs.google.com/forms/d/e/1FAIpQLSfDlH9NSJmjMWG__ETkYMKI3LbaTiKRsv11I60BZ_ZuhfiX_A/viewform?usp=sharing&ouid=109398919092185628014");
     }
 
     public void EsciDalGioco()
     {
         if (inCaricamento) return;
+        ChiudiAvvisoFontDislessia();
         Debug.Log("Uscita dal gioco (funziona solo nella Build finale)");
         Application.Quit();
     }
