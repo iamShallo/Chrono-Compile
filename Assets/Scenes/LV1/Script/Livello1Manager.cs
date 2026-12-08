@@ -64,7 +64,7 @@ public class Livello1Manager : MonoBehaviour
 
     [Header("Debriefing")]
     public TextMeshProUGUI testoDebriefing;
-    [TextArea] public string fraseDebriefing = "Il calore delle valvole termoioniche si dissolve nel buio. L'umanità smette di piegare il metallo e inizia a forgiare il pensiero: tra cavi, interruttori e schede perforate, la logica si prepara a farsi parola scritta.";
+    [TextArea] public string fraseDebriefing = "Il calore delle valvole termoioniche si dissolve nel buio. L'umanità smette di piegare il metallo e inizia a forgiare il pensiero. Tra cavi, interruttori e schede perforate, la logica si prepara a farsi parola scritta.";
 
     private bool inTransizione = false;
     private bool powerEraAttivo = false;
@@ -253,11 +253,11 @@ public class Livello1Manager : MonoBehaviour
         }
         else if (levaPower.isOn && levaInputA.isOn && levaInputB.isOn && levaProcess.isOn)
         {
-            schermoTerminale.text = "[ESERCIZIO SULLA RIPETIZIONE — MODELLO DIDATTICO]\nRipeti 3 volte:\naccumulatore = accumulatore + 5\nstampa il totale parziale\n\nIterazioni manuali nel gioco:\n5 -> 10 -> 15\n\n> AZIONE: Aziona OUTPUT per completare questa iterazione.";
+            schermoTerminale.text = "[ESERCIZIO SULLA RIPETIZIONE — MODELLO DIDATTICO]\nRipeti 3 volte:\nattiva INPUT A e INPUT B, poi PROCESS e OUTPUT.\n\n> AZIONE: Aziona OUTPUT per completare questa iterazione.";
         }
         else if (levaPower.isOn)
         {
-            schermoTerminale.text = "[FASE 3: RIPETIZIONE MANUALE]\nAttiva LOAD CONT., ADD 5 e PROCESS; poi aziona OUTPUT.";
+            schermoTerminale.text = "[FASE 3: RIPETIZIONE MANUALE]\nAttiva INPUT A e INPUT B, poi PROCESS e OUTPUT.";
         }
         else
         {
@@ -276,7 +276,7 @@ public class Livello1Manager : MonoBehaviour
 
         if (iterazioniCicloCompletate < 3)
         {
-            schermoTerminale.text = $"[RIPETIZIONE MANUALE: ITERAZIONE {iterazioniCicloCompletate} DI 3]\nTotale parziale: {valoreContatore}\n\n> AZIONE: Ripeti LOAD CONT., ADD 5, PROCESS e OUTPUT.";
+            schermoTerminale.text = $"[RIPETIZIONE MANUALE: ITERAZIONE {iterazioniCicloCompletate} DI 3]\nTotale parziale: {valoreContatore}\n\n> AZIONE: Ripeti INPUT A, INPUT B, PROCESS e OUTPUT.";
             StartCoroutine(FeedbackSuccessoVisivo());
             StartCoroutine(AvanzaBarraTemporale(0.66f + (iterazioniCicloCompletate * 0.11f)));
             return;
@@ -512,8 +512,8 @@ public class Livello1Manager : MonoBehaviour
 
     void AggiornaEtichetteLeve()
     {
-        ImpostaEtichettaLeva(levaInputA, taskCorrente == StatoTask.Facile ? "INPUT A" : taskCorrente == StatoTask.Media ? "LOAD A" : "LOAD CONT.");
-        ImpostaEtichettaLeva(levaInputB, taskCorrente == StatoTask.Facile ? "INPUT B" : taskCorrente == StatoTask.Media ? "ADD B" : "ADD 5");
+        ImpostaEtichettaLeva(levaInputA, taskCorrente == StatoTask.Facile ? "INPUT A" : taskCorrente == StatoTask.Media ? "LOAD A" : "INPUT A");
+        ImpostaEtichettaLeva(levaInputB, taskCorrente == StatoTask.Facile ? "INPUT B" : taskCorrente == StatoTask.Media ? "ADD B" : "INPUT B");
         ImpostaEtichettaLeva(levaProcess, "PROCESS");
         ImpostaEtichettaLeva(levaOutput, taskCorrente == StatoTask.Facile ? "SCHEDE USCITA" : taskCorrente == StatoTask.Media ? "RISERVATO" : "OUTPUT");
         ImpostaEtichettaLeva(levaLoopExecute, "NON USATO");
@@ -841,7 +841,7 @@ public class Livello1Manager : MonoBehaviour
                 testoHelp.text = "FASE 2 - PROGRAMMA IN MEMORIA\n\nCOME COMPLETARE L'ATTIVITA':\nApri SCHEDA, seleziona la scheda-guida dell'esercizio (Scheda 2) e premi INSERIRE. Carica i dati con LOAD A e ADD B, poi attiva PROCESS. Il modello esegue LOAD A, ADD B, STORE R e STOP.\n\nCONTESTO STORICO E SEMPLIFICAZIONE:\nIl Manchester Baby dimostrò il programma conservato in memoria insieme ai dati. Qui la scheda selezionata è un ausilio del gioco, non il supporto storico usato dal Baby; le istruzioni sono mnemoniche semplificate.";
                 break;
             case StatoTask.Difficile:
-                testoHelp.text = "FASE 3 - RIPETIZIONE MANUALE\n\nCOME COMPLETARE L'ATTIVITA':\nInserisci Scheda 3. Ripeti tre volte LOAD CONT., ADD 5, PROCESS e OUTPUT. I totali parziali sono 5, 10 e 15.\n\nCONTESTO STORICO E SEMPLIFICAZIONE:\nLe istruzioni di salto permettevano ai programmi memorizzati di ripetere sequenze. In questo gioco la ripetizione è attivata manualmente: la scheda è un supporto didattico, non un nastro perforato storico né un programma eseguito automaticamente.";
+                testoHelp.text = "FASE 3 - RIPETIZIONE MANUALE\n\nCOME COMPLETARE L'ATTIVITA':\nInserisci Scheda 3 e accendi POWER. Per ciascuna delle tre ripetizioni, attiva INPUT A e INPUT B, poi PROCESS e OUTPUT.\n\nCONTESTO STORICO E SEMPLIFICAZIONE:\nLe istruzioni di salto permettevano ai programmi memorizzati di ripetere sequenze. In questo gioco la ripetizione è attivata manualmente: la scheda è un supporto didattico, non un nastro perforato storico né un programma eseguito automaticamente.";
                 break;
         }
         if (animazioneHelp != null) StopCoroutine(animazioneHelp);
@@ -902,13 +902,13 @@ public class Livello1Manager : MonoBehaviour
         switch (taskCorrente)
         {
             case StatoTask.Facile:
-                testoObiettivo.text = "OBIETTIVO 1: ENIAC - RICOSTRUZIONE DIDATTICA\nInserisci la scheda dati Scheda 1. Accendi POWER, carica A=12 e B=5, aziona PROCESS e stampa il risultato 17.";
+                testoObiettivo.text = "OBIETTIVO 1: ENIAC - RICOSTRUZIONE DIDATTICA\nInserisci la scheda dati Scheda 1. Accendi POWER, carica INPUT A e INPUT B, attiva PROCESS e poi OUTPUT per stampare il risultato su una scheda perforata.";
                 break;
             case StatoTask.Media:
                 testoObiettivo.text = "OBIETTIVO 2: PROGRAMMA IN MEMORIA\nInserisci la scheda-guida Scheda 2. Carica A e B e aziona PROCESS per eseguire LOAD/ADD/STORE/STOP in forma mnemonica.";
                 break;
             case StatoTask.Difficile:
-                testoObiettivo.text = "OBIETTIVO 3: RIPETIZIONE MANUALE\nInserisci Scheda 3. Ripeti tre volte LOAD CONT., ADD 5, PROCESS e OUTPUT. Totali parziali: 5, 10, 15.";
+                testoObiettivo.text = "OBIETTIVO 3: RIPETIZIONE MANUALE\nInserisci Scheda 3 e accendi POWER. Per ciascuna ripetizione, attiva INPUT A e INPUT B, poi PROCESS e OUTPUT. Ripeti la sequenza tre volte.";
                 break;
         }
     }

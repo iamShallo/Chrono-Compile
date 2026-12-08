@@ -582,8 +582,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 20
-  m_fontSizeBase: 20
+  m_fontSize: 19
+  m_fontSizeBase: 19
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -4487,7 +4487,7 @@ MonoBehaviour:
   pannelloDaScuotere: {fileID: 2110410457}
   testoDebriefing: {fileID: 690151839}
   fraseDebriefing: "Il calore delle valvole termoioniche si dissolve nel buio. L'umanit\xE0
-    smette di piegare il metallo e inizia a forgiare il pensiero: tra cavi, interruttori
+    smette di piegare il metallo e inizia a forgiare il pensiero. Tra cavi, interruttori
     e schede perforate, la logica si prepara a farsi parola scritta."
 --- !u!1660057539 &9223372036854775807
 SceneRoots:

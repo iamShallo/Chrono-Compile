@@ -18,6 +18,36 @@
       const canvas = document.querySelector("#unity-canvas");
       const container = document.querySelector("#unity-container");
 
+      document.addEventListener("keydown", (event) => {
+        if (event.code !== "F10" || event.repeat) return;
+
+        event.preventDefault();
+        const fullscreenElement = document.fullscreenElement || document.webkitFullscreenElement;
+        if (fullscreenElement) {
+          const exitFullscreen = document.exitFullscreen || document.webkitExitFullscreen;
+          if (exitFullscreen) {
+            Promise.resolve(exitFullscreen.call(document)).catch((error) => {
+              console.error("Unable to exit fullscreen:", error);
+            });
+          }
+          return;
+        }
+
+        const requestFullscreen = container.requestFullscreen || container.webkitRequestFullscreen;
+        if (!requestFullscreen) {
+          console.error("Fullscreen is not supported by this browser.");
+          return;
+        }
+
+        try {
+          Promise.resolve(requestFullscreen.call(container)).catch((error) => {
+            console.error("Unable to enter fullscreen:", error);
+          });
+        } catch (error) {
+          console.error("Unable to enter fullscreen:", error);
+        }
+      });
+
       function unityShowBanner(message, type) {
         const warning = document.querySelector("#unity-warning");
         warning.textContent = message;

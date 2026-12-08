@@ -4501,9 +4501,9 @@ MonoBehaviour:
   testoAchievement: {fileID: 1749298470}
   pannelloDaScuotere: {fileID: 1990641202}
   testoDebriefing: {fileID: 1710863876}
-  fraseDebriefing: 'Sincronizzazione temporale completata. Ottant''anni di evoluzione
-    computazionale attraversati in pochi istanti: gli strumenti mutano e le barriere
-    cadono, ma il cuore dell''informatica resta la mente umana.'
+  fraseDebriefing: 'Sincronizzazione temporale completata. Abbiamo attraversato
+    ottant''anni di evoluzione computazionale in pochi istanti. Gli strumenti mutano
+    e le barriere cadono, ma il cuore dell''informatica resta la mente umana.'
   bottoneCopiaCodice: {fileID: 0}
   bottoneIncollaCodice: {fileID: 0}
   bottoneSubmit: {fileID: 1674404860}

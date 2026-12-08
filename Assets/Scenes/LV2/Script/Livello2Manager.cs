@@ -54,7 +54,7 @@ public class Livello2Manager : MonoBehaviour
 
     [Header("Debriefing")]
     public TextMeshProUGUI testoDebriefing;
-    [TextArea] public string fraseDebriefing = "Il labirinto dei salti ciechi cade nel silenzio. Dalle ceneri dello Spaghetti Code sorge una nuova architettura: il codice trova la sua struttura. Una nuova era si avvicina: Java viene compilato in bytecode, eseguito dalla Java Virtual Machine. Con una JVM compatibile su Windows, Linux o macOS, lo stesso bytecode puo' essere eseguito su sistemi diversi senza ricompilare il programma per ciascuno.";
+    [TextArea] public string fraseDebriefing = "Il labirinto dei salti ciechi cade nel silenzio. Dalle ceneri dello Spaghetti Code sorge una nuova architettura: il codice trova la sua struttura. Si avvicina una nuova era. Java viene compilato in bytecode ed eseguito dalla Java Virtual Machine. Con una JVM compatibile, lo stesso bytecode può essere eseguito su Windows, Linux o macOS senza ricompilare il programma per ciascun sistema.";
     private bool cursoreVisibile;
     private Coroutine animazioneHelp;
 
