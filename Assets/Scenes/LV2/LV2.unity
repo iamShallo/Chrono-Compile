@@ -452,13 +452,13 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 91548284}
-  m_LocalRotation: {x: 0, y: 0, z: -0.70809335, w: 0.7061188}
+  m_LocalRotation: {x: 0, y: 0, z: 0.7058716, w: 0.70833987}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1223372306}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: -90.16}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 89.8}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0.0688, y: -30.4195}
@@ -829,12 +829,12 @@ MonoBehaviour:
   pannelloAchievement: {fileID: 2040408921}
   testoAchievement: {fileID: 1792209888}
   testoDebriefing: {fileID: 811691901}
-  fraseDebriefing: 'Il labirinto dei salti ciechi cade nel silenzio. Dalle ceneri
+  fraseDebriefing: "Il labirinto dei salti ciechi cade nel silenzio. Dalle ceneri
     dello Spaghetti Code sorge una nuova architettura: il codice trova la sua struttura.
     Si avvicina una nuova era. Java viene compilato in bytecode ed eseguito dalla
-    Java Virtual Machine. Con una JVM compatibile, lo stesso bytecode può essere
+    Java Virtual Machine. Con una JVM compatibile, lo stesso bytecode pu\xF2 essere
     eseguito su Windows, Linux o macOS senza ricompilare il programma per ciascun
-    sistema.'
+    sistema."
 --- !u!223 &371431794
 Canvas:
   m_ObjectHideFlags: 0
@@ -2024,14 +2024,14 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1223372305}
-  m_LocalRotation: {x: 0, y: 0, z: 0.70772356, w: 0.7064895}
+  m_LocalRotation: {x: 0, y: 0, z: -0.70772356, w: 0.7064895}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 91548287}
   m_Father: {fileID: 371431795}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 90.1}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: -90.1}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 712.3109, y: 347.9}

@@ -7,6 +7,7 @@ using UnityEngine.SceneManagement;
 
 public class Livello3Manager : MonoBehaviour
 {
+    const float RallentamentoJVM = 1.5f;
     public enum StatoTask { Facile, Media, Difficile }
     public enum TipoBlocco { Vuoto, InputA, InputB, Add, Output, BivioY, LoopAnello, Increment }
 
@@ -128,7 +129,7 @@ public class Livello3Manager : MonoBehaviour
         yield return Livello2Manager.AnimazioneIngressoLivello.Esegui(
             pannelloTransizione,
             fotoPeriodo,
-            "Anni 80 — La macchina del tempo arriva sulle scrivanie: il personal computer avvicina la potenza dell'informatica a una generazione intera.",
+            "Anni 90 — Nel 1995 Sun Microsystems presenta Java. La JVM esegue il bytecode su sistemi compatibili. L'immagine mostra un personal computer a scopo illustrativo.",
             true,
             fonteFotoPeriodo);
         inTransizione = false;
@@ -148,9 +149,9 @@ public class Livello3Manager : MonoBehaviour
             if (taskCorrente == StatoTask.Facile)
                 logConsole.text = "> JVM READY.\n> Assembla la sequenza base. Usa il tasto INVIO per compilare e testare.";
             else if (taskCorrente == StatoTask.Media)
-                logConsole.text = "> JVM READY.\n> Gestisci l'eccezione con il BIVIO Y. Premi INVIO per il test multi-piattaforma.";
+                logConsole.text = "> JVM READY.\n> Calcola, scegli con BIVIO Y e stampa. Premi INVIO per il test.";
             else if (taskCorrente == StatoTask.Difficile)
-                logConsole.text = "> JVM READY.\n> Chiudi la logica nello SCOPE del LOOP. Premi INVIO per il test finale.";
+                logConsole.text = "> JVM READY.\n> Inserisci LOOP e INCREMENTO. Premi INVIO per il test finale.";
         }
     }
 
@@ -281,7 +282,7 @@ public class Livello3Manager : MonoBehaviour
         for (int i = 0; i < 2; i++) { if (slotsDifficileImg[i] != null) AggiornaGraficaSlot(slotsDifficileImg[i], slotsDifficileTxt[i], blocchiDifficile[i]); }
     }
 
-    IEnumerator EffettoPopUI(Transform oggettoUI)
+    IEnumerator EffettoPopUI(Transform oggettoUI, float fattoreDurata = 1f)
     {
         if (oggettoUI == null) yield break;
         Vector3 scalaOriginale = oggettoUI.localScale;
@@ -289,7 +290,7 @@ public class Livello3Manager : MonoBehaviour
         float tempo = 0f;
         while (tempo < 1f)
         {
-            tempo += Time.deltaTime * 8f;
+            tempo += Time.deltaTime * 8f / fattoreDurata;
             float curva = Mathf.Sin(Mathf.Clamp01(tempo) * Mathf.PI * 0.5f);
             oggettoUI.localScale = Vector3.Lerp(scalaOriginale * 0.5f, scalaOriginale * 1.15f, curva);
             yield return null;
@@ -301,13 +302,18 @@ public class Livello3Manager : MonoBehaviour
     {
         if (testoCodiceAnteprima == null) return;
 
-        string codiceGenerato = ColoraCodice("public class", "#C792EA") + " " + ColoraCodice("VirtualMachine", "#82AAFF") + " {\n";
+        string codiceGenerato = ColoraCodice("public class", "#C792EA") + " " + ColoraCodice("Calcoli", "#82AAFF") + " {\n";
         codiceGenerato += "    " + ColoraCodice("public static void", "#C792EA") + " " + ColoraCodice("main", "#82AAFF") + "(" + ColoraCodice("String", "#FFCB6B") + "[] args) {\n";
-        codiceGenerato += "        " + ColoraCodice("int", "#FFCB6B") + " a = " + ColoraCodice("12", "#F78C6C") + ";\n";
-        codiceGenerato += "        " + ColoraCodice("int", "#FFCB6B") + " b = " + ColoraCodice("5", "#F78C6C") + ";\n";
-        codiceGenerato += "        " + ColoraCodice("int", "#FFCB6B") + " result = " + ColoraCodice("0", "#F78C6C") + ";\n";
-        codiceGenerato += "        " + ColoraCodice("int", "#FFCB6B") + " i = " + ColoraCodice("0", "#F78C6C") + ";\n";
-        codiceGenerato += "        " + ColoraCodice("int", "#FFCB6B") + " total = " + ColoraCodice("0", "#F78C6C") + ";\n";
+        if (taskCorrente == StatoTask.Media)
+        {
+            codiceGenerato += "        " + ColoraCodice("int", "#FFCB6B") + " a = " + ColoraCodice("12", "#F78C6C") + ";\n";
+            codiceGenerato += "        " + ColoraCodice("int", "#FFCB6B") + " b = " + ColoraCodice("5", "#F78C6C") + ";\n";
+        }
+        else if (taskCorrente == StatoTask.Difficile)
+        {
+            codiceGenerato += "        " + ColoraCodice("int", "#FFCB6B") + " i = " + ColoraCodice("0", "#F78C6C") + ";\n";
+            codiceGenerato += "        " + ColoraCodice("int", "#FFCB6B") + " total = " + ColoraCodice("0", "#F78C6C") + ";\n";
+        }
 
         if (taskCorrente == StatoTask.Facile)
             for (int i = 0; i < 4; i++) { codiceGenerato += "        " + RitornaCodiceDaBlocco(blocchiFacile[i]) + "\n"; }
@@ -329,9 +335,9 @@ public class Livello3Manager : MonoBehaviour
     {
         switch (blocco)
         {
-            case TipoBlocco.InputA: return "a = " + ColoraCodice("12", "#F78C6C") + ";";
-            case TipoBlocco.InputB: return "b = " + ColoraCodice("5", "#F78C6C") + ";";
-            case TipoBlocco.Add: return "result = a + b;";
+            case TipoBlocco.InputA: return ColoraCodice("int", "#FFCB6B") + " a = " + ColoraCodice("12", "#F78C6C") + ";";
+            case TipoBlocco.InputB: return ColoraCodice("int", "#FFCB6B") + " b = " + ColoraCodice("5", "#F78C6C") + ";";
+            case TipoBlocco.Add: return ColoraCodice("int", "#FFCB6B") + " result = a + b;";
             case TipoBlocco.Output: return ColoraCodice("System.out.println", "#82AAFF") + "(" + ColoraCodice("\"Risultato: \"", "#C3E88D") + " + result);";
             case TipoBlocco.BivioY: return ColoraCodice("if", "#C792EA") + " (result >= " + ColoraCodice("0", "#F78C6C") + ") { " + ColoraCodice("System.out.println", "#82AAFF") + "(" + ColoraCodice("\"POSITIVO\"", "#C3E88D") + "); } " + ColoraCodice("else", "#C792EA") + " { " + ColoraCodice("System.out.println", "#82AAFF") + "(" + ColoraCodice("\"NEGATIVO\"", "#C3E88D") + "); }";
             case TipoBlocco.LoopAnello: return ColoraCodice("while", "#C792EA") + " (i < " + ColoraCodice("3", "#F78C6C") + ") {\n            total += " + ColoraCodice("5", "#F78C6C") + ";\n            " + ColoraCodice("System.out.println", "#82AAFF") + "(" + ColoraCodice("\"Totale: \"", "#C3E88D") + " + total);";
@@ -378,7 +384,7 @@ public class Livello3Manager : MonoBehaviour
         oggettoBanner.transform.SetParent(genitore, false);
         RectTransform bannerRect = oggettoBanner.GetComponent<RectTransform>();
         bannerRect.anchorMin = new Vector2(0.06f, 0.04f);
-        bannerRect.anchorMax = new Vector2(0.94f, 0.38f);
+        bannerRect.anchorMax = new Vector2(0.94f, 0.74f);
         bannerRect.offsetMin = Vector2.zero;
         bannerRect.offsetMax = Vector2.zero;
 
@@ -394,7 +400,7 @@ public class Livello3Manager : MonoBehaviour
         oggettoStato.layer = finestra.layer;
         oggettoStato.transform.SetParent(oggettoBanner.transform, false);
         RectTransform statoRect = oggettoStato.GetComponent<RectTransform>();
-        statoRect.anchorMin = new Vector2(0.04f, 0.42f);
+        statoRect.anchorMin = new Vector2(0.04f, 0.22f);
         statoRect.anchorMax = new Vector2(0.96f, 0.96f);
         statoRect.offsetMin = Vector2.zero;
         statoRect.offsetMax = Vector2.zero;
@@ -413,8 +419,8 @@ public class Livello3Manager : MonoBehaviour
         oggettoTraccia.layer = finestra.layer;
         oggettoTraccia.transform.SetParent(oggettoBanner.transform, false);
         RectTransform tracciaRect = oggettoTraccia.GetComponent<RectTransform>();
-        tracciaRect.anchorMin = new Vector2(0.08f, 0.15f);
-        tracciaRect.anchorMax = new Vector2(0.92f, 0.31f);
+        tracciaRect.anchorMin = new Vector2(0.08f, 0.06f);
+        tracciaRect.anchorMax = new Vector2(0.92f, 0.14f);
         tracciaRect.offsetMin = Vector2.zero;
         tracciaRect.offsetMax = Vector2.zero;
         Image traccia = oggettoTraccia.GetComponent<Image>();
@@ -449,7 +455,7 @@ public class Livello3Manager : MonoBehaviour
         return overlay;
     }
 
-    IEnumerator AnimaCaricamentoSistema(GameObject finestra, float durata)
+    IEnumerator AnimaCaricamentoSistema(GameObject finestra, string sistema, string risultato, float durata)
     {
         OverlayCaricamento overlay = OttieniOverlayCaricamento(finestra);
         if (overlay == null)
@@ -471,55 +477,68 @@ public class Livello3Manager : MonoBehaviour
             tempo += Time.deltaTime;
             float progresso = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(tempo / durata));
             overlay.riempimento.fillAmount = progresso;
-            overlay.stato.text = $"CARICAMENTO VM... {Mathf.RoundToInt(progresso * 100f)}%";
+            overlay.stato.text = "JVM " + sistema + "\n" +
+                GameLocalization.TraduciSeNecessario("Esecuzione simulata") + "\nCalcoli.class\n" +
+                Mathf.RoundToInt(progresso * 100f) + "%";
             yield return null;
         }
 
         overlay.riempimento.fillAmount = 1f;
-        overlay.stato.text = "AMBIENTE PRONTO";
+        overlay.riempimento.color = new Color(0.2f, 1f, 0.42f, 1f);
+        overlay.stato.text = "JVM " + sistema + "\nCalcoli.class\n" +
+            GameLocalization.TraduciSeNecessario("OUTPUT (simulato):") + "\n" +
+            GameLocalization.TraduciSeNecessario(risultato);
     }
 
-    IEnumerator AnimaEsitoCompilazione()
+    IEnumerator AnimaInvioBytecode(GameObject finestra)
     {
-        GameObject[] finestre = { finestraWindows, finestraMac, finestraLinux };
-        List<OverlayCaricamento> overlayDisponibili = new List<OverlayCaricamento>();
-        foreach (GameObject finestra in finestre)
+        Canvas canvas = finestra.GetComponentInParent<Canvas>();
+        if (canvas == null || testoCodiceAnteprima == null)
         {
-            OverlayCaricamento overlay = OttieniOverlayCaricamento(finestra);
-            if (overlay == null)
-                continue;
-
-            overlayDisponibili.Add(overlay);
-            overlay.stato.text = "COMPILAZIONE\nRIUSCITA";
-            overlay.riempimento.fillAmount = 1f;
-            overlay.riempimento.color = new Color(0.2f, 1f, 0.42f, 1f);
+            Debug.LogWarning("Impossibile animare il bytecode: Canvas o anteprima del codice mancanti.", this);
+            yield break;
         }
 
-        const float durataAnimazione = 1.2f;
+        RectTransform area = canvas.transform as RectTransform;
+        RectTransform origine = testoCodiceAnteprima.rectTransform;
+        RectTransform destinazione = (RectTransform)finestra.transform;
+        GameObject copia = new GameObject("BytecodeInViaggio", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+        copia.transform.SetParent(area, false);
+        copia.transform.SetAsLastSibling();
+        RectTransform rettangolo = copia.GetComponent<RectTransform>();
+        rettangolo.anchorMin = rettangolo.anchorMax = area.pivot;
+        rettangolo.sizeDelta = new Vector2(160f, 60f);
+        Image sfondo = copia.GetComponent<Image>();
+        sfondo.color = new Color(0.03f, 0.18f, 0.3f, 0.97f);
+        sfondo.raycastTarget = false;
+
+        GameObject etichetta = new GameObject("Etichetta", typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
+        etichetta.transform.SetParent(copia.transform, false);
+        RectTransform rettangoloTesto = etichetta.GetComponent<RectTransform>();
+        rettangoloTesto.anchorMin = Vector2.zero;
+        rettangoloTesto.anchorMax = Vector2.one;
+        rettangoloTesto.offsetMin = Vector2.zero;
+        rettangoloTesto.offsetMax = Vector2.zero;
+        TextMeshProUGUI testo = etichetta.GetComponent<TextMeshProUGUI>();
+        testo.font = logConsole != null ? logConsole.font : TMP_Settings.defaultFontAsset;
+        testo.text = "Calcoli.class";
+        testo.fontSize = 17f;
+        testo.fontStyle = FontStyles.Bold;
+        testo.alignment = TextAlignmentOptions.Center;
+        testo.color = Color.white;
+        testo.raycastTarget = false;
+
+        Vector3 inizio = area.InverseTransformPoint(origine.TransformPoint(origine.rect.center));
+        Vector3 fine = area.InverseTransformPoint(destinazione.TransformPoint(destinazione.rect.center));
         float tempo = 0f;
-        while (tempo < durataAnimazione)
+        const float durata = 0.5f * RallentamentoJVM;
+        while (tempo < durata)
         {
             tempo += Time.deltaTime;
-            float impulso = (Mathf.Sin(tempo * 12f) + 1f) * 0.5f;
-            foreach (OverlayCaricamento overlay in overlayDisponibili)
-            {
-                overlay.banner.color = Color.Lerp(
-                    new Color(0.015f, 0.16f, 0.06f, 0.96f),
-                    new Color(0.04f, 0.48f, 0.16f, 0.98f),
-                    impulso);
-                overlay.contorno.effectColor = Color.Lerp(
-                    new Color(0.15f, 0.75f, 0.3f, 1f),
-                    new Color(0.45f, 1f, 0.55f, 1f),
-                    impulso);
-            }
+            rettangolo.anchoredPosition = Vector2.Lerp(inizio, fine, Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(tempo / durata)));
             yield return null;
         }
-
-        foreach (OverlayCaricamento overlay in overlayDisponibili)
-        {
-            overlay.banner.color = new Color(0.04f, 0.38f, 0.12f, 0.98f);
-            overlay.contorno.effectColor = new Color(0.35f, 1f, 0.45f, 1f);
-        }
+        Destroy(copia);
     }
 
     public void CliccatoCheck()
@@ -534,11 +553,11 @@ public class Livello3Manager : MonoBehaviour
             int blocchiVuoti = 0;
             for (int i = 0; i < 4; i++) { if (blocchiFacile[i] == TipoBlocco.Vuoto) blocchiVuoti++; }
 
-            if (blocchiVuoti > 0) logTesto = $"> ERRORE DI SINTASSI [Javac].\n> Trovati {blocchiVuoti} blocchi non definiti.";
+            if (blocchiVuoti > 0) logTesto = $"> CONFIGURAZIONE INCOMPLETA.\n> Trovati {blocchiVuoti} blocchi non definiti.";
             else if (blocchiFacile[0] == TipoBlocco.InputA && blocchiFacile[1] == TipoBlocco.InputB &&
                      blocchiFacile[2] == TipoBlocco.Add && blocchiFacile[3] == TipoBlocco.Output) corretto = true;
             else if (blocchiFacile[3] != TipoBlocco.Output) logTesto = "> ERRORE LOGICO.\n> Il programma deve restituire un OUTPUT.";
-            else if (blocchiFacile[0] != TipoBlocco.InputA && blocchiFacile[0] != TipoBlocco.InputB) logTesto = "> EXCEPTION.\n> Nessun dato caricato (Richiesto: INPUT).";
+            else if (blocchiFacile[0] != TipoBlocco.InputA && blocchiFacile[0] != TipoBlocco.InputB) logTesto = "> ERRORE DI FLUSSO.\n> Prima inserisci INPUT A e INPUT B.";
             else logTesto = "> ERRORE DI FLUSSO.\n> L'ordine corretto è: Input, Input, Calcolo, Stampa.";
         }
         else if (taskCorrente == StatoTask.Media)
@@ -546,19 +565,19 @@ public class Livello3Manager : MonoBehaviour
             int blocchiVuoti = 0;
             for (int i = 0; i < 3; i++) { if (blocchiMedia[i] == TipoBlocco.Vuoto) blocchiVuoti++; }
 
-            if (blocchiVuoti > 0) logTesto = $"> ERRORE DI SINTASSI.\n> Hai lasciato {blocchiVuoti} slot vuoti.";
+            if (blocchiVuoti > 0) logTesto = $"> CONFIGURAZIONE INCOMPLETA.\n> Hai lasciato {blocchiVuoti} slot vuoti.";
             else if (blocchiMedia[0] == TipoBlocco.Add && blocchiMedia[1] == TipoBlocco.BivioY && blocchiMedia[2] == TipoBlocco.Output) corretto = true;
-            else logTesto = "> NULL POINTER EXCEPTION.\n> Calcola i dati (ADD), verificali (BIVIO Y), poi invia l'OUTPUT.";
+            else logTesto = "> ERRORE DI FLUSSO.\n> Calcola i dati (ADD), scegli il ramo (BIVIO Y), poi stampa (OUTPUT).";
         }
         else if (taskCorrente == StatoTask.Difficile)
         {
             int blocchiVuoti = 0;
             for (int i = 0; i < 2; i++) { if (blocchiDifficile[i] == TipoBlocco.Vuoto) blocchiVuoti++; }
 
-            if (blocchiVuoti > 0) logTesto = $"> ERRORE DI SINTASSI.\n> Mancano dei blocchi nel costrutto iterativo.";
+            if (blocchiVuoti > 0) logTesto = $"> CONFIGURAZIONE INCOMPLETA.\n> Mancano dei blocchi nel costrutto iterativo.";
             // ORA LA FASE DIFFICILE RICHIEDE IL BLOCCO LOOP E IL BLOCCO INCREMENT
             else if (blocchiDifficile[0] == TipoBlocco.LoopAnello && blocchiDifficile[1] == TipoBlocco.Increment) corretto = true;
-            else if (blocchiDifficile[0] == TipoBlocco.Increment) logTesto = "> [CHRONOS]: Attenzione! La Virtual Machine del '95 richiede che la variabile sia protetta dentro lo scope del LOOP prima di incrementarla.";
+            else if (blocchiDifficile[0] == TipoBlocco.Increment) logTesto = "> ERRORE DI FLUSSO.\n> Inserisci LOOP prima dell'INCREMENTO, per ripeterlo a ogni iterazione.";
             else logTesto = "> ERRORE LOGICO.\n> Per iterare devi inserire il blocco LOOP seguito dall'INCREMENTO.";
         }
 
@@ -580,29 +599,44 @@ public class Livello3Manager : MonoBehaviour
     {
         inTransizione = true;
 
+        if (finestraWindows == null || finestraMac == null || finestraLinux == null ||
+            !(finestraWindows.transform is RectTransform) || !(finestraMac.transform is RectTransform) ||
+            !(finestraLinux.transform is RectTransform))
+        {
+            Debug.LogError("Dimostrazione JVM non disponibile: assegnare le tre finestre UI dei sistemi operativi.", this);
+            if (logConsole != null)
+                logConsole.text = GameLocalization.TraduciSeNecessario("> ERRORE: finestre JVM non configurate.");
+            if (immagineBottoneCheck != null) immagineBottoneCheck.color = coloreOriginaleCheck;
+            inTransizione = false;
+            yield break;
+        }
+
+        if (logConsole != null)
+            logConsole.text = GameLocalization.TraduciSeNecessario("> BUILD SIMULATA: javac Calcoli.java\n> Compilazione del sorgente Java in bytecode...");
+        yield return new WaitForSeconds(1f * RallentamentoJVM);
+
         if (testoCodiceAnteprima != null)
-            testoCodiceAnteprima.text = $"<color=#82AAFF>OUTPUT DEL PROGRAMMA</color>\n\n<color=#C3E88D>{risultatoEsecuzione}</color>";
+            testoCodiceAnteprima.text = GameLocalization.TraduciSeNecessario("<color=#82AAFF>BUILD SIMULATA RIUSCITA</color>\n\nCalcoli.java → javac → Calcoli.class\nLo stesso bytecode passa a tre JVM compatibili.");
+        if (testoObiettivo != null)
+            testoObiettivo.text = GameLocalization.TraduciSeNecessario("1 BUILD → Calcoli.class\n3 JVM, lo stesso file.\n\nStesso risultato su sistemi diversi, senza ricompilare.");
         if (logConsole != null)
-            logConsole.text = "> ESECUZIONE COMPLETATA.\n> Output pronto; avvio della dimostrazione JVM (simulata) tra pochi secondi.";
-        yield return new WaitForSeconds(3.0f);
+            logConsole.text = GameLocalization.TraduciSeNecessario("> BUILD SIMULATA RIUSCITA: Calcoli.class\n> Compilato una volta. Ora eseguiamo lo stesso bytecode su tre JVM.");
+        yield return new WaitForSeconds(1.5f * RallentamentoJVM);
 
-        if (logConsole != null) logConsole.text = "> DIMOSTRAZIONE JVM (SIMULATA)\n> [1/3] Ambiente Windows.";
-        if (finestraWindows != null) { finestraWindows.SetActive(true); StartCoroutine(EffettoPopUI(finestraWindows.transform)); }
-        yield return StartCoroutine(AnimaCaricamentoSistema(finestraWindows, 1.8f));
-
-        if (logConsole != null) logConsole.text = "> Ambiente Windows: OK.\n> [2/3] Ambiente macOS.";
-        if (finestraMac != null) { finestraMac.SetActive(true); StartCoroutine(EffettoPopUI(finestraMac.transform)); }
-        yield return StartCoroutine(AnimaCaricamentoSistema(finestraMac, 1.8f));
-
-        if (logConsole != null) logConsole.text = "> Ambiente macOS: OK.\n> [3/3] Ambiente Linux.";
-        if (finestraLinux != null) { finestraLinux.SetActive(true); StartCoroutine(EffettoPopUI(finestraLinux.transform)); }
-        yield return StartCoroutine(AnimaCaricamentoSistema(finestraLinux, 2.0f));
-
-        yield return StartCoroutine(AnimaEsitoCompilazione());
+        GameObject[] finestre = { finestraWindows, finestraMac, finestraLinux };
+        string[] sistemi = { "Windows", "macOS", "Linux" };
+        for (int i = 0; i < finestre.Length; i++)
+        {
+            yield return StartCoroutine(AnimaInvioBytecode(finestre[i]));
+            finestre[i].SetActive(true);
+            finestre[i].transform.SetAsLastSibling();
+            StartCoroutine(EffettoPopUI(finestre[i].transform, RallentamentoJVM));
+            yield return StartCoroutine(AnimaCaricamentoSistema(finestre[i], sistemi[i], risultatoEsecuzione, 0.7f * RallentamentoJVM));
+        }
 
         if (logConsole != null)
-            logConsole.text = "> DIMOSTRAZIONE MULTIPIATTAFORMA COMPLETATA.\n> Le finestre dei sistemi operativi sono una rappresentazione didattica.";
-        yield return new WaitForSeconds(3.0f);
+            logConsole.text = GameLocalization.TraduciSeNecessario("> UNA BUILD, TRE JVM.\n> Stesso file e risultato, senza ricompilare.\n> Esecuzioni simulate.");
+        yield return new WaitForSeconds(10f);
 
         if (taskCorrente == StatoTask.Facile)
         {
@@ -662,7 +696,7 @@ public class Livello3Manager : MonoBehaviour
         if (barraTemporaleFill == null) yield break;
         float inizio = Time.time;
         float valIniziale = barraTemporaleFill.fillAmount;
-        float durataAnimazione = 1.5f;
+        float durataAnimazione = 1.5f * RallentamentoJVM;
 
         while (Time.time < inizio + durataAnimazione)
         {
@@ -792,13 +826,13 @@ public class Livello3Manager : MonoBehaviour
         switch (taskCorrente)
         {
             case StatoTask.Facile:
-                testoHelp.text = "MANUALE ANNI '90 - FASE 1 (La Java Virtual Machine)\n\nGUIDA:\nClicca sugli slot vuoti e componi visivamente la sequenza. Il codice Java si aggiornerà in automatico!\n\nCENNI STORICI:\nNel 1995, Sun Microsystems lanciò Java. Il segreto del motto WORA (Write Once, Run Anywhere) era il compilatore: non traduceva in linguaggio macchina specifico, ma in 'Bytecode'. Una 'Virtual Machine' installata su ogni PC leggeva questo bytecode e lo eseguiva al volo, che fosse un PC Windows, un Mac o un terminale Linux!";
+                testoHelp.text = "FASE 1 - JAVA E JVM\n\nCOSA FARE:\nScegli INPUT A, INPUT B, ADD e OUTPUT negli slot, poi premi INVIO. I blocchi dichiarano i valori, calcolano e stampano la somma.\n\nBUILD E JVM:\nLa dimostrazione simula javac: il sorgente Java diventa bytecode in un file .class. Lo stesso file può essere eseguito senza ricompilarlo su sistemi diversi con una JVM compatibile. Finestre e output sono simulati; macOS rappresenta un sistema moderno, non del 1995.\n\nCONTESTO:\nJava fu presentato da Sun Microsystems nel 1995. WORA significa «scrivi una volta, esegui ovunque».";
                 break;
             case StatoTask.Media:
-                testoHelp.text = "MANUALE ANNI '90 - FASE 2 (Visual Branching ed Eccezioni)\n\nGUIDA:\nScegli il blocco 'BIVIO Y' per far ramificare il codice in due percorsi.\n\nCENNI STORICI:\nCon la diffusione delle Interfacce Grafiche (GUI), il codice non scorreva più solo dall'alto al basso. I programmi dovevano reagire agli eventi dell'utente. Il branching diventa fondamentale per gestire le eccezioni (come i blocchi Try/Catch), catturando gli errori prima che il programma vada in crash.";
+                testoHelp.text = "FASE 2 - BIVIO LOGICO\n\nCOSA FARE:\nInserisci ADD, BIVIO Y e OUTPUT, poi premi INVIO. ADD somma A e B; il bivio stampa POSITIVO o NEGATIVO; OUTPUT stampa il risultato.\n\nPERCHÉ?\nLa condizione IF/ELSE sceglie un ramo in base al valore. Qui non stai gestendo un'eccezione: la dimostrazione mostra come lo stesso bytecode può funzionare su JVM compatibili diverse.";
                 break;
             case StatoTask.Difficile:
-                testoHelp.text = "MANUALE ANNI '90 - FASE 3 (Visual Loop e Scope)\n\nGUIDA:\nScegli il blocco 'LOOP'. Assicurati di inserire l'operazione e l'incremento del contatore al suo interno.\n\nCENNI STORICI:\nL'approccio a blocchi visivi introduce fisicamente il concetto di 'Scope' (l'ambito di visibilità). Le parentesi graffe { } in Java, così come la cornice grafica del blocco Loop, creano un ambiente chiuso e protetto per le variabili. Un concetto che ispirerà profondamente gli ambienti educativi moderni.";
+                testoHelp.text = "FASE 3 - CICLO E AMBITO\n\nCOSA FARE:\nInserisci LOOP e poi INCREMENTO, quindi premi INVIO. A ogni iterazione il programma aggiunge 5 al totale e aumenta il contatore, fino a stampare 5, 10 e 15.\n\nAMBITO:\nLe parentesi graffe delimitano il corpo del ciclo. Una variabile dichiarata dentro un blocco è visibile nel suo ambito; qui i e total sono dichiarate prima del ciclo e rimangono accessibili anche dopo. La dimostrazione è simulata.";
                 break;
         }
 
@@ -827,7 +861,7 @@ public class Livello3Manager : MonoBehaviour
                 testoObiettivo.text = "OBIETTIVO 2: BIVIO LOGICO\nScegli il blocco a Y per indicare visivamente la ramificazione del programma. Premi INVIO.";
                 break;
             case StatoTask.Difficile:
-                testoObiettivo.text = "OBIETTIVO 3: LOOP & SCOPE\nUtilizza il blocco LOOP per racchiudere le operazioni iterative al suo interno. Premi INVIO.";
+                testoObiettivo.text = "OBIETTIVO 3: CICLO\nInserisci LOOP e INCREMENTO: ripeti il calcolo tre volte. Premi INVIO.";
                 break;
         }
     }
