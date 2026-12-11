@@ -322,7 +322,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &182706833
 RectTransform:
   m_ObjectHideFlags: 0
@@ -2306,7 +2306,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1105078372
 RectTransform:
   m_ObjectHideFlags: 0
@@ -4504,8 +4504,6 @@ MonoBehaviour:
   fraseDebriefing: 'Sincronizzazione temporale completata. Abbiamo attraversato
     ottant''anni di evoluzione computazionale in pochi istanti. Gli strumenti mutano
     e le barriere cadono, ma il cuore dell''informatica resta la mente umana.'
-  bottoneCopiaCodice: {fileID: 0}
-  bottoneIncollaCodice: {fileID: 0}
   bottoneSubmit: {fileID: 1674404860}
   immagineBottoneSubmit: {fileID: 1674404861}
 --- !u!1 &2013753667
