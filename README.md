@@ -62,9 +62,17 @@ natural-language specification.
 
 ### Level 1: Early computing and punched-card interaction
 
-Players browse, select, and insert the exercise card required for the current
-task. Trying to operate the machine without the correct card produces a
-reader message. The image below shows one example of an exercise card:
+The Level 1 interface uses an ENIAC-inspired machine illustration. It is
+visual design artwork, not a screenshot or a claim that the historical
+computer had this exact appearance:
+
+![Illustrative hardware-inspired interface artwork for Level 1](Assets/Scenes/LV1/Immage/Sfondo.jpeg)
+
+Players browse the three exercise cards with the selector arrows and press
+`INSERT` to load the displayed card; `REMOVE CARD` ejects it. The game checks
+that the card matches the current task. An incorrect card produces reader
+feedback and is automatically ejected. The image below shows an example of
+an exercise card:
 
 ![Example of a Level 1 exercise card](Assets/Scenes/LV1/Immage/SchedaSomma.jpeg)
 
@@ -86,10 +94,14 @@ than a simulation of one specific computer:
    is manual, not an automatically executed branch or a historical punched
    tape.
 
-The objectives, operator messages, and contextual help distinguish the
-historical ideas from the game's simplifications. The machine display is kept
-as a feedback device for the player; it is not presented as an authentic
-text-terminal interface from the period.
+The terminal shows a checklist of the current task's steps and suggests the
+next action. When a result is ready, an animated result card emerges from the
+reader, turns to face the player, and displays it. In the stored-program task,
+the card is a visual feedback device, not a claim about the Manchester Baby's
+historical output. The objectives, operator messages, and contextual help
+distinguish the historical ideas from the game's simplifications. The machine
+display is likewise a feedback device, not an authentic text-terminal
+interface from the period.
 
 ### Level 2: BASIC and structured control flow
 
@@ -143,7 +155,7 @@ interaction model.
 
 | LV1 — Early Computing | LV2 — Structured Programming |
 | --- | --- |
-| <img src="Assets/Scenes/LV1/Immage/LV1.jpeg" alt="LV1 background" width="420"> | <img src="Assets/Scenes/LV2/Immage/LV2.jpg" alt="LV2 background" width="420"> |
+| <img src="Assets/Scenes/LV1/Immage/Sfondo.jpeg" alt="Illustrative Level 1 hardware interface artwork" width="420"> | <img src="Assets/Scenes/LV2/Immage/LV2.jpg" alt="LV2 background" width="420"> |
 
 | LV3 — Virtual Machines and Visual Programming | LV4 — Artificial Intelligence and Prompt Engineering |
 | --- | --- |
