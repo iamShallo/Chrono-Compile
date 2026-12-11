@@ -9,6 +9,10 @@ public class Livello2Manager : MonoBehaviour
 {
     public enum StatoTask { Facile, Media, Difficile }
     const string IntestazioneTerminale = "> LINGUAGGIO: BASIC\n";
+    const string CodiceMediaFisso = "10 LET RES = 10 - 15\n20 GOTO 60";
+    const string CodiceMediaSalti = "30 PRINT \"NEGATIVO\"\n40 GOTO 90\n60 IF RES < 0 THEN GOTO 30\n70 PRINT \"POSITIVO\"\n90 END";
+    const string CodiceDifficileFisso = "10 LET I = 0\n20 IF I >= 3 THEN GOTO 60\n30 PRINT \"CICLO: \"; I";
+    const string CodiceDifficileSalti = "40 LET I = I + 1\n50 GOTO 20\n60 END";
 
     [Header("Stato Corrente")]
     public StatoTask taskCorrente = StatoTask.Facile;
@@ -29,6 +33,8 @@ public class Livello2Manager : MonoBehaviour
     public Image immagineBottoneSubmit;
     private Color coloreOriginaleSubmit;
     private Coroutine lampeggioVerdeCoroutine;
+    private Coroutine animazioneClipboard;
+    private Vector3 scalaClipboardOriginale;
 
     [Header("Bottoni Interattivi")]
     public GameObject bottoneFacile;
@@ -391,23 +397,23 @@ public class Livello2Manager : MonoBehaviour
         switch (taskCorrente)
         {
             case StatoTask.Facile:
-                if (testoObiettivo) testoObiettivo.text = "FASE 1: I NUMERI DI RIGA E IL GOTO\nNegli anni '60 l'esecuzione seguiva i numeri di riga. Clicca il GOTO ridondante alla fine per pulire il codice.";
+                if (testoObiettivo) testoObiettivo.text = "FASE 1: IL GOTO SUPERFLUO\nGOTO 60 salta alla riga subito successiva: il programma ci arriverebbe comunque. Cliccalo per rimuoverlo.";
                 if (testoCodiceFisso) testoCodiceFisso.text = "10 LET X = 12\n20 LET Y = 5\n30 LET RES = X + Y\n40 PRINT RES";
                 if (testoRigaFacile) testoRigaFacile.text = "50 GOTO 60   <color=#FFFF00>[ <size=80%>CLICCA PER ELIMINARE</size> ]</color>\n60 END";
                 ImpostaTerminale("> ANALISI: Il flusso salta a fine programma senza motivo (tic dell'epoca).\n> AZIONE RICHIESTA: Rimuovere il salto superfluo.");
                 break;
 
             case StatoTask.Media:
-                if (testoObiettivo) testoObiettivo.text = "FASE 2: LO 'SPAGHETTI CODE'\nSenza costrutti moderni, i programmatori usavano GOTO condizionali creando percorsi illeggibili. Cliccalo per modernizzarlo.";
-                if (testoCodiceFisso) testoCodiceFisso.text = "10 LET RES = 10 - 15\n20 REM CONTROLLO SEGNO";
-                if (testoRigaMedia) testoRigaMedia.text = "30 IF RES < 0 THEN GOTO 70   <color=#FFFF00>[ <size=80%>REFACTOR IN IF/ELSE</size> ]</color>\n40 PRINT \"POSITIVO\"\n50 GOTO 80\n70 PRINT \"NEGATIVO\"\n80 END";
-                ImpostaTerminale("> ANALISI: Seguire la logica richiede salti mentali su e giu' per il file.\n> AZIONE RICHIESTA: Imporre blocco logico IF/ELSE.");
+                if (testoObiettivo) testoObiettivo.text = "FASE 2: SPAGHETTI CODE\nI salti intrecciano il percorso. Clicca il codice per seguirli e confrontarli con IF/ELSE.";
+                if (testoCodiceFisso) testoCodiceFisso.text = CodiceMediaFisso;
+                if (testoRigaMedia) testoRigaMedia.text = CodiceMediaSalti.Insert(CodiceMediaSalti.IndexOf('\n'), " <color=#FFFF00>[ <size=80%>CLICCA PER SEGUIRE I SALTI</size> ]</color>");
+                ImpostaTerminale("> SPAGHETTI CODE: tanti salti intrecciano il flusso come spaghetti.\n> Clicca il codice e segui le righe evidenziate.");
                 break;
 
             case StatoTask.Difficile:
-                if (testoObiettivo) testoObiettivo.text = "FASE 3: IL CICLO FOR\nPer contare fino a 3 servono ben 6 righe incasinate. Clicca il blocco finale per compattare tutto nell'elegante ciclo FOR.";
-                if (testoCodiceFisso) testoCodiceFisso.text = "10 LET I = 0\n20 IF I >= 3 THEN GOTO 60\n30 PRINT \"CICLO: \" + I";
-                if (testoRigaDifficile) testoRigaDifficile.text = "40 LET I = I + 1\n50 GOTO 20  <color=#FFFF00>[ <size=80%>REFACTOR IN FOR LOOP</size> ]</color>\n60 END";
+                if (testoObiettivo) testoObiettivo.text = "FASE 3: IL CICLO FOR\nClicca il codice e segui i salti ripetuti. Poi confrontali con un ciclo FOR/NEXT.";
+                if (testoCodiceFisso) testoCodiceFisso.text = CodiceDifficileFisso;
+                if (testoRigaDifficile) testoRigaDifficile.text = CodiceDifficileSalti.Insert(CodiceDifficileSalti.IndexOf('\n'), " <color=#FFFF00>[ <size=80%>CLICCA PER SEGUIRE I SALTI</size> ]</color>");
                 ImpostaTerminale("> ANALISI: Inizializzazione, condizione e incremento sono sparsi ovunque.\n> AZIONE RICHIESTA: Compattare nel costrutto moderno FOR.");
                 break;
         }
@@ -473,6 +479,7 @@ public class Livello2Manager : MonoBehaviour
         if (bottoneMedia != null) bottoneMedia.SetActive(false);
         if (bottoneDifficile != null) bottoneDifficile.SetActive(false);
 
+        RipristinaClipboard();
         if (contenitoreBarraTemporale != null) contenitoreBarraTemporale.SetActive(false);
         if (contenitoreObiettivo != null) contenitoreObiettivo.SetActive(false);
 
@@ -563,7 +570,7 @@ public class Livello2Manager : MonoBehaviour
     IEnumerator RisolviFacileCoroutine()
     {
         inTransizione = true;
-        ImpostaTerminale("> ELIMINAZIONE IN CORSO...\n> La macchina ora sa scorrere il codice verso il basso naturalmente.");
+        ImpostaTerminale("> ELIMINAZIONE IN CORSO...\n> Senza GOTO si passa comunque alla riga 60.");
 
         if (testoRigaFacile) testoRigaFacile.text = "<color=#FF3333><s>50 GOTO 60</s></color>\n60 END";
         yield return StartCoroutine(EffettoDistruzioneGoto(testoRigaFacile, "50 GOTO 60"));
@@ -572,10 +579,11 @@ public class Livello2Manager : MonoBehaviour
         if (testoCodiceFisso) testoCodiceFisso.text = "10 LET X = 12\n20 LET Y = 5\n30 LET RES = X + Y\n40 PRINT RES";
         if (testoRigaFacile) testoRigaFacile.text = "60 END";
 
-        ImpostaTerminale("> SUCCESSO: Flusso lineare ripristinato. Numeri di riga obsoleti rimossi.");
+        MostraConfronto("PRIMA E DOPO\nPrima: 40 → 50 → 60, con GOTO 60.\nOra: 40 → 60 direttamente.\nEntrambi stampano 17: il salto non serviva.");
+        ImpostaTerminale("> GOTO 60 rimosso: si arriva comunque a END.");
 
         yield return StartCoroutine(AvanzaBarra(0.33f));
-        yield return new WaitForSeconds(4.0f);
+        yield return new WaitForSeconds(8.0f);
 
         taskCorrente = StatoTask.Media;
         inTransizione = false;
@@ -593,21 +601,25 @@ public class Livello2Manager : MonoBehaviour
     {
         inTransizione = true;
 
-        if (testoRigaMedia) testoRigaMedia.text = "<color=#FF3333><s>30 IF RES < 0 THEN GOTO 70\n...[SPAGHETTI CODE]...</s></color>";
-        ImpostaTerminale("> APPLICAZIONE 'PROGRAMMAZIONE STRUTTURATA' (Edsger Dijkstra, 1968)...");
-        yield return StartCoroutine(EffettoDistruzioneGoto(testoRigaMedia, "30 IF RES < 0 THEN GOTO 70\n...[SPAGHETTI CODE]..."));
+        yield return MostraPercorsoSalti(testoRigaMedia, CodiceMediaFisso, CodiceMediaSalti,
+            new[] { 10, 20, 60, 30, 40, 90 });
 
-        if (testoCodiceFisso) testoCodiceFisso.text = "10 LET RES = 10 - 15\n20 REM CONTROLLO SEGNO\n";
+        if (testoRigaMedia) testoRigaMedia.text = "<color=#FF3333><s>30 PRINT \"NEGATIVO\"\n...[SPAGHETTI CODE]...</s></color>";
+        ImpostaTerminale("> APPLICAZIONE 'PROGRAMMAZIONE STRUTTURATA' (Edsger Dijkstra, 1968)...");
+        yield return StartCoroutine(EffettoDistruzioneGoto(testoRigaMedia, "30 PRINT \"NEGATIVO\"\n...[SPAGHETTI CODE]..."));
+
+        if (testoCodiceFisso) testoCodiceFisso.text = "LET RES = 10 - 15";
 
         string codiceDaScrivere = "<color=#00FF66>IF RES >= 0 THEN\n    PRINT \"POSITIVO\"\nELSE\n    PRINT \"NEGATIVO\"\nEND IF</color>";
 
         yield return StartCoroutine(TypewriterEffect(testoRigaMedia, codiceDaScrivere, 0.05f));
         GameAnalytics.SbloccaAchievement(2, 2);
 
-        ImpostaTerminale("> SUCCESSO: Logica organizzata nei rami IF/ELSE. Il codice ora e' leggibile.");
+        MostraConfronto("PRIMA E DOPO\nPrima: salti tra righe da seguire.\nOra: IF/ELSE mostra insieme i casi. Il risultato non cambia: e' piu' facile leggere, modificare e correggere.");
+        ImpostaTerminale("> IF/ELSE: stessi risultati, casi vicini.\n> Piu' facile leggere e correggere.");
 
         yield return StartCoroutine(AvanzaBarra(0.66f));
-        yield return new WaitForSeconds(5.0f);
+        yield return new WaitForSeconds(8.0f);
 
         taskCorrente = StatoTask.Difficile;
         inTransizione = false;
@@ -625,25 +637,29 @@ public class Livello2Manager : MonoBehaviour
     {
         inTransizione = true;
 
+        yield return MostraPercorsoSalti(testoRigaDifficile, CodiceDifficileFisso, CodiceDifficileSalti,
+            new[] { 10, 20, 30, 40, 50, 20, 30, 40, 50, 20, 30, 40, 50, 20, 60 });
+
         if (testoRigaDifficile) testoRigaDifficile.text = "<color=#FF3333><s>40 LET I = I + 1\n50 GOTO 20\n60 END</s></color>";
         ImpostaTerminale("> RACCOLTA VARIABILI: Incapsulamento di Inizializzazione, Condizione e Incremento...");
         yield return StartCoroutine(EffettoDistruzioneGoto(testoRigaDifficile, "40 LET I = I + 1\n50 GOTO 20\n60 END"));
 
-        if (testoCodiceFisso) testoCodiceFisso.text = "10 LET I = 0\n20 REM CICLO CON FOR/NEXT\n";
+        if (testoCodiceFisso) testoCodiceFisso.text = "";
 
         string codiceDaScrivere = "<color=#00FF66>FOR I = 0 TO 2\n    PRINT \"CICLO: \"; I\nNEXT I</color>";
 
         yield return StartCoroutine(TypewriterEffect(testoRigaDifficile, codiceDaScrivere, 0.05f));
         yield return new WaitForSeconds(1.5f);
 
-        ImpostaTerminale("> RIVOLUZIONE COMPLETATA: 6 righe di Spaghetti Code ridotte a 3 righe eleganti.\n> L'era del GOTO e' finita.");
+        ImpostaTerminale("> CICLO STRUTTURATO: FOR/NEXT riunisce contatore e ripetizione.\n> Il GOTO resta disponibile, ma qui non serve.");
 
         yield return StartCoroutine(AvanzaBarra(1.0f));
 
         livelloCompletato = true;
         GameAnalytics.CompletaLivello(2);
         GameAnalytics.SbloccaAchievement(2, 3);
-        ImpostaTerminale("> STRUTTURA DEL PROGRAMMA COMPLETATA. SISTEMA STABILE.\n> <color=#00FF66>PREMI SUBMIT PER AVVIARE IL SALTO TEMPORALE.</color>");
+        MostraConfronto("PRIMA E DOPO\nPrima: il GOTO riportava alla condizione.\nOra: FOR/NEXT riunisce contatore e ripetizione. Stessi valori, codice piu' facile da seguire.");
+        ImpostaTerminale("> FOR/NEXT: stessi valori, senza salti da seguire.\n> <color=#00FF66>PREMI SUBMIT PER AVVIARE IL SALTO TEMPORALE.</color>");
 
         lampeggioVerdeCoroutine = StartCoroutine(RespiroVerdeContinuo());
     }
@@ -651,6 +667,75 @@ public class Livello2Manager : MonoBehaviour
     // ==========================================
     // EFFETTI SPECIALI & UTILS
     // ==========================================
+
+    void MostraConfronto(string testo)
+    {
+        if (testoObiettivo == null) return;
+        testoObiettivo.text = testo;
+        RipristinaClipboard();
+        if (contenitoreObiettivo == null || !contenitoreObiettivo.activeInHierarchy) return;
+        scalaClipboardOriginale = contenitoreObiettivo.transform.localScale;
+        animazioneClipboard = StartCoroutine(RichiamaAttenzioneClipboard());
+    }
+
+    IEnumerator RichiamaAttenzioneClipboard()
+    {
+        const float durata = 2.4f;
+        float tempo = 0f;
+        while (tempo < durata)
+        {
+            tempo += Time.deltaTime;
+            float fase = Mathf.Clamp01(tempo / durata);
+            float impulso = (1f - Mathf.Cos(fase * 4f * Mathf.PI)) * 0.5f;
+            if (contenitoreObiettivo != null)
+                contenitoreObiettivo.transform.localScale = scalaClipboardOriginale * (1f + 0.05f * impulso);
+            yield return null;
+        }
+        if (contenitoreObiettivo != null)
+            contenitoreObiettivo.transform.localScale = scalaClipboardOriginale;
+        animazioneClipboard = null;
+    }
+
+    void RipristinaClipboard()
+    {
+        if (animazioneClipboard == null) return;
+        StopCoroutine(animazioneClipboard);
+        animazioneClipboard = null;
+        if (contenitoreObiettivo != null)
+            contenitoreObiettivo.transform.localScale = scalaClipboardOriginale;
+    }
+
+    void OnDisable()
+    {
+        RipristinaClipboard();
+    }
+
+    IEnumerator MostraPercorsoSalti(TextMeshProUGUI testoSalti, string codiceFisso, string codiceSalti, int[] percorso)
+    {
+        int precedente = -1;
+        foreach (int riga in percorso)
+        {
+            if (testoCodiceFisso) testoCodiceFisso.text = EvidenziaRiga(codiceFisso, riga);
+            if (testoSalti) testoSalti.text = EvidenziaRiga(codiceSalti, riga);
+            string percorsoVisibile = precedente < 0 ? riga.ToString() : precedente + " → " + riga;
+            ImpostaTerminale(GameLocalization.TraduciSeNecessario("> ESECUZIONE: segui la riga evidenziata.") +
+                "\n" + GameLocalization.TraduciSeNecessario("> PERCORSO: ") + percorsoVisibile);
+            precedente = riga;
+            yield return new WaitForSeconds(0.8f);
+        }
+    }
+
+    static string EvidenziaRiga(string codice, int numero)
+    {
+        string[] righe = codice.Split('\n');
+        string prefisso = numero + " ";
+        for (int i = 0; i < righe.Length; i++)
+        {
+            if (righe[i].StartsWith(prefisso))
+                righe[i] = "<color=#FFFF00><b>▶ " + righe[i] + "</b></color>";
+        }
+        return string.Join("\n", righe);
+    }
 
     IEnumerator TypewriterEffect(TextMeshProUGUI casellaTesto, string testoCompleto, float ritardoLettera)
     {
@@ -730,13 +815,13 @@ public class Livello2Manager : MonoBehaviour
         switch (taskCorrente)
         {
             case StatoTask.Facile:
-                testoHelp.text = "MANUALE - FASE 1: BASIC A RIGHE NUMERATE\n\nLINGUAGGIO:\nBASIC significa Beginner's All-purpose Symbolic Instruction Code. Fu creato al Dartmouth College nel 1964 per rendere la programmazione piu' accessibile. Gli esempi richiamano il BASIC classico: numeri di riga, LET per assegnare, PRINT per stampare e GOTO per saltare a una riga.\n\nCOME GIOCARE:\nRimuovi il GOTO 60 finale: in questo programma il salto non serve, perche' l'esecuzione arriva comunque alla riga END. Le altre righe restano numerate.\n\nCONTESTO:\nBASIC ebbe molte versioni e la sintassi cambio' nel tempo; LET, PRINT e GOTO sono comuni nelle prime versioni, ma non ogni dialetto richiede LET o usa le stesse regole.";
+                testoHelp.text = "FASE 1 - BASIC A RIGHE NUMERATE\n\nCOSA FARE:\nClicca GOTO 60 per eliminarlo. La riga 60 END è subito dopo: il programma ci arriva anche senza saltare. Il risultato resta 17 e le altre righe restano numerate.\n\nCONTESTO:\nBASIC fu creato al Dartmouth College nel 1964. Negli esempi, LET assegna un valore, PRINT lo stampa e GOTO salta a una riga. Le regole cambiano tra le versioni del linguaggio.";
                 break;
             case StatoTask.Media:
-                testoHelp.text = "MANUALE - FASE 2: IF/ELSE STRUTTURATO\n\nLINGUAGGIO:\nIl codice di partenza usa BASIC classico a righe numerate: IF ... THEN GOTO trasferisce il controllo a un'altra riga. La versione riorganizzata mostra IF/ELSE a blocchi, una forma disponibile in dialetti BASIC successivi come QuickBASIC; non e' la sintassi del Dartmouth BASIC originale.\n\nCOME GIOCARE:\nSostituisci i salti tra righe con due rami espliciti: uno stampa POSITIVO, l'altro NEGATIVO.\n\nCONTESTO:\nLa programmazione strutturata promuove sequenza, selezione e iterazione, rendendo piu' chiaro il flusso. Il GOTO resta una caratteristica del linguaggio: il livello mostra perche' limitarne l'uso puo' facilitare la lettura.";
+                testoHelp.text = "FASE 2 - SPAGHETTI CODE\n\nCOSA FARE:\nClicca il codice e segui le righe evidenziate. Con RES = -5 il percorso è 10 → 20 → 60 → 30 → 40 → 90 e stampa NEGATIVO. Il gioco lo riscrive poi con IF/ELSE.\n\nPERCHÉ SPAGHETTI?\nMolti salti possono intrecciare il percorso come spaghetti: seguire il flusso e trovare errori diventa difficile. Non ogni GOTO causa questo problema.\n\nDOPO:\nIF/ELSE raccoglie i due casi e dà lo stesso risultato, con un flusso più facile da leggere e modificare. I blocchi IF/ELSE comparvero in BASIC successivi, come QuickBASIC.";
                 break;
             case StatoTask.Difficile:
-                testoHelp.text = "MANUALE - FASE 3: CICLO FOR/NEXT\n\nLINGUAGGIO:\nFOR ... TO ... NEXT e' un costrutto di ciclo presente in molte versioni BASIC. La forma mostrata segue la sintassi BASIC strutturata; i dettagli, come gli indici iniziali, possono variare tra le versioni.\n\nCOME GIOCARE:\nSostituisci il controllo e il salto all'indietro con FOR I = 0 TO 2 e NEXT I. Il ciclo stampa tre valori: 0, 1 e 2.\n\nCONTESTO:\nFOR/NEXT esprime un'iterazione con contatore, mentre il codice iniziale realizza la ripetizione con IF e GOTO. Sono due modi di descrivere il flusso; il costrutto non rende automaticamente ogni programma piu' veloce.";
+                testoHelp.text = "FASE 3 - CICLO FOR/NEXT\n\nCOSA FARE:\nClicca il blocco di codice e segui le righe evidenziate: GOTO riporta più volte alla condizione. Il gioco sostituisce poi i salti con FOR I = 0 TO 2 e NEXT I. Premi SUBMIT quando richiesto.\n\nPERCHÉ CAMBIARE?\nFOR/NEXT riunisce contatore e ripetizione in un unico blocco. Come prima, stampa 0, 1 e 2, ma il ciclo è più facile da seguire. Non è automaticamente più veloce.\n\nCONTESTO:\nFOR/NEXT è presente in molte versioni BASIC; i dettagli della sintassi possono variare.";
                 break;
         }
 
