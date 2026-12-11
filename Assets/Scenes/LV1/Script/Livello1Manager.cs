@@ -29,14 +29,15 @@ public class Livello1Manager : MonoBehaviour
     private bool livelloCompletato = false;
     private int iterazioniCicloCompletate = 0;
     private int indiceSchedaMostrata = 0;
-    private int indiceSchedaSelezionata = -1;
     private int indiceSchedaInserita = -1;
     private GameObject pannelloSelezioneScheda;
     private Image anteprimaScheda;
-    private Outline contornoAnteprimaScheda;
     private TextMeshProUGUI testoDettaglioScheda;
     private Button bottoneInserisciScheda;
     private TextMeshProUGUI testoBottoneInserisciScheda;
+    private GameObject schedaRisultato;
+    private RectTransform cartaRisultato;
+    private TextMeshProUGUI testoRisultatoScheda;
 
     [Header("Leve di Comando")]
     public Toggle levaStatus;
@@ -99,14 +100,89 @@ public class Livello1Manager : MonoBehaviour
         if (immagineSfondoScheda != null && sfondoNoScheda != null)
             immagineSfondoScheda.sprite = sfondoNoScheda;
         CreaInterfacciaScheda();
+        DisattivaRaycastClipboard();
+        CreaTaccuinoTerminale();
+        CreaLuciPannello();
         AggiornaPopupObiettivo();
         AggiornaEtichetteLeve();
 
         if (schermoTerminale != null)
-            schermoTerminale.text = "";
+            schermoTerminale.text = CostruisciTerminale();
 
         // Avvia direttamente il Fade-In NERO all'inizio
         if (pannelloTransizione != null) StartCoroutine(EffettoFadeIn());
+    }
+
+    void LateUpdate()
+    {
+        if (schermoTerminale == null) return;
+        string pulito = Minimalizza(schermoTerminale.text);
+        if (pulito != schermoTerminale.text) schermoTerminale.text = pulito;
+    }
+
+    // Il blocco appunti non e' piu un terminale: toglie intestazioni tra parentesi e prefissi di comando.
+    static string Minimalizza(string t)
+    {
+        if (string.IsNullOrEmpty(t)) return t;
+        t = System.Text.RegularExpressions.Regex.Replace(t, @"^\[(?![^\]]*(ITERAZIONE|ITERATION))[^\]\n]*\]\s*\n", "");
+        t = System.Text.RegularExpressions.Regex.Replace(t, @"\n*\[RESETTING CIRCUIT[IS]\]", "");
+        t = t.Replace("[CHRONOS]: ", "");
+        t = System.Text.RegularExpressions.Regex.Replace(t, @"> (AZIONE|ACTION): ", "");
+        return t;
+    }
+
+    static string Passo(bool fatto, string testo)
+    {
+        return (fatto ? "[x] " : "[ ] ") + GameLocalization.TraduciSeNecessario(testo);
+    }
+
+    // Elenco dei passi della fase con spunta e suggerimento sul prossimo da fare.
+    string CostruisciTerminale()
+    {
+        bool scheda = indiceSchedaInserita == IndiceSchedaRichiesta();
+        bool power = levaPower != null && levaPower.isOn;
+        bool dati = levaInputA != null && levaInputA.isOn && levaInputB != null && levaInputB.isOn;
+        bool process = levaProcess != null && levaProcess.isOn;
+        bool output = levaOutput != null && levaOutput.isOn;
+        int nScheda = IndiceSchedaRichiesta() + 1;
+
+        string titolo;
+        string passoProcess = "4. PROCESS: la macchina calcola";
+        string suggerimentoProcess = "Ora: aziona PROCESS.";
+        bool conOutput = true;
+        switch (taskCorrente)
+        {
+            case StatoTask.Media:
+                titolo = "Fase 2: esegui il programma in memoria";
+                passoProcess = "4. PROCESS: esegue il programma";
+                suggerimentoProcess = "Ora: aziona PROCESS (esegue LOAD A, ADD B, STORE R, STOP).";
+                conOutput = false;
+                break;
+            case StatoTask.Difficile:
+                titolo = $"Fase 3: ripetizione {Mathf.Min(iterazioniCicloCompletate + 1, 3)} di 3";
+                break;
+            default:
+                titolo = "Fase 1: somma A=12 e B=5";
+                break;
+        }
+
+        string passoDati = taskCorrente == StatoTask.Media ? "3. INPUT A e B in memoria" : "3. INPUT A e B caricati";
+        var sb = new System.Text.StringBuilder();
+        sb.Append(GameLocalization.TraduciSeNecessario(titolo)).Append('\n');
+        sb.Append(Passo(scheda, $"1. Scheda {nScheda} nel lettore")).Append('\n');
+        sb.Append(Passo(power, "2. POWER acceso")).Append('\n');
+        sb.Append(Passo(dati, passoDati)).Append('\n');
+        sb.Append(Passo(process, passoProcess)).Append('\n');
+        if (conOutput) sb.Append(Passo(output, "5. OUTPUT: scheda perforata")).Append('\n');
+
+        string suggerimento;
+        if (!scheda) suggerimento = $"Ora: premi SCHEDA e inserisci Scheda {nScheda}.";
+        else if (!power) suggerimento = "Ora: aziona POWER.";
+        else if (!dati) suggerimento = "Ora: aziona INPUT A e INPUT B.";
+        else if (!process) suggerimento = suggerimentoProcess;
+        else suggerimento = "Ora: aziona OUTPUT, il risultato esce sulla scheda.";
+        sb.Append('\n').Append(GameLocalization.TraduciSeNecessario(suggerimento));
+        return sb.ToString();
     }
 
     public void ValutaInterruttori()
@@ -117,7 +193,7 @@ public class Livello1Manager : MonoBehaviour
 
         if (levaPower == null || !levaPower.isOn)
         {
-            schermoTerminale.text = "";
+            schermoTerminale.text = CostruisciTerminale();
             powerEraAttivo = false;
             return;
         }
@@ -125,7 +201,6 @@ public class Livello1Manager : MonoBehaviour
         if (!powerEraAttivo)
         {
             powerEraAttivo = true;
-            StartCoroutine(EffettoSfarfallioValvole());
         }
 
         if (indiceSchedaInserita != IndiceSchedaRichiesta())
@@ -138,9 +213,9 @@ public class Livello1Manager : MonoBehaviour
             if (staUsandoLaMacchina)
             {
                 string dettaglio = indiceSchedaInserita < 0
-                    ? "Nessuna scheda inserita."
-                    : "La scheda inserita non corrisponde alla fase corrente.";
-                StartCoroutine(MostraErrore($"ERRORE LETTORE SCHEDE:\n{dettaglio} Il computer non riconosce i dati. Apri SCHEDA e inserisci quella corretta."));
+                    ? "Nessuna scheda nel lettore."
+                    : "Questa scheda non va bene per la fase.";
+                StartCoroutine(MostraErrore($"Errore: scheda sbagliata.\n{dettaglio} Premi SCHEDA e inserisci quella richiesta."));
             }
             else
             {
@@ -170,67 +245,69 @@ public class Livello1Manager : MonoBehaviour
 
     void GestisciTaskFacile()
     {
-        if (levaOutput.isOn && !levaProcess.isOn) { StartCoroutine(MostraErrore("[CHRONOS]: La scheda dati non puo' essere stampata prima dell'elaborazione. Aziona PROCESS.")); return; }
-        if (levaProcess.isOn && (!levaInputA.isOn || !levaInputB.isOn)) { StartCoroutine(MostraErrore("[CHRONOS]: Dati incompleti. Servono entrambi gli operandi, A=12 e B=5.")); return; }
-        if ((levaInputA.isOn || levaInputB.isOn) && !levaPower.isOn) { StartCoroutine(MostraErrore("ERRORE DI SISTEMA:\nCircuiti non alimentati. Accendi il POWER.")); return; }
+        if (levaOutput.isOn && !levaProcess.isOn) { StartCoroutine(MostraErrore("Errore: OUTPUT usato troppo presto.\nPrima la macchina deve calcolare: aziona PROCESS, poi OUTPUT.")); return; }
+        if (levaProcess.isOn && (!levaInputA.isOn || !levaInputB.isOn)) { StartCoroutine(MostraErrore("Errore: mancano dei dati.\nPer calcolare servono sia INPUT A sia INPUT B.")); return; }
+        if ((levaInputA.isOn || levaInputB.isOn) && !levaPower.isOn) { StartCoroutine(MostraErrore("Errore: macchina spenta.\nAccendi POWER prima di caricare i dati.")); return; }
         if (levaLoopExecute != null && levaLoopExecute.isOn) { StartCoroutine(MostraErrore("ERRORE:\nEXECUTE non appartiene a questa configurazione cablata.")); return; }
 
         if (levaPower.isOn && levaInputA.isOn && levaInputB.isOn && levaProcess.isOn && levaOutput.isOn)
         {
-            schermoTerminale.text = "[ENIAC — RICOSTRUZIONE DIDATTICA]\nScheda dati letta: A=12, B=5\nConfigurazione rappresentata dai comandi: ADD\nRisultato: 17\nOutput: risultato su scheda perforata\nNota: i collegamenti fisici non sono simulati.\n\nSUCCESS! PASSAGGIO ALLA FASE DI PROGRAMMA MEMORIZZATO...";
-            StartCoroutine(FeedbackSuccessoVisivo());
+            MostraSchedaRisultato(17);
+            schermoTerminale.text = GameLocalization.TraduciSeNecessario("Fase 1 completata!\nLa scheda perforata contiene il risultato.\nPasso alla fase 2...");
+            StartCoroutine(FlashTesto(new Color(0.05f, 0.6f, 0.2f)));
             GameAnalytics.SbloccaAchievement(1, 1);
             StartCoroutine(AvanzaBarraTemporale(0.33f));
             StartCoroutine(PassaggioFase(StatoTask.Media, 9f));
         }
         else if (levaPower.isOn && levaInputA.isOn && levaInputB.isOn && levaProcess.isOn)
         {
-            schermoTerminale.text = "[ENIAC — RICOSTRUZIONE DIDATTICA]\nScheda dati letta: A=12, B=5\nComando rappresentato: ADD\nRisultato: 17\nNota: i collegamenti fisici non sono simulati.\n\n> AZIONE: Aziona OUTPUT per produrre una scheda perforata con il risultato.";
+            schermoTerminale.text = CostruisciTerminale();
         }
         else if (levaPower.isOn && levaInputA.isOn && levaInputB.isOn)
         {
-            schermoTerminale.text = "[DATI LETTI]\nA=12, B=5\n\n> AZIONE: Aziona PROCESS per elaborare i dati.";
+            schermoTerminale.text = CostruisciTerminale();
         }
         else if (levaPower.isOn && (levaInputA.isOn || levaInputB.isOn))
         {
-            schermoTerminale.text = "[CONFIGURAZIONE INCOMPLETA]\nIn attesa della scheda dati completa: sono necessari A e B.";
+            schermoTerminale.text = CostruisciTerminale();
         }
         else if (levaPower.isOn)
         {
-            schermoTerminale.text = "[ENIAC — RICOSTRUZIONE DIDATTICA]\nScheda dati dell'esercizio riconosciuta. POWER attivo.\n\n> AZIONE: Carica INPUT A e INPUT B.";
+            schermoTerminale.text = CostruisciTerminale();
         }
         else
         {
-            schermoTerminale.text = "[DISPLAY: ONLINE]\nATTENZIONE: Macchina spenta.\n\n> AZIONE: Alimenta il calcolatore azionando POWER.";
+            schermoTerminale.text = CostruisciTerminale();
         }
     }
 
     void GestisciTaskMedia()
     {
         if (levaLoopExecute != null && levaLoopExecute.isOn) { StartCoroutine(MostraErrore("ERRORE:\nEXECUTE non appartiene a questa fase.")); return; }
-        if (levaOutput.isOn) { StartCoroutine(MostraErrore("ERRORE:\nLa seconda fase conserva il programma in memoria. Completa prima LOAD, ADD e STORE; non usare OUTPUT.")); return; }
-        if (levaProcess.isOn && (!levaInputA.isOn || !levaInputB.isOn)) { StartCoroutine(MostraErrore("ERRORE:\nLe celle di memoria devono contenere prima le parole del programma.")); return; }
-        if ((levaInputA.isOn || levaInputB.isOn) && !levaPower.isOn) { StartCoroutine(MostraErrore("ERRORE:\nManca l'energia principale (POWER).")); return; }
+        if (levaOutput.isOn) { StartCoroutine(MostraErrore("Errore: in questa fase non serve OUTPUT.\nIl programma è già in memoria: carica INPUT A e B e aziona PROCESS.")); return; }
+        if (levaProcess.isOn && (!levaInputA.isOn || !levaInputB.isOn)) { StartCoroutine(MostraErrore("Errore: mancano dei dati.\nCarica INPUT A e INPUT B prima di PROCESS.")); return; }
+        if ((levaInputA.isOn || levaInputB.isOn) && !levaPower.isOn) { StartCoroutine(MostraErrore("Errore: macchina spenta.\nAccendi POWER prima di caricare i dati.")); return; }
 
         if (levaPower.isOn && levaInputA.isOn && levaInputB.isOn && levaProcess.isOn)
         {
-            schermoTerminale.text = "[PROGRAMMA IN MEMORIA — MODELLO DIDATTICO]\n0: LOAD A\n1: ADD B\n2: STORE R\n3: STOP\nLa scheda selezionata è un ausilio del gioco;\nle istruzioni sono mostrate in forma mnemonica.\n\nSUCCESS! PASSAGGIO ALL'ESERCIZIO SULLA RIPETIZIONE...";
-            StartCoroutine(FeedbackSuccessoVisivo());
+            MostraSchedaRisultato(17, true);
+            schermoTerminale.text = GameLocalization.TraduciSeNecessario("Fase 2 completata!\nIl programma ha eseguito LOAD A, ADD B, STORE R, STOP.\nPasso alla fase 3...");
+            StartCoroutine(FlashTesto(new Color(0.05f, 0.6f, 0.2f)));
             GameAnalytics.SbloccaAchievement(1, 2);
             StartCoroutine(AvanzaBarraTemporale(0.66f));
             StartCoroutine(PassaggioFase(StatoTask.Difficile, 9f));
         }
         else if (levaPower.isOn && levaInputA.isOn && levaInputB.isOn)
         {
-            schermoTerminale.text = "[PROGRAMMA IN MEMORIA — MODELLO DIDATTICO]\nLOAD A / ADD B / STORE R / STOP\nScheda selezionata: ausilio del gioco.\nIstruzioni in forma mnemonica.\n\n> AZIONE: Attiva PROCESS per eseguire il programma.";
+            schermoTerminale.text = CostruisciTerminale();
         }
         else if (levaPower.isOn)
         {
-            schermoTerminale.text = "[FASE 2: PROGRAMMA MEMORIZZATO]\nInserisci la scheda-guida, poi carica i dati e attiva PROCESS.";
+            schermoTerminale.text = CostruisciTerminale();
         }
         else
         {
-            schermoTerminale.text = "[DISPLAY: ONLINE]\nAttiva il POWER per accedere alla memoria digitale semplificata.";
+            schermoTerminale.text = CostruisciTerminale();
         }
     }
 
@@ -243,8 +320,8 @@ public class Livello1Manager : MonoBehaviour
             return;
         }
 
-        if (levaProcess.isOn && (!levaInputA.isOn || !levaInputB.isOn)) { StartCoroutine(MostraErrore("ERRORE: Dati di input mancanti.")); return; }
-        if ((levaInputA.isOn || levaInputB.isOn) && !levaPower.isOn) { StartCoroutine(MostraErrore("ERRORE: Sistema non alimentato.")); return; }
+        if (levaProcess.isOn && (!levaInputA.isOn || !levaInputB.isOn)) { StartCoroutine(MostraErrore("Errore: mancano dei dati.\nCarica INPUT A e INPUT B prima di PROCESS.")); return; }
+        if ((levaInputA.isOn || levaInputB.isOn) && !levaPower.isOn) { StartCoroutine(MostraErrore("Errore: macchina spenta.\nAccendi POWER prima di caricare i dati.")); return; }
 
         if (levaPower.isOn && levaInputA.isOn && levaInputB.isOn &&
             levaProcess.isOn && levaOutput.isOn)
@@ -253,15 +330,15 @@ public class Livello1Manager : MonoBehaviour
         }
         else if (levaPower.isOn && levaInputA.isOn && levaInputB.isOn && levaProcess.isOn)
         {
-            schermoTerminale.text = "[ESERCIZIO SULLA RIPETIZIONE — MODELLO DIDATTICO]\nRipeti 3 volte:\nattiva INPUT A e INPUT B, poi PROCESS e OUTPUT.\n\n> AZIONE: Aziona OUTPUT per completare questa iterazione.";
+            schermoTerminale.text = CostruisciTerminale();
         }
         else if (levaPower.isOn)
         {
-            schermoTerminale.text = "[FASE 3: RIPETIZIONE MANUALE]\nAttiva INPUT A e INPUT B, poi PROCESS e OUTPUT.";
+            schermoTerminale.text = CostruisciTerminale();
         }
         else
         {
-            schermoTerminale.text = "[ESERCIZIO SULLA RIPETIZIONE — MODELLO DIDATTICO]\nAttiva POWER, poi inserisci i dati e ripeti manualmente i comandi.";
+            schermoTerminale.text = CostruisciTerminale();
         }
     }
 
@@ -273,11 +350,12 @@ public class Livello1Manager : MonoBehaviour
         levaProcess.SetIsOnWithoutNotify(false);
         levaOutput.SetIsOnWithoutNotify(false);
         int valoreContatore = iterazioniCicloCompletate * 5;
+        MostraSchedaRisultato(valoreContatore);
 
         if (iterazioniCicloCompletate < 3)
         {
-            schermoTerminale.text = $"[RIPETIZIONE MANUALE: ITERAZIONE {iterazioniCicloCompletate} DI 3]\nTotale parziale: {valoreContatore}\n\n> AZIONE: Ripeti INPUT A, INPUT B, PROCESS e OUTPUT.";
-            StartCoroutine(FeedbackSuccessoVisivo());
+            schermoTerminale.text = GameLocalization.TraduciSeNecessario($"Ripetizione {iterazioniCicloCompletate} di 3 completata.") + "\n" + GameLocalization.TraduciSeNecessario("Ripeti la sequenza: INPUT A e B, PROCESS, OUTPUT.");
+            StartCoroutine(FlashTesto(new Color(0.05f, 0.6f, 0.2f)));
             StartCoroutine(AvanzaBarraTemporale(0.66f + (iterazioniCicloCompletate * 0.11f)));
             return;
         }
@@ -286,8 +364,8 @@ public class Livello1Manager : MonoBehaviour
         livelloCompletato = true;
         GameAnalytics.CompletaLivello(1);
         GameAnalytics.SbloccaAchievement(1, 3);
-        schermoTerminale.text = "[ESERCIZIO DI RIPETIZIONE COMPLETATO]\nTotali parziali: 5 -> 10 -> 15\nRisultato finale: 15\nOutput: emesso dopo la terza iterazione manuale\n\n>>> LIVELLO COMPLETATO.\n<color=#00FF66>PREMI SUBMIT PER CONTINUARE.</color>";
-        StartCoroutine(FeedbackSuccessoVisivo());
+        schermoTerminale.text = GameLocalization.TraduciSeNecessario("Livello completato!\nHai ripetuto la sequenza 3 volte.\nPremi SUBMIT per continuare.");
+        StartCoroutine(FlashTesto(new Color(0.05f, 0.6f, 0.2f)));
 
         if (immagineBottoneSubmit != null)
             lampeggioVerdeCoroutine = StartCoroutine(RespiroVerdeContinuo());
@@ -337,6 +415,7 @@ public class Livello1Manager : MonoBehaviour
     IEnumerator EffettoViaggioNelTempo()
     {
         inTransizione = true;
+        if (schedaRisultato != null) schedaRisultato.SetActive(false);
         if (testoDebriefing != null) testoDebriefing.text = "";
         schermoTerminale.text = "[TIME JUMP SEQUENCE INITIATED]\nTRASFERIMENTO DATI NELLA MEMORIA MAGNETICA...";
 
@@ -377,8 +456,7 @@ public class Livello1Manager : MonoBehaviour
             false,
             fonteFotoPeriodo);
         inTransizione = false;
-        if (levaPower != null && levaPower.isOn)
-            ValutaInterruttori();
+        ValutaInterruttori();
     }
 
     IEnumerator AvanzaBarraTemporale(float targetValue)
@@ -400,57 +478,200 @@ public class Livello1Manager : MonoBehaviour
     IEnumerator MostraErrore(string messaggioErrore)
     {
         inTransizione = true;
+        Toggle[] leve = { levaPower, levaInputA, levaInputB, levaProcess, levaOutput, levaLoopExecute };
+        bool[] interattive = new bool[leve.Length];
+        for (int i = 0; i < leve.Length; i++)
+        {
+            if (leve[i] == null) continue;
+            interattive[i] = leve[i].interactable;
+            leve[i].interactable = false;
+        }
         GameAnalytics.RegistraErrore();
         StartCoroutine(EffettoScreenShake());
         SpegniTutteLeLeveSenzaNotifica(true);
-        schermoTerminale.text = messaggioErrore + "\n\n[RESETTING CIRCUITI]";
-        Color coloreOriginale = schermoTerminale != null ? schermoTerminale.color : Color.white;
-        if (schermoTerminale != null) schermoTerminale.color = new Color(1f, 0.1f, 0.1f, coloreOriginale.a);
-        yield return new WaitForSeconds(0.35f);
-        if (schermoTerminale != null) schermoTerminale.color = coloreOriginale;
-        yield return new WaitForSeconds(3.65f);
-        if (levaPower != null && levaPower.isOn)
-            MostraPromptSchedaRichiesta();
-        else
-            schermoTerminale.text = "[DISPLAY: ONLINE]\nATTENZIONE: Macchina spenta.\n\nAZIONA POWER.";
+        schermoTerminale.text = messaggioErrore;
+        StartCoroutine(FlashTesto(new Color(0.85f, 0.05f, 0.05f)));
+        yield return new WaitForSeconds(4f);
+        for (int i = 0; i < leve.Length; i++)
+            if (leve[i] != null) leve[i].interactable = interattive[i];
         inTransizione = false;
+        if (levaPower != null && levaPower.isOn)
+            ValutaInterruttori();
     }
 
-    IEnumerator FeedbackSuccessoVisivo()
+    Image[] luciPannello;
+    static Sprite spriteLuce;
+    static readonly float[] luciX = { 670, 731, 793, 854, 916, 977, 1038, 1100, 1160, 1221 };
+    static readonly float[] luciY = { 116, 140, 164, 188, 214 };
+
+    static readonly Vector2 posizioneTaccuino = new Vector2(-740f, 380f);
+    static readonly Vector2 dimensioneTaccuino = new Vector2(380f, 260f);
+
+    // Il testo di stato viene scritto su un taccuino a righe sotto il blocco appunti.
+    void CreaTaccuinoTerminale()
     {
-        if (schermoTerminale == null) yield break;
+        if (immagineSfondoScheda == null) return;
+        Transform radice = immagineSfondoScheda.transform.parent;
 
-        Color coloreOriginale = schermoTerminale.color;
-        RectTransform rettangolo = schermoTerminale.rectTransform;
-        Vector3 scalaOriginale = rettangolo.localScale;
-        float tempo = 0f;
-        const float durata = 0.45f;
+        GameObject taccuino = new GameObject("TaccuinoTerminale", typeof(RectTransform), typeof(Image));
+        taccuino.transform.SetParent(radice, false);
+        // Sotto il pannello di transizione, cosi' compare dopo il fade come il resto della scena.
+        Transform clipboard = testoObiettivo != null ? testoObiettivo.transform.parent : null;
+        if (clipboard != null && clipboard.parent == radice)
+            taccuino.transform.SetSiblingIndex(clipboard.GetSiblingIndex() + 1);
+        else if (pannelloTransizione != null && pannelloTransizione.transform.parent == radice)
+            taccuino.transform.SetSiblingIndex(pannelloTransizione.transform.GetSiblingIndex());
+        RectTransform rt = (RectTransform)taccuino.transform;
+        rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+        rt.anchoredPosition = posizioneTaccuino;
+        rt.sizeDelta = dimensioneTaccuino;
+        rt.localRotation = Quaternion.Euler(0f, 0f, -1.5f);
+        Image carta = taccuino.GetComponent<Image>();
+        carta.color = new Color(0.97f, 0.95f, 0.86f, 1f);
+        carta.raycastTarget = false;
 
-        while (tempo < durata)
+        const float passo = 27f;
+        for (float y = dimensioneTaccuino.y / 2f - 52f; y > -dimensioneTaccuino.y / 2f + 10f; y -= passo)
         {
-            tempo += Time.deltaTime;
-            float t = Mathf.Clamp01(tempo / durata);
-            float impulso = Mathf.Sin(t * Mathf.PI);
-            schermoTerminale.color = Color.Lerp(coloreOriginale, new Color(0.35f, 1f, 0.55f, coloreOriginale.a), impulso);
-            rettangolo.localScale = scalaOriginale * (1f + impulso * 0.035f);
+            GameObject riga = new GameObject("Riga", typeof(RectTransform), typeof(Image));
+            riga.transform.SetParent(taccuino.transform, false);
+            RectTransform rr = (RectTransform)riga.transform;
+            rr.anchorMin = rr.anchorMax = new Vector2(0.5f, 0.5f);
+            rr.anchoredPosition = new Vector2(0f, y);
+            rr.sizeDelta = new Vector2(dimensioneTaccuino.x - 30f, 1.5f);
+            Image img = riga.GetComponent<Image>();
+            img.color = new Color(0.45f, 0.6f, 0.85f, 0.8f);
+            img.raycastTarget = false;
+        }
+        GameObject margine = new GameObject("Margine", typeof(RectTransform), typeof(Image));
+        margine.transform.SetParent(taccuino.transform, false);
+        RectTransform mr = (RectTransform)margine.transform;
+        mr.anchorMin = mr.anchorMax = new Vector2(0.5f, 0.5f);
+        mr.anchoredPosition = new Vector2(-dimensioneTaccuino.x / 2f + 38f, 0f);
+        mr.sizeDelta = new Vector2(2f, dimensioneTaccuino.y);
+        margine.GetComponent<Image>().color = new Color(0.85f, 0.3f, 0.3f, 0.8f);
+        margine.GetComponent<Image>().raycastTarget = false;
+
+        if (schermoTerminale == null)
+        {
+            GameObject testoGo = new GameObject("TestoTaccuino", typeof(RectTransform), typeof(TextMeshProUGUI));
+            schermoTerminale = testoGo.GetComponent<TextMeshProUGUI>();
+            if (testoObiettivo != null) schermoTerminale.font = testoObiettivo.font;
+        }
+        schermoTerminale.transform.SetParent(taccuino.transform, false);
+        RectTransform tr = schermoTerminale.rectTransform;
+        tr.localRotation = Quaternion.identity;
+        tr.localScale = Vector3.one;
+        tr.anchorMin = tr.anchorMax = new Vector2(0.5f, 0.5f);
+        tr.anchoredPosition = new Vector2(20f, -6f);
+        tr.sizeDelta = new Vector2(dimensioneTaccuino.x - 80f, dimensioneTaccuino.y - 40f);
+        schermoTerminale.enableAutoSizing = false;
+        schermoTerminale.fontSize = 17f;
+        schermoTerminale.lineSpacing = 0f;
+        schermoTerminale.fontStyle = FontStyles.Bold;
+        schermoTerminale.alignment = TextAlignmentOptions.TopLeft;
+        schermoTerminale.color = coloreBaseTesto;
+        schermoTerminale.raycastTarget = false;
+
+        if (testoObiettivo != null && testoObiettivo.transform.parent != null)
+        {
+            Transform separatore = testoObiettivo.transform.parent.Find("SeparatoreBlocco");
+            if (separatore != null) separatore.gameObject.SetActive(false);
+            testoObiettivo.rectTransform.sizeDelta = new Vector2(290f, 215f);
+            testoObiettivo.enableAutoSizing = true;
+            testoObiettivo.fontSizeMax = 26f;
+            testoObiettivo.fontSizeMin = 14f;
+        }
+    }
+
+    void DisattivaRaycastClipboard()
+    {
+        if (testoObiettivo == null || testoObiettivo.transform.parent == null) return;
+        foreach (Graphic g in testoObiettivo.transform.parent.GetComponentsInChildren<Graphic>(true))
+            g.raycastTarget = false;
+    }
+
+    void CreaLuciPannello()
+    {
+        if (immagineSfondoScheda == null) return;
+        if (spriteLuce == null)
+        {
+            const int n = 32;
+            Texture2D tex = new Texture2D(n, n, TextureFormat.RGBA32, false);
+            for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++)
+                {
+                    float d = Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f), new Vector2(n / 2f, n / 2f)) / (n / 2f);
+                    tex.SetPixel(x, y, new Color(1, 1, 1, Mathf.Clamp01((1f - d) * 4f)));
+                }
+            tex.Apply();
+            spriteLuce = Sprite.Create(tex, new Rect(0, 0, n, n), new Vector2(0.5f, 0.5f));
+        }
+
+        Transform radice = immagineSfondoScheda.transform;
+        luciPannello = new Image[luciX.Length * luciY.Length];
+        int k = 0;
+        foreach (float y in luciY)
+            foreach (float x in luciX)
+            {
+                GameObject go = new GameObject("LuceENIAC", typeof(RectTransform), typeof(Image));
+                go.transform.SetParent(radice.parent, false);
+                go.transform.SetSiblingIndex(radice.GetSiblingIndex() + 1);
+                RectTransform rt = (RectTransform)go.transform;
+                rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+                rt.anchoredPosition = new Vector2(x - 960f, 540f - y);
+                rt.sizeDelta = new Vector2(22, 22);
+                Image img = go.GetComponent<Image>();
+                img.sprite = spriteLuce;
+                img.raycastTarget = false;
+                img.color = new Color(1f, 0.6f, 0.1f, 0f);
+                luciPannello[k++] = img;
+            }
+        StartCoroutine(AnimaLuciPannello());
+    }
+
+    IEnumerator AnimaLuciPannello()
+    {
+        float[] intensita = new float[luciPannello.Length];
+        float[] bersaglio = new float[luciPannello.Length];
+        float prossimo = 0f;
+        while (true)
+        {
+            bool acceso = levaPower != null && levaPower.isOn;
+            prossimo -= Time.deltaTime;
+            for (int i = 0; i < luciPannello.Length; i++)
+            {
+                if (!acceso) bersaglio[i] = 0f;
+                else if (prossimo <= 0f && Random.value < 0.25f) bersaglio[i] = Random.value < 0.5f ? 0f : Random.Range(0.6f, 1f);
+                intensita[i] = Mathf.MoveTowards(intensita[i], bersaglio[i], Time.deltaTime * 2.5f);
+                Color c = luciPannello[i].color;
+                c.a = intensita[i];
+                luciPannello[i].color = c;
+            }
+            if (prossimo <= 0f) prossimo = 0.35f;
             yield return null;
         }
-
-        schermoTerminale.color = coloreOriginale;
-        rettangolo.localScale = scalaOriginale;
     }
 
-    IEnumerator EffettoSfarfallioValvole()
+    readonly Color coloreBaseTesto = new Color(0.1f, 0.1f, 0.14f, 1f);
+
+    IEnumerator FlashTesto(Color colore)
     {
-        if (schermoTerminale == null) yield break;
-        Color coloreOriginale = schermoTerminale.color;
-        for (int i = 0; i < 4; i++)
+        TextMeshProUGUI bersaglio = schermoTerminale;
+        if (bersaglio == null) yield break;
+        RectTransform rt = bersaglio.rectTransform;
+        float t = 0f;
+        const float durata = 0.9f;
+        while (t < durata)
         {
-            schermoTerminale.color = new Color(coloreOriginale.r, coloreOriginale.g, coloreOriginale.b, Random.Range(0.1f, 0.4f));
-            yield return new WaitForSeconds(0.05f);
-            schermoTerminale.color = coloreOriginale;
-            yield return new WaitForSeconds(0.05f);
+            t += Time.deltaTime;
+            float impulso = Mathf.Sin(Mathf.Clamp01(t / durata) * Mathf.PI);
+            bersaglio.color = Color.Lerp(coloreBaseTesto, colore, impulso);
+            rt.localScale = Vector3.one * (1f + impulso * 0.04f);
+            yield return null;
         }
+        bersaglio.color = coloreBaseTesto;
+        rt.localScale = Vector3.one;
     }
 
     IEnumerator EffettoScreenShake(float durata = 0.25f, float intensita = 12f)
@@ -485,23 +706,22 @@ public class Livello1Manager : MonoBehaviour
     {
         inTransizione = true;
         yield return new WaitForSeconds(tempoAttesa);
+        while (animazioneRisultato != null) yield return null;
         taskCorrente = nuovaFase;
+        if (schedaRisultato != null) schedaRisultato.SetActive(false);
         EspelliSchedaInserita();
         if (nuovaFase == StatoTask.Difficile)
             iterazioniCicloCompletate = 0;
         AggiornaPopupObiettivo();
         AggiornaEtichetteLeve();
         SpegniTutteLeLeveSenzaNotifica(true);
-        schermoTerminale.text = (levaPower != null && levaPower.isOn)
-            ? "[DISPLAY: ONLINE]\nPOWER: ATTIVO\n\nInserisci la scheda perforata corretta per questa fase."
-            : "[DISPLAY: ONLINE]\nATTENZIONE: Macchina spenta.\n\nAZIONA POWER.";
         inTransizione = false;
+        schermoTerminale.text = CostruisciTerminale();
     }
 
     void EspelliSchedaInserita()
     {
         indiceSchedaInserita = -1;
-        indiceSchedaSelezionata = -1;
         indiceSchedaMostrata = Mathf.Clamp(IndiceSchedaRichiesta(), 0, 2);
         if (immagineSfondoScheda != null && sfondoNoScheda != null)
             immagineSfondoScheda.sprite = sfondoNoScheda;
@@ -512,8 +732,8 @@ public class Livello1Manager : MonoBehaviour
 
     void AggiornaEtichetteLeve()
     {
-        ImpostaEtichettaLeva(levaInputA, taskCorrente == StatoTask.Facile ? "INPUT A" : taskCorrente == StatoTask.Media ? "LOAD A" : "INPUT A");
-        ImpostaEtichettaLeva(levaInputB, taskCorrente == StatoTask.Facile ? "INPUT B" : taskCorrente == StatoTask.Media ? "ADD B" : "INPUT B");
+        ImpostaEtichettaLeva(levaInputA, "INPUT A");
+        ImpostaEtichettaLeva(levaInputB, "INPUT B");
         ImpostaEtichettaLeva(levaProcess, "PROCESS");
         ImpostaEtichettaLeva(levaOutput, taskCorrente == StatoTask.Facile ? "SCHEDE USCITA" : taskCorrente == StatoTask.Media ? "RISERVATO" : "OUTPUT");
         ImpostaEtichettaLeva(levaLoopExecute, "NON USATO");
@@ -551,14 +771,7 @@ public class Livello1Manager : MonoBehaviour
     void MostraPromptSchedaRichiesta()
     {
         if (schermoTerminale == null) return;
-
-        string schedaRichiesta = NomeScheda(IndiceSchedaRichiesta());
-        if (indiceSchedaInserita < 0)
-            schermoTerminale.text = GameLocalization.TraduciSeNecessario(
-                $"[LETTORE SCHEDE: VUOTO]\nIl computer non può elaborare i dati senza una scheda.\n\n> AZIONE: Premi SCHEDA, scegli {schedaRichiesta} e premi INSERIRE.");
-        else
-            schermoTerminale.text = GameLocalization.TraduciSeNecessario(
-                $"[SCHEDA NON RICONOSCIUTA]\n{NomeScheda(indiceSchedaInserita)} non è valida per questa fase.\n\n> AZIONE: Rimuovila e inserisci {schedaRichiesta}.");
+        schermoTerminale.text = CostruisciTerminale();
     }
 
     void CreaInterfacciaScheda()
@@ -577,6 +790,25 @@ public class Livello1Manager : MonoBehaviour
             Debug.LogError("Impossibile creare il lettore schede: Canvas non trovato.", this);
             return;
         }
+
+        schedaRisultato = CreaElementoUI("SchedaRisultato", canvas.transform, typeof(RectTransform), typeof(RectMask2D));
+        ImpostaRect(schedaRisultato.GetComponent<RectTransform>(), new Vector2(0.5f, 0.5f), posizioneFessura - new Vector2(0f, AltezzaMaschera / 2f), new Vector2(460f, AltezzaMaschera));
+        GameObject carta = CreaElementoUI("Carta", schedaRisultato.transform, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+        cartaRisultato = carta.GetComponent<RectTransform>();
+        ImpostaRect(cartaRisultato, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(420f, 120f));
+        Image sfondoRisultato = carta.GetComponent<Image>();
+        sfondoRisultato.color = new Color(0.92f, 0.84f, 0.65f, 1f);
+        sfondoRisultato.raycastTarget = false;
+        for (int i = 0; i < 16; i++)
+        {
+            Image foro = CreaImmagineUI("Foro", carta.transform, Vector2.zero);
+            ImpostaRect(foro.rectTransform, new Vector2((i + 1f) / 17f, 0.14f), Vector2.zero, new Vector2(9f, 12f));
+            foro.color = new Color(0.32f, 0.25f, 0.16f, 1f);
+            foro.raycastTarget = false;
+        }
+        testoRisultatoScheda = CreaTestoUI(carta.transform, "RisultatoStampato", "", new Vector2(0.5f, 0.6f), Vector2.zero, new Vector2(400f, 76f), 20f);
+        testoRisultatoScheda.color = new Color(0.12f, 0.09f, 0.06f, 1f);
+        schedaRisultato.SetActive(false);
 
         if (bottoneScheda == null)
         {
@@ -619,20 +851,12 @@ public class Livello1Manager : MonoBehaviour
         finestra.GetComponent<Image>().color = new Color(0.31f, 0.20f, 0.13f, 0.98f);
 
         CreaTestoUI(finestra.transform, "TitoloSelezioneScheda", "LETTORE DI SCHEDE PERFORATE", new Vector2(0.5f, 0.91f), new Vector2(0f, 0f), new Vector2(900f, 56f), 32f);
-        CreaTestoUI(finestra.transform, "IstruzioniSelezioneScheda", "Usa le frecce per sfogliare. Tocca la scheda per selezionarla, poi premi INSERIRE.", new Vector2(0.5f, 0.83f), new Vector2(0f, 0f), new Vector2(960f, 44f), 20f);
+        CreaTestoUI(finestra.transform, "IstruzioniSelezioneScheda", "Usa le frecce per sfogliare, poi premi INSERIRE per caricare la scheda mostrata.", new Vector2(0.5f, 0.83f), new Vector2(0f, 0f), new Vector2(960f, 44f), 20f);
 
         anteprimaScheda = CreaImmagineUI("AnteprimaScheda", finestra.transform, Vector2.zero);
         ImpostaRect(anteprimaScheda.rectTransform, new Vector2(0.5f, 0.53f), Vector2.zero, new Vector2(820f, 410f));
         anteprimaScheda.preserveAspect = true;
-        anteprimaScheda.raycastTarget = true;
-        Button selezionaAnteprima = anteprimaScheda.gameObject.AddComponent<Button>();
-        selezionaAnteprima.targetGraphic = anteprimaScheda;
-        selezionaAnteprima.transition = Selectable.Transition.None;
-        selezionaAnteprima.onClick.AddListener(SelezionaSchedaCorrente);
-        contornoAnteprimaScheda = anteprimaScheda.gameObject.AddComponent<Outline>();
-        contornoAnteprimaScheda.effectColor = new Color(1f, 0.8f, 0.2f, 1f);
-        contornoAnteprimaScheda.effectDistance = new Vector2(5f, 5f);
-        contornoAnteprimaScheda.enabled = false;
+        anteprimaScheda.raycastTarget = false;
 
         GameObject precedente = CreaBottoneUI(finestra.transform, "SchedaPrecedente", "<", new Vector2(0.08f, 0.53f), new Vector2(82f, 82f));
         precedente.GetComponent<Button>().onClick.AddListener(() => CambiaScheda(-1));
@@ -723,10 +947,10 @@ public class Livello1Manager : MonoBehaviour
 
     void ApriSelettoreScheda()
     {
+        if (inTransizione) return;
         if (taskCorrente != StatoTask.Facile && taskCorrente != StatoTask.Media && taskCorrente != StatoTask.Difficile)
             return;
 
-        indiceSchedaSelezionata = -1;
         indiceSchedaMostrata = indiceSchedaInserita >= 0 ? indiceSchedaInserita : 0;
         pannelloSelezioneScheda.SetActive(true);
         AggiornaAnteprimaScheda();
@@ -736,19 +960,90 @@ public class Livello1Manager : MonoBehaviour
     {
         if (schedePerforate == null || schedePerforate.Length != 3) return;
         indiceSchedaMostrata = (indiceSchedaMostrata + direzione + schedePerforate.Length) % schedePerforate.Length;
-        indiceSchedaSelezionata = -1;
         AggiornaAnteprimaScheda();
     }
 
-    void SelezionaSchedaCorrente()
+    Coroutine animazioneRisultato;
+    static readonly Vector2 posizioneSchedaRisultato = new Vector2(0f, 0f);
+    static readonly Vector2 posizioneFessura = new Vector2(424f, -293f);
+    const float AltezzaMaschera = 460f;
+    const float LunghezzaScheda = 420f;
+
+    void MostraSchedaRisultato(int valore, bool daProgramma = false)
     {
-        if (schedePerforate == null || schedePerforate.Length != 3 || anteprimaScheda == null || anteprimaScheda.sprite == null)
-            return;
-        indiceSchedaSelezionata = indiceSchedaMostrata;
-        contornoAnteprimaScheda.enabled = true;
-        testoDettaglioScheda.text = GameLocalization.TraduciSeNecessario(
-            $"{NomeScheda(indiceSchedaSelezionata)} selezionata. Premi INSERIRE per caricarla.");
-        AggiornaStatoBottoneScheda();
+        if (schedaRisultato == null || testoRisultatoScheda == null) return;
+        testoRisultatoScheda.text = daProgramma
+            ? GameLocalization.TraduciSeNecessario("Programma in memoria eseguito") + "\nR = 12 + 5 = " + valore
+            : GameLocalization.TraduciSeNecessario("Scheda di output perforata e letta dalla tabulatrice") + "\n" +
+              GameLocalization.TraduciSeNecessario("RISULTATO:") + " " + valore;
+        if (animazioneRisultato != null) StopCoroutine(animazioneRisultato);
+        schedaRisultato.SetActive(true);
+        schedaRisultato.transform.SetAsLastSibling();
+        animazioneRisultato = StartCoroutine(AnimaStampaScheda());
+    }
+
+    // La scheda esce in verticale verso il basso dalla fessura (maschera), poi ruota in orizzontale e va al centro dello schermo.
+    IEnumerator AnimaStampaScheda()
+    {
+        testoRisultatoScheda.ForceMeshUpdate();
+        int totale = testoRisultatoScheda.textInfo.characterCount;
+        testoRisultatoScheda.maxVisibleCharacters = 0;
+
+        RectMask2D maschera = schedaRisultato.GetComponent<RectMask2D>();
+        maschera.enabled = true;
+        Vector2 centroMaschera = posizioneFessura - new Vector2(0f, AltezzaMaschera / 2f);
+        Vector2 finale = posizioneSchedaRisultato - centroMaschera;
+        const float fuoriuscita = 240f;
+        Vector2 partenza = new Vector2(0f, AltezzaMaschera / 2f + LunghezzaScheda / 2f);
+        Vector2 uscita = partenza - new Vector2(0f, fuoriuscita);
+        cartaRisultato.localRotation = Quaternion.Euler(0f, 0f, 90f);
+
+        const float durataUscita = 1.8f;
+        const int passi = 18;
+        float t = 0f;
+        while (t < durataUscita)
+        {
+            t += Time.deltaTime;
+            float p = Mathf.Floor(Mathf.Clamp01(t / durataUscita) * passi) / passi;
+            float vibrazione = Mathf.Sin(t * 90f) * 1.5f * (1f - p);
+            cartaRisultato.anchoredPosition = Vector2.Lerp(partenza, uscita, p) + new Vector2(vibrazione, 0f);
+            yield return null;
+        }
+
+        maschera.enabled = false;
+        const float durataRotazione = 0.8f;
+        t = 0f;
+        while (t < durataRotazione)
+        {
+            t += Time.deltaTime;
+            float p = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(t / durataRotazione));
+            cartaRisultato.anchoredPosition = Vector2.Lerp(uscita, finale, p);
+            cartaRisultato.localRotation = Quaternion.Euler(0f, 0f, Mathf.Lerp(90f, 0f, p));
+            yield return null;
+        }
+        cartaRisultato.anchoredPosition = finale;
+        cartaRisultato.localRotation = Quaternion.identity;
+
+        float intervallo = 0.03f;
+        for (int i = 1; i <= totale; i++)
+        {
+            testoRisultatoScheda.maxVisibleCharacters = i;
+            yield return new WaitForSeconds(intervallo);
+        }
+        testoRisultatoScheda.maxVisibleCharacters = 99999;
+
+        yield return new WaitForSeconds(5f);
+        const float durataScomparsa = 0.7f;
+        t = 0f;
+        while (t < durataScomparsa)
+        {
+            t += Time.deltaTime;
+            float p = Mathf.Clamp01(t / durataScomparsa);
+            cartaRisultato.anchoredPosition = finale + new Vector2(-1600f * p * p, 0f);
+            yield return null;
+        }
+        schedaRisultato.SetActive(false);
+        animazioneRisultato = null;
     }
 
     void AggiornaAnteprimaScheda()
@@ -758,12 +1053,10 @@ public class Livello1Manager : MonoBehaviour
 
         anteprimaScheda.sprite = schedePerforate[indiceSchedaMostrata];
         anteprimaScheda.preserveAspect = true;
-        if (contornoAnteprimaScheda != null)
-            contornoAnteprimaScheda.enabled = indiceSchedaSelezionata >= 0;
         if (testoDettaglioScheda != null)
-            testoDettaglioScheda.text = GameLocalization.TraduciSeNecessario(indiceSchedaSelezionata >= 0
-                ? $"{NomeScheda(indiceSchedaSelezionata)} selezionata. Premi INSERIRE per caricarla."
-                : $"Scheda {indiceSchedaMostrata + 1} di {schedePerforate.Length}: tocca l'immagine per selezionarla.");
+            testoDettaglioScheda.text = indiceSchedaInserita >= 0
+                ? GameLocalization.TraduciSeNecessario($"{NomeScheda(indiceSchedaInserita)} inserita. Premi RIMUOVI SCHEDA per rimuoverla.")
+                : GameLocalization.TraduciSeNecessario($"Scheda {indiceSchedaMostrata + 1} di {schedePerforate.Length}: premi INSERIRE per caricarla.");
         AggiornaStatoBottoneScheda();
     }
 
@@ -772,7 +1065,7 @@ public class Livello1Manager : MonoBehaviour
         if (testoBottoneInserisciScheda != null)
             testoBottoneInserisciScheda.text = indiceSchedaInserita >= 0 ? "RIMUOVI SCHEDA" : "INSERIRE";
         if (bottoneInserisciScheda != null)
-            bottoneInserisciScheda.interactable = indiceSchedaInserita >= 0 || indiceSchedaSelezionata >= 0;
+            bottoneInserisciScheda.interactable = indiceSchedaInserita >= 0 || (anteprimaScheda != null && anteprimaScheda.sprite != null);
     }
 
     void InserisciORimuoviScheda()
@@ -782,21 +1075,14 @@ public class Livello1Manager : MonoBehaviour
             indiceSchedaInserita = -1;
             if (immagineSfondoScheda != null)
                 immagineSfondoScheda.sprite = sfondoNoScheda;
-            indiceSchedaSelezionata = -1;
             AggiornaAnteprimaScheda();
             if (levaPower != null && levaPower.isOn)
                 MostraPromptSchedaRichiesta();
             return;
         }
 
-        if (indiceSchedaSelezionata < 0)
-        {
-            testoDettaglioScheda.text = GameLocalization.TraduciSeNecessario(
-                "Prima seleziona una scheda toccando la sua immagine.");
-            return;
-        }
-
-        indiceSchedaInserita = indiceSchedaSelezionata;
+        if (anteprimaScheda == null || anteprimaScheda.sprite == null) return;
+        indiceSchedaInserita = indiceSchedaMostrata;
         if (immagineSfondoScheda != null && sfondoSchedaInserita != null)
             immagineSfondoScheda.sprite = sfondoSchedaInserita;
         AggiornaStatoBottoneScheda();
@@ -812,6 +1098,24 @@ public class Livello1Manager : MonoBehaviour
             else
                 MostraPromptSchedaRichiesta();
         }
+        if (!corretta)
+        {
+            if (espulsioneScheda != null) StopCoroutine(espulsioneScheda);
+            espulsioneScheda = StartCoroutine(EspelliSchedaErrata(indiceSchedaInserita));
+        }
+    }
+
+    Coroutine espulsioneScheda;
+
+    IEnumerator EspelliSchedaErrata(int indice)
+    {
+        yield return new WaitForSeconds(1.5f);
+        espulsioneScheda = null;
+        if (indiceSchedaInserita != indice) yield break;
+        indiceSchedaInserita = -1;
+        if (immagineSfondoScheda != null) immagineSfondoScheda.sprite = sfondoNoScheda;
+        AggiornaAnteprimaScheda();
+        if (levaPower != null && levaPower.isOn) MostraPromptSchedaRichiesta();
     }
 
     void SpegniTutteLeLeveSenzaNotifica(bool mantieniPower = false)
@@ -835,10 +1139,10 @@ public class Livello1Manager : MonoBehaviour
         switch (taskCorrente)
         {
             case StatoTask.Facile:
-                testoHelp.text = "FASE 1 - ENIAC\n\nCOME COMPLETARE L'ATTIVITA':\nApri SCHEDA, seleziona la scheda dati dell'esercizio (Scheda 1) e premi INSERIRE. Accendi POWER, carica INPUT A e INPUT B, aziona PROCESS e poi OUTPUT. Il risultato è 17, stampato su una scheda perforata.\n\nCONTESTO STORICO E SEMPLIFICAZIONE:\nL'ENIAC veniva configurato collegando cavi e impostando interruttori; le schede perforate potevano essere usate per dati e risultati. Nel gioco i comandi rappresentano l'operazione, ma i collegamenti fisici non sono simulati. L'ENIAC non aveva uno schermo come quello mostrato: aggiunto per aiutarti a seguire le operazioni e comprendere i risultati. Il lettore e la scheda scelta sono ausili didattici.";
+                testoHelp.text = "FASE 1 - ENIAC\n\nCOME COMPLETARE L'ATTIVITA':\nApri SCHEDA, seleziona la scheda dati dell'esercizio (Scheda 1) e premi INSERIRE. Accendi POWER, carica INPUT A e INPUT B, aziona PROCESS e poi OUTPUT. Il risultato è 17, stampato su una scheda perforata.\n\nCONTESTO STORICO E SEMPLIFICAZIONE:\nL'ENIAC veniva configurato collegando cavi e impostando interruttori; le schede perforate potevano essere usate per dati e risultati. Nel gioco i comandi rappresentano l'operazione, ma i collegamenti fisici non sono simulati. L'ENIAC non aveva alcuno schermo: i messaggi sul blocco appunti sono un ausilio didattico per seguire le operazioni e comprendere i risultati. Il lettore e la scheda scelta sono ausili didattici.";
                 break;
             case StatoTask.Media:
-                testoHelp.text = "FASE 2 - PROGRAMMA IN MEMORIA\n\nCOME COMPLETARE L'ATTIVITA':\nApri SCHEDA, seleziona la scheda-guida dell'esercizio (Scheda 2) e premi INSERIRE. Carica i dati con LOAD A e ADD B, poi attiva PROCESS. Il modello esegue LOAD A, ADD B, STORE R e STOP.\n\nCONTESTO STORICO E SEMPLIFICAZIONE:\nIl Manchester Baby dimostrò il programma conservato in memoria insieme ai dati. Qui la scheda selezionata è un ausilio del gioco, non il supporto storico usato dal Baby; le istruzioni sono mnemoniche semplificate.";
+                testoHelp.text = "FASE 2 - PROGRAMMA IN MEMORIA\n\nCOME COMPLETARE L'ATTIVITA':\nApri SCHEDA, seleziona la scheda-guida dell'esercizio (Scheda 2) e premi INSERIRE. Carica i dati con INPUT A e INPUT B, poi attiva PROCESS. Il modello esegue LOAD A, ADD B, STORE R e STOP.\n\nCONTESTO STORICO E SEMPLIFICAZIONE:\nIl Manchester Baby dimostrò il programma conservato in memoria insieme ai dati. Qui la scheda selezionata è un ausilio del gioco, non il supporto storico usato dal Baby; le istruzioni sono mnemoniche semplificate.";
                 break;
             case StatoTask.Difficile:
                 testoHelp.text = "FASE 3 - RIPETIZIONE MANUALE\n\nCOME COMPLETARE L'ATTIVITA':\nInserisci Scheda 3 e accendi POWER. Per ciascuna delle tre ripetizioni, attiva INPUT A e INPUT B, poi PROCESS e OUTPUT.\n\nCONTESTO STORICO E SEMPLIFICAZIONE:\nLe istruzioni di salto permettevano ai programmi memorizzati di ripetere sequenze. In questo gioco la ripetizione è attivata manualmente: la scheda è un supporto didattico, non un nastro perforato storico né un programma eseguito automaticamente.";
@@ -902,13 +1206,13 @@ public class Livello1Manager : MonoBehaviour
         switch (taskCorrente)
         {
             case StatoTask.Facile:
-                testoObiettivo.text = "OBIETTIVO 1: ENIAC - RICOSTRUZIONE DIDATTICA\nInserisci la scheda dati Scheda 1. Accendi POWER, carica INPUT A e INPUT B, attiva PROCESS e poi OUTPUT per stampare il risultato su una scheda perforata.";
+                testoObiettivo.text = "OBIETTIVO 1: ENIAC - RICOSTRUZIONE DIDATTICA\nScopo: sommare due numeri e ottenere il risultato su una scheda perforata.\nCome: inserisci Scheda 1 (pulsante SCHEDA) e accendi POWER. Carica i numeri con INPUT A e INPUT B, fai calcolare alla macchina con PROCESS, poi premi OUTPUT per stampare il risultato.";
                 break;
             case StatoTask.Media:
-                testoObiettivo.text = "OBIETTIVO 2: PROGRAMMA IN MEMORIA\nInserisci la scheda-guida Scheda 2. Carica A e B e aziona PROCESS per eseguire LOAD/ADD/STORE/STOP in forma mnemonica.";
+                testoObiettivo.text = "OBIETTIVO 2: PROGRAMMA IN MEMORIA\nScopo: far eseguire alla macchina un programma già conservato in memoria.\nCome: inserisci la scheda-guida Scheda 2 e accendi POWER. Carica i dati con INPUT A e INPUT B, poi aziona PROCESS: il programma esegue LOAD, ADD, STORE e STOP. OUTPUT non serve.";
                 break;
             case StatoTask.Difficile:
-                testoObiettivo.text = "OBIETTIVO 3: RIPETIZIONE MANUALE\nInserisci Scheda 3 e accendi POWER. Per ciascuna ripetizione, attiva INPUT A e INPUT B, poi PROCESS e OUTPUT. Ripeti la sequenza tre volte.";
+                testoObiettivo.text = "OBIETTIVO 3: RIPETIZIONE MANUALE\nScopo: ripetere tre volte la stessa sequenza, come farebbe un ciclo.\nCome: inserisci Scheda 3 e accendi POWER. A ogni ripetizione attiva INPUT A e INPUT B, poi PROCESS e OUTPUT. Dopo la terza premi SUBMIT.";
                 break;
         }
     }
