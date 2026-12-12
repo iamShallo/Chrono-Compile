@@ -1918,7 +1918,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 2026
+  m_text: Presente
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -1945,8 +1945,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 60
-  m_fontSizeBase: 60
+  m_fontSize: 42
+  m_fontSizeBase: 42
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -4501,9 +4501,12 @@ MonoBehaviour:
   testoAchievement: {fileID: 1749298470}
   pannelloDaScuotere: {fileID: 1990641202}
   testoDebriefing: {fileID: 1710863876}
-  fraseDebriefing: 'Sincronizzazione temporale completata. Abbiamo attraversato
-    ottant''anni di evoluzione computazionale in pochi istanti. Gli strumenti mutano
-    e le barriere cadono, ma il cuore dell''informatica resta la mente umana.'
+  fraseDebriefing: "Dagli interruttori degli anni 40 al linguaggio naturale di oggi,
+    ogni salto tecnologico ha eliminato un ostacolo introducendo nuovi vincoli: dal
+    ricablaggio alla memoria limitata, dai salti confusi alla dipendenza dai runtime,
+    fino all'affidabilità dell'IA. Gli strumenti cambiano, ma definire requisiti
+    chiari, comprendere la logica e verificare il risultato restano responsabilità
+    umane."
   bottoneSubmit: {fileID: 1674404860}
   immagineBottoneSubmit: {fileID: 1674404861}
 --- !u!1 &2013753667

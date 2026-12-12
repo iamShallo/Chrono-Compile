@@ -60,7 +60,7 @@ public class Livello2Manager : MonoBehaviour
 
     [Header("Debriefing")]
     public TextMeshProUGUI testoDebriefing;
-    [TextArea] public string fraseDebriefing = "Il labirinto dei salti ciechi cade nel silenzio. Dalle ceneri dello Spaghetti Code sorge una nuova architettura: il codice trova la sua struttura. Si avvicina una nuova era. Java viene compilato in bytecode ed eseguito dalla Java Virtual Machine. Con una JVM compatibile, lo stesso bytecode può essere eseguito su Windows, Linux o macOS senza ricompilare il programma per ciascun sistema.";
+    [TextArea] public string fraseDebriefing = "Eliminare lo spaghetti code sostituendo i GOTO superflui con cicli FOR/NEXT e blocchi IF/ELSE rese i programmi molto più leggibili e facili da correggere. Restava però un grande ostacolo: ogni famiglia di computer richiedeva programmi adattati al proprio hardware e sistema operativo, rendendo difficile distribuire lo stesso software ovunque.";
     private bool cursoreVisibile;
     private Coroutine animazioneHelp;
 
@@ -382,7 +382,7 @@ public class Livello2Manager : MonoBehaviour
         yield return AnimazioneIngressoLivello.Esegui(
             pannelloTransizione,
             fotoPeriodo,
-            "Anni 60 — La corsa verso il futuro accelera: i computer entrano nei laboratori e la programmazione diventa il linguaggio di una nuova epoca.",
+            "Anni 60 — Rispetto ai codici numerici delle origini, il BASIC (1964) introdusse comandi in inglese pensati per i principianti, mentre il time-sharing permise a più utenti di usare lo stesso computer tramite terminali. L'istruzione GOTO offriva flessibilità, ma troppi salti rendevano il flusso confuso: costrutti come FOR/NEXT e (nei dialetti successivi) IF/ELSE migliorarono la leggibilità, pur senza garantire maggiore velocità.",
             true,
             fonteFotoPeriodo);
         inTransizione = false;

@@ -1887,7 +1887,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 1940
+  m_text: Anni 40
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -1914,8 +1914,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 60
-  m_fontSizeBase: 60
+  m_fontSize: 42
+  m_fontSizeBase: 42
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -4348,9 +4348,10 @@ MonoBehaviour:
   testoAchievement: {fileID: 1717748122}
   pannelloDaScuotere: {fileID: 2110410457}
   testoDebriefing: {fileID: 690151839}
-  fraseDebriefing: "Il calore delle valvole termoioniche si dissolve nel buio. L'umanit\xE0
-    smette di piegare il metallo e inizia a forgiare il pensiero. Tra cavi, interruttori
-    e schede perforate, la logica si prepara a farsi parola scritta."
+  fraseDebriefing: "Salvare il programma in memoria eliminò il ricablaggio manuale, ma
+    restavano la memoria ridotta, i costi elevati e la difficoltà di scrivere istruzioni
+    numeriche a basso livello. Per diffondere davvero i computer servivano linguaggi
+    più vicini al linguaggio umano e un accesso condiviso tramite terminali."
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

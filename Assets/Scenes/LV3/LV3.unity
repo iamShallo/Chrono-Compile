@@ -2389,9 +2389,11 @@ MonoBehaviour:
   testoAchievement: {fileID: 507857200}
   pannelloDaScuotere: {fileID: 515165140}
   testoDebriefing: {fileID: 1524428716}
-  fraseDebriefing: 'Le pareti della sintassi crollano. Dopo decenni passati a imparare
-    la rigida lingua delle macchine, il paradigma si ribalta: ora sono le macchine
-    a comprendere la nostra. Resta solo il dominio della pura intenzione.'
+  fraseDebriefing: "Java risolse la frammentazione hardware grazie alla portabilità
+    del bytecode, riducendo la necessità di riscrivere il software per ogni piattaforma,
+    al prezzo di dover installare e aggiornare una JVM su ciascun dispositivo. Anche
+    con linguaggi portabili e strutturati, però, scrivere codice restava un'attività
+    manuale lenta e legata a regole sintattiche rigide."
   slotsFacileImg:
   - {fileID: 130457534}
   - {fileID: 394126141}
@@ -3343,7 +3345,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 1990
+  m_text: Anni 90
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -3370,8 +3372,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 60
-  m_fontSizeBase: 60
+  m_fontSize: 42
+  m_fontSizeBase: 42
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18

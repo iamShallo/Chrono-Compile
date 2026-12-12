@@ -829,12 +829,11 @@ MonoBehaviour:
   pannelloAchievement: {fileID: 2040408921}
   testoAchievement: {fileID: 1792209888}
   testoDebriefing: {fileID: 811691901}
-  fraseDebriefing: "Il labirinto dei salti ciechi cade nel silenzio. Dalle ceneri
-    dello Spaghetti Code sorge una nuova architettura: il codice trova la sua struttura.
-    Si avvicina una nuova era. Java viene compilato in bytecode ed eseguito dalla
-    Java Virtual Machine. Con una JVM compatibile, lo stesso bytecode pu\xF2 essere
-    eseguito su Windows, Linux o macOS senza ricompilare il programma per ciascun
-    sistema."
+  fraseDebriefing: "Eliminare lo spaghetti code sostituendo i GOTO superflui con cicli
+    FOR/NEXT e blocchi IF/ELSE rese i programmi molto più leggibili e facili da
+    correggere. Restava però un grande ostacolo: ogni famiglia di computer richiedeva
+    programmi adattati al proprio hardware e sistema operativo, rendendo difficile
+    distribuire lo stesso software ovunque."
 --- !u!223 &371431794
 Canvas:
   m_ObjectHideFlags: 0
@@ -2527,7 +2526,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 1960
+  m_text: Anni 60
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -2554,8 +2553,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 60
-  m_fontSizeBase: 60
+  m_fontSize: 42
+  m_fontSizeBase: 42
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18

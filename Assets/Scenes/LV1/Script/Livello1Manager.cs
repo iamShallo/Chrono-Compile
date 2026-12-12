@@ -65,7 +65,7 @@ public class Livello1Manager : MonoBehaviour
 
     [Header("Debriefing")]
     public TextMeshProUGUI testoDebriefing;
-    [TextArea] public string fraseDebriefing = "Il calore delle valvole termoioniche si dissolve nel buio. L'umanità smette di piegare il metallo e inizia a forgiare il pensiero. Tra cavi, interruttori e schede perforate, la logica si prepara a farsi parola scritta.";
+    [TextArea] public string fraseDebriefing = "Salvare il programma in memoria eliminò il ricablaggio manuale, ma restavano la memoria ridotta, i costi elevati e la difficoltà di scrivere istruzioni numeriche a basso livello. Per diffondere davvero i computer servivano linguaggi più vicini al linguaggio umano e un accesso condiviso tramite terminali.";
 
     private bool inTransizione = false;
     private bool powerEraAttivo = false;
@@ -452,7 +452,7 @@ public class Livello1Manager : MonoBehaviour
         yield return Livello2Manager.AnimazioneIngressoLivello.Esegui(
             pannelloTransizione,
             fotoPeriodo,
-            "Anni 40 — Nel silenzio delle sale di calcolo, i primi computer elettronici occupano intere stanze. È qui che il futuro inizia a prendere forma.",
+            "Anni 40 — L'ENIAC (1945) velocizzava i calcoli, ma non aveva uno schermo e cambiare programma richiedeva di ricablare cavi e interruttori: leggere i risultati da indicatori luminosi o schede perforate rendeva lento accorgersi degli errori. Nel 1948 il Manchester Baby introdusse il programma memorizzato, salvando le istruzioni in memoria per riutilizzarle più facilmente, pur con pochissimo spazio disponibile.",
             false,
             fonteFotoPeriodo);
         inTransizione = false;
@@ -1206,13 +1206,13 @@ public class Livello1Manager : MonoBehaviour
         switch (taskCorrente)
         {
             case StatoTask.Facile:
-                testoObiettivo.text = "OBIETTIVO 1: ENIAC - RICOSTRUZIONE DIDATTICA\nScopo: sommare due numeri e ottenere il risultato su una scheda perforata.\nCome: inserisci Scheda 1 (pulsante SCHEDA) e accendi POWER. Carica i numeri con INPUT A e INPUT B, fai calcolare alla macchina con PROCESS, poi premi OUTPUT per stampare il risultato.";
+                testoObiettivo.text = "OBIETTIVO 1: ENIAC - CALCOLO ELETTRONICO\nScopo: osservare il percorso dai numeri in ingresso alla somma stampata su scheda, in una macchina configurata con cavi e interruttori.";
                 break;
             case StatoTask.Media:
-                testoObiettivo.text = "OBIETTIVO 2: PROGRAMMA IN MEMORIA\nScopo: far eseguire alla macchina un programma già conservato in memoria.\nCome: inserisci la scheda-guida Scheda 2 e accendi POWER. Carica i dati con INPUT A e INPUT B, poi aziona PROCESS: il programma esegue LOAD, ADD, STORE e STOP. OUTPUT non serve.";
+                testoObiettivo.text = "OBIETTIVO 2: PROGRAMMA IN MEMORIA\nScopo: capire la novità del Manchester Baby (1948): istruzioni e dati restano in memoria, così il programma si cambia senza ricablare la macchina.";
                 break;
             case StatoTask.Difficile:
-                testoObiettivo.text = "OBIETTIVO 3: RIPETIZIONE MANUALE\nScopo: ripetere tre volte la stessa sequenza, come farebbe un ciclo.\nCome: inserisci Scheda 3 e accendi POWER. A ogni ripetizione attiva INPUT A e INPUT B, poi PROCESS e OUTPUT. Dopo la terza premi SUBMIT.";
+                testoObiettivo.text = "OBIETTIVO 3: RIPETIZIONE MANUALE\nScopo: provare il costo di ripetere a mano una sequenza e capire perché automatizzare i cicli fa risparmiare passaggi.";
                 break;
         }
     }

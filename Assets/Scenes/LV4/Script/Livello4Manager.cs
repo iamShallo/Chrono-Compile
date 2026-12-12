@@ -139,7 +139,7 @@ public class Livello4Manager : MonoBehaviour
 
     [Header("Debriefing")]
     public TextMeshProUGUI testoDebriefing;
-    [TextArea] public string fraseDebriefing = "Era finale: la sintassi e' scomparsa. La precisione ora vive nelle domande.";
+    [TextArea] public string fraseDebriefing = "Dagli interruttori degli anni 40 al linguaggio naturale di oggi, ogni salto tecnologico ha eliminato un ostacolo introducendo nuovi vincoli: dal ricablaggio alla memoria limitata, dai salti confusi alla dipendenza dai runtime, fino all'affidabilità dell'IA. Gli strumenti cambiano, ma definire requisiti chiari, comprendere la logica e verificare il risultato restano responsabilità umane.";
 
     [Header("Tasto SUBMIT (Fine Gioco)")]
     public Button bottoneSubmit;
@@ -236,7 +236,7 @@ public class Livello4Manager : MonoBehaviour
         yield return Livello2Manager.AnimazioneIngressoLivello.Esegui(
             pannelloTransizione,
             fotoPeriodo,
-            "Presente — Il viaggio raggiunge il nostro tempo: la tecnologia è ovunque e il linguaggio naturale diventa la nuova interfaccia tra mente e macchina.",
+            "Presente — A differenza dei linguaggi tradizionali che richiedono di scrivere ogni istruzione a mano, l'IA generativa permette di descrivere un obiettivo in linguaggio naturale per ottenere subito una bozza di codice. Questo accelera la prototipazione e abbassa la barriera d'ingresso, ma i modelli possono generare errori o soluzioni inventate: verifica e test restano indispensabili.",
             false,
             fonteFotoPeriodo);
         inTransizione = false;
@@ -662,6 +662,7 @@ public class Livello4Manager : MonoBehaviour
         if (testoTerminale != null)
             testoTerminale.enabled = false;
         bool continua = false;
+        int verificheErrate = 0;
         Button verifica = CreaPulsanteCorrezione(pannello.transform, "Verifica", "VERIFICA", 0f);
         verifica.GetComponent<RectTransform>().anchoredPosition = new Vector2(245f, 0f);
         verifica.GetComponent<RectTransform>().sizeDelta = new Vector2(150f, 43f);
@@ -713,7 +714,15 @@ public class Livello4Manager : MonoBehaviour
                 output != outputAtteso)
             {
                 GameAnalytics.RegistraErrore();
-                feedback.text = GameLocalization.TraduciSeNecessario("Correzione non riconosciuta. Controlla la riga e riprova.");
+                verificheErrate++;
+                string messaggio = verificheErrate >= 3
+                    ? taskCorrente == StatoTask.Facile
+                        ? "Suggerimento: per sommare i due valori, usa l'operatore + al posto di -."
+                        : taskCorrente == StatoTask.Media
+                            ? "Suggerimento: per catturare la divisione per zero, usa ZeroDivisionError al posto di ValueError."
+                            : "Suggerimento: range(3) genera 0, 1 e 2; rimuovi il + 1 dal limite."
+                    : "Correzione non riconosciuta. Controlla la riga e riprova.";
+                feedback.text = GameLocalization.TraduciSeNecessario(messaggio);
                 return;
             }
 
@@ -1345,13 +1354,13 @@ public class Livello4Manager : MonoBehaviour
         switch (taskCorrente)
         {
             case StatoTask.Facile:
-                testoHelp.text = "MANUALE 2020+ - FASE 1\n\nChiedi la somma di due numeri. Premi CTRL+C e CTRL+V. Clicca la riga evidenziata per un suggerimento, correggi l'operatore e premi VERIFICA e CONTINUA.\n\nL'IA può sbagliare anche con prompt chiari: una persona deve controllare, correggere e testare il codice. Qui la risposta è simulata e l'errore è intenzionale.";
+                testoHelp.text = "MANUALE 2020+ - FASE 1\n\nChiedi la somma di due numeri. Premi CTRL+C e CTRL+V. Clicca la riga evidenziata per un suggerimento, correggi l'operatore e premi VERIFICA e CONTINUA. Dopo tre verifiche errate ricevi un suggerimento più preciso.\n\nL'IA può sbagliare anche con prompt chiari: una persona deve controllare, correggere e testare il codice. Qui la risposta è simulata e l'errore è intenzionale.";
                 break;
             case StatoTask.Media:
-                testoHelp.text = "MANUALE 2020+ - FASE 2\n\nChiedi una divisione con gestione della divisione per zero. Premi CTRL+C e CTRL+V. Clicca la riga evidenziata per un suggerimento, correggi l'eccezione e premi VERIFICA e CONTINUA.\n\nL'IA può sbagliare anche con prompt chiari: una persona deve controllare, correggere e testare il codice. Qui la risposta è simulata e l'errore è intenzionale.";
+                testoHelp.text = "MANUALE 2020+ - FASE 2\n\nChiedi una divisione con gestione della divisione per zero. Premi CTRL+C e CTRL+V. Clicca la riga evidenziata per un suggerimento, correggi l'eccezione e premi VERIFICA e CONTINUA. Dopo tre verifiche errate ricevi un suggerimento più preciso.\n\nL'IA può sbagliare anche con prompt chiari: una persona deve controllare, correggere e testare il codice. Qui la risposta è simulata e l'errore è intenzionale.";
                 break;
             case StatoTask.Difficile:
-                testoHelp.text = "MANUALE 2020+ - FASE 3\n\nChiedi un ciclo di 0-100 iterazioni. Premi CTRL+C e CTRL+V. Clicca la riga evidenziata: range(n) esegue n iterazioni, da 0 a n-1. Correggi il limite e premi VERIFICA e CONTINUA. Dopo tre secondi l'output sostituisce il codice: scorri se serve.\n\nL'IA può sbagliare: spetta a una persona controllare e correggere. Qui la risposta è simulata e l'errore è intenzionale.";
+                testoHelp.text = "MANUALE 2020+ - FASE 3\n\nChiedi un ciclo di 0-100 iterazioni. Premi CTRL+C e CTRL+V. Clicca la riga evidenziata: range(n) esegue n iterazioni, da 0 a n-1. Correggi il limite e premi VERIFICA e CONTINUA. Dopo tre verifiche errate ricevi un suggerimento più preciso. Dopo tre secondi l'output sostituisce il codice: scorri se serve.\n\nL'IA può sbagliare: spetta a una persona controllare e correggere. Qui la risposta è simulata e l'errore è intenzionale.";
                 break;
         }
 
