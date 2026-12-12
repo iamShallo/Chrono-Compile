@@ -62,46 +62,7 @@ natural-language specification.
 
 ### Level 1: Early computing and punched-card interaction
 
-The Level 1 interface uses an ENIAC-inspired machine illustration. It is
-visual design artwork, not a screenshot or a claim that the historical
-computer had this exact appearance:
-
-![Illustrative hardware-inspired interface artwork for Level 1](Assets/Scenes/LV1/Immage/Sfondo.jpeg)
-
-Players browse the three exercise cards with the selector arrows and press
-`INSERT` to load the displayed card; `REMOVE CARD` ejects it. The game checks
-that the card matches the current task. An incorrect card produces reader
-feedback and is automatically ejected. The image below shows an example of
-an exercise card:
-
-![Example of a Level 1 exercise card](Assets/Scenes/LV1/Immage/SchedaSomma.jpeg)
-
-The tasks form a didactic comparison of developments from 1945 to 1949, rather
-than a simulation of one specific computer:
-
-1. **ENIAC-inspired configuration:** insert the exercise card identifying the
-   addition and its operands (`A=12`, `B=5`), power the machine, load the
-   values, process the operation, and produce the result on a punched output
-   card. The card reader and controls are gameplay abstractions; the terminal
-   clarifies that the physical wiring is not simulated.
-2. **Stored program:** insert the exercise guide card, load the values, and
-   process the mnemonic sequence `LOAD A`, `ADD B`, `STORE R`, `STOP`. The
-   card is a gameplay aid; the instructions are a simplified representation
-   of a program held in memory.
-3. **Manual repetition:** insert the loop exercise card and repeat
-   `LOAD CONT.`, `ADD 5`, `PROCESS`, and `OUTPUT` three times, producing
-   partial totals of 5, 10, and 15. The game makes clear that the repetition
-   is manual, not an automatically executed branch or a historical punched
-   tape.
-
-The terminal shows a checklist of the current task's steps and suggests the
-next action. When a result is ready, an animated result card emerges from the
-reader, turns to face the player, and displays it. In the stored-program task,
-the card is a visual feedback device, not a claim about the Manchester Baby's
-historical output. The objectives, operator messages, and contextual help
-distinguish the historical ideas from the game's simplifications. The machine
-display is likewise a feedback device, not an authentic text-terminal
-interface from the period.
+The level uses an ENIAC-inspired machine interface where players browse three exercise cards and load or eject them with `INSERT` and `REMOVE CARD` (incorrect cards auto-eject with reader feedback). Guided by a terminal step checklist, players complete three tasks comparing 1945–1949 computing developments: configuring an addition (`A=12`, `B=5`), executing a stored-program sequence (`LOAD A`, `ADD B`, `STORE R`, `STOP`), and manually repeating `LOAD CONT.`, `ADD 5`, `PROCESS`, and `OUTPUT` three times. Completed tasks animate an emerging result card displaying the output. Contextual help clarifies that the artwork, card reader, display, and manual loop are teaching abstractions rather than simulations of physical wiring, period terminals, or historical punched-tape execution.
 
 ### Level 2: BASIC and structured control flow
 
