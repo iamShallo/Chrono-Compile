@@ -236,7 +236,7 @@ public class Livello4Manager : MonoBehaviour
         yield return Livello2Manager.AnimazioneIngressoLivello.Esegui(
             pannelloTransizione,
             fotoPeriodo,
-            "Presente — A differenza dei linguaggi tradizionali che richiedono di scrivere ogni istruzione a mano, l'IA generativa permette di descrivere un obiettivo in linguaggio naturale per ottenere subito una bozza di codice. Questo accelera la prototipazione e abbassa la barriera d'ingresso, ma i modelli possono generare errori o soluzioni inventate: verifica e test restano indispensabili.",
+            "Presente — A differenza dei linguaggi tradizionali, l'IA generativa permette di descrivere un obiettivo in linguaggio naturale e ottenere una bozza di codice. Questo può accelerare la prototipazione e abbassare la barriera d'ingresso, ma i modelli possono generare errori o dettagli inventati: revisione, verifica e test restano indispensabili.",
             false,
             fonteFotoPeriodo);
         inTransizione = false;

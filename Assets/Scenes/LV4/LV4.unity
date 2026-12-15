@@ -1896,7 +1896,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: -28.73, y: 4.4}
-  m_SizeDelta: {x: 200, y: 50}
+  m_SizeDelta: {x: 254.8, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &865449361
 MonoBehaviour:
@@ -1945,8 +1945,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 42
-  m_fontSizeBase: 42
+  m_fontSize: 50
+  m_fontSizeBase: 50
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -4504,8 +4504,8 @@ MonoBehaviour:
   fraseDebriefing: "Dagli interruttori degli anni 40 al linguaggio naturale di oggi,
     ogni salto tecnologico ha eliminato un ostacolo introducendo nuovi vincoli: dal
     ricablaggio alla memoria limitata, dai salti confusi alla dipendenza dai runtime,
-    fino all'affidabilità dell'IA. Gli strumenti cambiano, ma definire requisiti
-    chiari, comprendere la logica e verificare il risultato restano responsabilità
+    fino all'affidabilit\xE0 dell'IA. Gli strumenti cambiano, ma definire requisiti
+    chiari, comprendere la logica e verificare il risultato restano responsabilit\xE0
     umane."
   bottoneSubmit: {fileID: 1674404860}
   immagineBottoneSubmit: {fileID: 1674404861}

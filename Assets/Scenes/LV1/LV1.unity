@@ -1914,8 +1914,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 42
-  m_fontSizeBase: 42
+  m_fontSize: 50
+  m_fontSizeBase: 50
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -3035,7 +3035,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -84.4, y: -80}
+  m_AnchoredPosition: {x: -84.3999, y: -80}
   m_SizeDelta: {x: -2050.2266, y: -852.349}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1249139285
@@ -4348,10 +4348,10 @@ MonoBehaviour:
   testoAchievement: {fileID: 1717748122}
   pannelloDaScuotere: {fileID: 2110410457}
   testoDebriefing: {fileID: 690151839}
-  fraseDebriefing: "Salvare il programma in memoria eliminò il ricablaggio manuale, ma
-    restavano la memoria ridotta, i costi elevati e la difficoltà di scrivere istruzioni
-    numeriche a basso livello. Per diffondere davvero i computer servivano linguaggi
-    più vicini al linguaggio umano e un accesso condiviso tramite terminali."
+  fraseDebriefing: "Salvare il programma in memoria elimin\xF2 il ricablaggio manuale,
+    ma restavano la memoria ridotta, i costi elevati e la difficolt\xE0 di scrivere
+    istruzioni numeriche a basso livello. Per diffondere davvero i computer servivano
+    linguaggi pi\xF9 vicini al linguaggio umano e un accesso condiviso tramite terminali."
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

@@ -809,7 +809,7 @@ MonoBehaviour:
   taskCorrente: 0
   pannelloTransizione: {fileID: 1169900753}
   fotoPeriodo: {fileID: -6589208904782247551, guid: 851c457a8766a4ae5bf37ca518ef25d4, type: 3}
-  fonteFotoPeriodo: delcampe blog
+  fonteFotoPeriodo: Delcampe Blog
   testoCodiceFisso: {fileID: 1216359676}
   terminaleLog: {fileID: 1489367774}
   bottoneSubmit: {fileID: 488641799}
@@ -829,11 +829,11 @@ MonoBehaviour:
   pannelloAchievement: {fileID: 2040408921}
   testoAchievement: {fileID: 1792209888}
   testoDebriefing: {fileID: 811691901}
-  fraseDebriefing: "Eliminare lo spaghetti code sostituendo i GOTO superflui con cicli
-    FOR/NEXT e blocchi IF/ELSE rese i programmi molto più leggibili e facili da
-    correggere. Restava però un grande ostacolo: ogni famiglia di computer richiedeva
-    programmi adattati al proprio hardware e sistema operativo, rendendo difficile
-    distribuire lo stesso software ovunque."
+  fraseDebriefing: "Sostituire molti GOTO con FOR/NEXT e blocchi IF/ELSE rese il flusso
+    dei programmi pi\xF9 facile da seguire e correggere. La programmazione strutturata
+    non elimin\xF2 GOTO, ma offr\xEC modi pi\xF9 chiari di esprimere cicli e scelte.
+    Restava un ostacolo: il software spesso doveva essere adattato alle diverse
+    piattaforme."
 --- !u!223 &371431794
 Canvas:
   m_ObjectHideFlags: 0
@@ -2553,8 +2553,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 42
-  m_fontSizeBase: 42
+  m_fontSize: 50
+  m_fontSizeBase: 50
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18

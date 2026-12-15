@@ -32,7 +32,7 @@ public class Livello3Manager : MonoBehaviour
     public TextMeshProUGUI logConsole;
     public Image pannelloTransizione;
     public Sprite fotoPeriodo;
-    public string fonteFotoPeriodo = "fastweb";
+    public string fonteFotoPeriodo = "Fastweb";
 
     [Header("Cambio Scena Finale")]
     public string nomeScenaSuccessiva = "LV4";
@@ -55,7 +55,7 @@ public class Livello3Manager : MonoBehaviour
 
     [Header("Debriefing")]
     public TextMeshProUGUI testoDebriefing;
-    [TextArea] public string fraseDebriefing = "Java risolse la frammentazione hardware grazie alla portabilità del bytecode, riducendo la necessità di riscrivere il software per ogni piattaforma, al prezzo di dover installare e aggiornare una JVM su ciascun dispositivo. Anche con linguaggi portabili e strutturati, però, scrivere codice restava un'attività manuale lenta e legata a regole sintattiche rigide.";
+    [TextArea] public string fraseDebriefing = "Java affrontò la frammentazione delle piattaforme: il bytecode ridusse la necessità di adattare il programma a ogni sistema, ma per eseguirlo serviva una JVM compatibile. Anche con linguaggi portabili e strutturati, però, scrivere codice restava un'attività manuale, soggetta a regole sintattiche precise.";
 
     [Header("Slots FACILE (4 Blocchi)")]
     public Image[] slotsFacileImg = new Image[4];
@@ -129,7 +129,7 @@ public class Livello3Manager : MonoBehaviour
         yield return Livello2Manager.AnimazioneIngressoLivello.Esegui(
             pannelloTransizione,
             fotoPeriodo,
-            "Anni 90 — Fino ad allora, un programma compilato per un sistema operativo non funzionava su un altro. Nel Green Project di Sun, James Gosling e il suo team avviarono Oak nel 1991 per dispositivi diversi, presentandolo poi come Java nel 1995: il codice viene tradotto in un formato intermedio unico (bytecode) eseguibile su qualsiasi piattaforma dotata di una Java Virtual Machine (JVM) compatibile.",
+            "Anni 90 — Spesso un programma compilato per una piattaforma doveva essere adattato o ricompilato per un'altra. Nel Green Project di Sun, James Gosling e il suo team avviarono Oak nel 1991 per dispositivi diversi; rinominato Java, fu presentato nel 1995. Il compilatore produce bytecode, un formato intermedio che una JVM compatibile può eseguire su sistemi differenti: più portabilità, senza la promessa che funzioni su qualunque dispositivo.",
             true,
             fonteFotoPeriodo);
         inTransizione = false;
@@ -624,7 +624,7 @@ public class Livello3Manager : MonoBehaviour
         yield return new WaitForSeconds(1.5f * RallentamentoJVM);
 
         GameObject[] finestre = { finestraWindows, finestraMac, finestraLinux };
-        string[] sistemi = { "Windows", "macOS", "Linux" };
+        string[] sistemi = { "Windows 95", "Mac OS 9", "Linux" };
         for (int i = 0; i < finestre.Length; i++)
         {
             yield return StartCoroutine(AnimaInvioBytecode(finestre[i]));
@@ -826,7 +826,7 @@ public class Livello3Manager : MonoBehaviour
         switch (taskCorrente)
         {
             case StatoTask.Facile:
-                testoHelp.text = "FASE 1 - JAVA E JVM\n\nCOSA FARE:\nScegli INPUT A, INPUT B, ADD e OUTPUT negli slot, poi premi INVIO. I blocchi dichiarano i valori, calcolano e stampano la somma.\n\nBUILD E JVM:\nLa dimostrazione simula javac: il sorgente Java diventa bytecode in un file .class. Lo stesso file può essere eseguito senza ricompilarlo su sistemi diversi con una JVM compatibile. Finestre e output sono simulati; macOS rappresenta un sistema moderno, non del 1995.\n\nCONTESTO:\nNel 1991 il Green Project di Sun, guidato da James Gosling, avviò Oak, un linguaggio per dispositivi diversi. Presentato come Java nel 1995, puntava alla portabilità: la JVM esegue lo stesso bytecode su sistemi compatibili. «Write once, run anywhere» è un obiettivo, non una garanzia: serve una JVM corretta.";
+                testoHelp.text = "FASE 1 - JAVA E JVM\n\nCOSA FARE:\nScegli INPUT A, INPUT B, ADD e OUTPUT negli slot, poi premi INVIO. I blocchi dichiarano i valori, calcolano e stampano la somma.\n\nBUILD E JVM:\nLa dimostrazione simula javac: il sorgente Java diventa bytecode in un file .class. Lo stesso file può essere eseguito senza ricompilarlo su sistemi diversi con una JVM compatibile. I blocchi visivi e le finestre sono una simulazione didattica: Windows 95 (1995), Mac OS 9 (1999) e Linux rappresentano piattaforme diverse, non installazioni coeve dello stesso anno.\n\nCONTESTO:\nNel 1991 il Green Project di Sun, guidato da James Gosling, avviò Oak, un linguaggio per dispositivi diversi. Rinominato Java, fu presentato nel 1995. «Write once, run anywhere» esprimeva l'obiettivo della portabilità, non una garanzia: occorreva una JVM compatibile con il sistema.";
                 break;
             case StatoTask.Media:
                 testoHelp.text = "FASE 2 - BIVIO LOGICO\n\nCOSA FARE:\nInserisci ADD, BIVIO Y e OUTPUT, poi premi INVIO. ADD somma A e B; il bivio stampa POSITIVO o NEGATIVO; OUTPUT stampa il risultato.\n\nPERCHÉ?\nLa condizione IF/ELSE sceglie un ramo in base al valore. Qui non stai gestendo un'eccezione: la dimostrazione mostra come lo stesso bytecode può funzionare su JVM compatibili diverse.";

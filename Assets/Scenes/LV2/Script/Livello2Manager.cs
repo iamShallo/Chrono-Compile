@@ -22,7 +22,7 @@ public class Livello2Manager : MonoBehaviour
     [Header("Transizione")]
     public Image pannelloTransizione;
     public Sprite fotoPeriodo;
-    public string fonteFotoPeriodo = "delcampe blog";
+    public string fonteFotoPeriodo = "Delcampe Blog";
 
     [Header("Schermo CRT")]
     public TextMeshProUGUI testoCodiceFisso;
@@ -60,7 +60,7 @@ public class Livello2Manager : MonoBehaviour
 
     [Header("Debriefing")]
     public TextMeshProUGUI testoDebriefing;
-    [TextArea] public string fraseDebriefing = "Eliminare lo spaghetti code sostituendo i GOTO superflui con cicli FOR/NEXT e blocchi IF/ELSE rese i programmi molto più leggibili e facili da correggere. Restava però un grande ostacolo: ogni famiglia di computer richiedeva programmi adattati al proprio hardware e sistema operativo, rendendo difficile distribuire lo stesso software ovunque.";
+    [TextArea] public string fraseDebriefing = "Sostituire molti GOTO con FOR/NEXT e blocchi IF/ELSE rese il flusso dei programmi più facile da seguire e correggere. La programmazione strutturata non eliminò GOTO, ma offrì modi più chiari di esprimere cicli e scelte. Restava un ostacolo: il software spesso doveva essere adattato alle diverse piattaforme.";
     private bool cursoreVisibile;
     private Coroutine animazioneHelp;
 
@@ -147,14 +147,14 @@ public class Livello2Manager : MonoBehaviour
                 oggettoFonte = new GameObject("FonteFotoPeriodo", typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
                 oggettoFonte.transform.SetParent(pannelloTransizione.transform, false);
                 testoFonte = oggettoFonte.GetComponent<TextMeshProUGUI>();
-                testoFonte.text = GameLocalization.TraduciSeNecessario($"Fonte immagine: {fonteFotoPeriodo}");
+                testoFonte.text = GameLocalization.TraduciSeNecessario($"Riferimento visivo: {fonteFotoPeriodo}");
                 testoFonte.alignment = TextAlignmentOptions.Right;
-                testoFonte.fontSize = 17f;
-                testoFonte.color = new Color(0.65f, 0.65f, 0.65f, 0f);
+                testoFonte.fontSize = 12f;
+                testoFonte.color = new Color(0.8f, 0.8f, 0.8f, 0f);
                 testoFonte.raycastTarget = false;
                 RectTransform rettangoloFonte = testoFonte.rectTransform;
-                rettangoloFonte.anchorMin = new Vector2(0.52f, 0.285f);
-                rettangoloFonte.anchorMax = new Vector2(0.88f, 0.32f);
+                rettangoloFonte.anchorMin = new Vector2(0.05f, 0.285f);
+                rettangoloFonte.anchorMax = new Vector2(0.95f, 0.325f);
                 rettangoloFonte.offsetMin = Vector2.zero;
                 rettangoloFonte.offsetMax = Vector2.zero;
                 oggettoFonte.transform.SetAsLastSibling();
@@ -382,7 +382,7 @@ public class Livello2Manager : MonoBehaviour
         yield return AnimazioneIngressoLivello.Esegui(
             pannelloTransizione,
             fotoPeriodo,
-            "Anni 60 — Rispetto ai codici numerici delle origini, il BASIC (1964) introdusse comandi in inglese pensati per i principianti, mentre il time-sharing permise a più utenti di usare lo stesso computer tramite terminali. L'istruzione GOTO offriva flessibilità, ma troppi salti rendevano il flusso confuso: costrutti come FOR/NEXT e (nei dialetti successivi) IF/ELSE migliorarono la leggibilità, pur senza garantire maggiore velocità.",
+            "Anni 60 — Rispetto ai cavi e agli interruttori del livello precedente, il BASIC (1964) offriva parole chiave simili all'inglese, pensate per avvicinare i principianti alla programmazione. Con il time-sharing più utenti potevano interagire dai propri terminali con lo stesso computer centrale, condividendone il tempo di elaborazione. GOTO era flessibile, ma molti salti rendevano difficile seguire il flusso; FOR/NEXT e, nei dialetti successivi, IF/ELSE organizzarono meglio ripetizioni e scelte, migliorando la leggibilità senza garantire maggiore velocità.",
             true,
             fonteFotoPeriodo);
         inTransizione = false;
@@ -400,7 +400,7 @@ public class Livello2Manager : MonoBehaviour
                 if (testoObiettivo) testoObiettivo.text = "FASE 1: IL GOTO SUPERFLUO\nGOTO 60 salta alla riga subito successiva: il programma ci arriverebbe comunque. Cliccalo per rimuoverlo.";
                 if (testoCodiceFisso) testoCodiceFisso.text = "10 LET X = 12\n20 LET Y = 5\n30 LET RES = X + Y\n40 PRINT RES";
                 if (testoRigaFacile) testoRigaFacile.text = "50 GOTO 60   <color=#FFFF00>[ <size=80%>CLICCA PER ELIMINARE</size> ]</color>\n60 END";
-                ImpostaTerminale("> ANALISI: Il flusso salta a fine programma senza motivo (tic dell'epoca).\n> AZIONE RICHIESTA: Rimuovere il salto superfluo.");
+                ImpostaTerminale("> ANALISI: Questo salto porta alla riga immediatamente successiva e non serve.\n> AZIONE RICHIESTA: Rimuovere il GOTO superfluo.");
                 break;
 
             case StatoTask.Media:
@@ -605,7 +605,7 @@ public class Livello2Manager : MonoBehaviour
             new[] { 10, 20, 60, 30, 40, 90 });
 
         if (testoRigaMedia) testoRigaMedia.text = "<color=#FF3333><s>30 PRINT \"NEGATIVO\"\n...[SPAGHETTI CODE]...</s></color>";
-        ImpostaTerminale("> APPLICAZIONE 'PROGRAMMAZIONE STRUTTURATA' (Edsger Dijkstra, 1968)...");
+        ImpostaTerminale("> RIFERIMENTO STORICO: nel 1968 Edsger Dijkstra criticò l'uso indiscriminato del GOTO.");
         yield return StartCoroutine(EffettoDistruzioneGoto(testoRigaMedia, "30 PRINT \"NEGATIVO\"\n...[SPAGHETTI CODE]..."));
 
         if (testoCodiceFisso) testoCodiceFisso.text = "LET RES = 10 - 15";

@@ -2378,7 +2378,7 @@ MonoBehaviour:
   logConsole: {fileID: 1138553791}
   pannelloTransizione: {fileID: 883017344}
   fotoPeriodo: {fileID: 115310592532404080, guid: 32b785049a15547a497f011c2a3b962c, type: 3}
-  fonteFotoPeriodo: fastweb
+  fonteFotoPeriodo: Fastweb
   nomeScenaSuccessiva: LV4
   testoCodiceAnteprima: {fileID: 2049032850}
   testoObiettivo: {fileID: 1093817457}
@@ -2389,11 +2389,11 @@ MonoBehaviour:
   testoAchievement: {fileID: 507857200}
   pannelloDaScuotere: {fileID: 515165140}
   testoDebriefing: {fileID: 1524428716}
-  fraseDebriefing: "Java risolse la frammentazione hardware grazie alla portabilità
-    del bytecode, riducendo la necessità di riscrivere il software per ogni piattaforma,
-    al prezzo di dover installare e aggiornare una JVM su ciascun dispositivo. Anche
-    con linguaggi portabili e strutturati, però, scrivere codice restava un'attività
-    manuale lenta e legata a regole sintattiche rigide."
+  fraseDebriefing: "Java affront\xF2 la frammentazione delle piattaforme: il bytecode
+    ridusse la necessit\xE0 di adattare il programma a ogni sistema, ma per eseguirlo
+    serviva una JVM compatibile. Anche con linguaggi portabili e strutturati, per\xF2,
+    scrivere codice restava un'attivit\xE0 manuale, soggetta a regole sintattiche
+    precise."
   slotsFacileImg:
   - {fileID: 130457534}
   - {fileID: 394126141}
@@ -3372,8 +3372,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 42
-  m_fontSizeBase: 42
+  m_fontSize: 50
+  m_fontSizeBase: 50
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
