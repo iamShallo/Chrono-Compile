@@ -139,7 +139,7 @@ public class Livello4Manager : MonoBehaviour
 
     [Header("Debriefing")]
     public TextMeshProUGUI testoDebriefing;
-    [TextArea] public string fraseDebriefing = "Dagli interruttori degli anni 40 al linguaggio naturale di oggi, ogni salto tecnologico ha eliminato un ostacolo introducendo nuovi vincoli: dal ricablaggio alla memoria limitata, dai salti confusi alla dipendenza dai runtime, fino all'affidabilità dell'IA. Gli strumenti cambiano, ma definire requisiti chiari, comprendere la logica e verificare il risultato restano responsabilità umane.";
+    [TextArea] public string fraseDebriefing = "Dagli interruttori degli anni 40 al linguaggio naturale di oggi, ogni salto tecnologico ha eliminato un ostacolo introducendo nuovi vincoli, dal ricablaggio alla memoria limitata, dai salti confusi alla dipendenza dai runtime, fino all'affidabilità dell'IA. Gli strumenti cambiano, ma definire requisiti chiari, comprendere la logica e verificare il risultato restano responsabilità umane.";
 
     [Header("Tasto SUBMIT (Fine Gioco)")]
     public Button bottoneSubmit;
@@ -188,14 +188,44 @@ public class Livello4Manager : MonoBehaviour
         if (testoTerminale != null) posizioneTerminaleOriginale = testoTerminale.rectTransform.anchoredPosition;
         if (campoPrompt != null) campoPrompt.onSubmit.AddListener(InviaPromptDaTastiera);
 
+        MenuManager.ApplicaFontAccessibilita();
+        ConfiguraTestiResponsive();
+
         testoChat.text = "";
-        testoCodiceGenerato.text = "<color=#555555>// In attesa del prompt per la generazione...</color>";
+        testoCodiceGenerato.text = GameLocalization.IngleseAttivo
+            ? "<color=#555555>// Waiting for a prompt to generate code...</color>"
+            : "<color=#555555>// In attesa del prompt per la generazione...</color>";
         testoTerminale.text = "> STANDBY";
 
         if (pannelloTransizione != null) StartCoroutine(EffettoFadeIn());
-        MenuManager.ApplicaFontAccessibilita();
 
         AggiornaInterfacciaMetaGioco();
+    }
+
+    void ConfiguraTestiResponsive()
+    {
+        ConfiguraTestoResponsive(campoPrompt != null ? campoPrompt.textComponent : null);
+        ConfiguraTestoResponsive(testoChat, false);
+        ConfiguraTestoResponsive(testoCodiceGenerato);
+        ConfiguraTestoResponsive(testoTerminale, false);
+        ConfiguraTestoResponsive(testoObiettivo);
+        ConfiguraTestoResponsive(testoHelp);
+        ConfiguraTestoResponsive(testoAchievement);
+        ConfiguraTestoResponsive(testoDebriefing);
+    }
+
+    static void ConfiguraTestoResponsive(TMP_Text testo, bool adattaDimensione = true)
+    {
+        if (testo == null || !MenuManager.FontDislessiaAttivo)
+            return;
+
+        testo.textWrappingMode = TextWrappingModes.Normal;
+        if (adattaDimensione)
+        {
+            testo.enableAutoSizing = true;
+            testo.fontSizeMax = testo.fontSize;
+            testo.fontSizeMin = Mathf.Max(10f, testo.fontSize * 0.75f);
+        }
     }
 
     void OnDestroy()
@@ -236,7 +266,7 @@ public class Livello4Manager : MonoBehaviour
         yield return Livello2Manager.AnimazioneIngressoLivello.Esegui(
             pannelloTransizione,
             fotoPeriodo,
-            "Presente — A differenza dei linguaggi tradizionali, l'IA generativa permette di descrivere un obiettivo in linguaggio naturale e ottenere una bozza di codice. Questo può accelerare la prototipazione e abbassare la barriera d'ingresso, ma i modelli possono generare errori o dettagli inventati: revisione, verifica e test restano indispensabili.",
+            "Presente, a differenza dei linguaggi tradizionali, l'IA generativa permette di descrivere un obiettivo in linguaggio naturale e ottenere una bozza di codice. Questo può accelerare la prototipazione e abbassare la barriera d'ingresso, ma i modelli possono commettere errori o inventare dettagli, quindi revisione, verifica e test restano indispensabili.",
             false,
             fonteFotoPeriodo);
         inTransizione = false;
@@ -247,17 +277,17 @@ public class Livello4Manager : MonoBehaviour
         if (testoObiettivo != null && taskCorrente == StatoTask.Facile)
         {
             testoObiettivo.text = GameLocalization.TraduciSeNecessario(
-                "OBIETTIVO 1: SOMMA\nChiedi la SOMMA di DUE numeri.\n\nL'IA può sbagliare: dopo CTRL+C e CTRL+V verifica e correggi il codice.");
+                "OBIETTIVO 1: SOMMA\nChiedi la somma di due numeri.\n\nL'IA può sbagliare, quindi dopo CTRL+C e CTRL+V controlla e correggi il codice.");
         }
         else if (testoObiettivo != null && taskCorrente == StatoTask.Media)
         {
             testoObiettivo.text = GameLocalization.TraduciSeNecessario(
-                "OBIETTIVO 2: EDGE CASES\nChiedi una DIVISIONE che gestisca lo zero.\n\nL'IA può sbagliare: dopo CTRL+C e CTRL+V verifica e correggi il codice.");
+                "OBIETTIVO 2: CASI PARTICOLARI\nChiedi una divisione che gestisca lo zero.\n\nL'IA può sbagliare, quindi dopo CTRL+C e CTRL+V controlla e correggi il codice.");
         }
         else if (testoObiettivo != null && taskCorrente == StatoTask.Difficile)
         {
             testoObiettivo.text = GameLocalization.TraduciSeNecessario(
-                "OBIETTIVO 3: IL CICLO\nChiedi un CICLO FOR di 0-100 iterazioni.\n\nL'IA può sbagliare: dopo CTRL+C e CTRL+V verifica e correggi il codice.");
+                "OBIETTIVO 3: IL CICLO\nChiedi un ciclo FOR da 0 a 100 iterazioni.\n\nL'IA può sbagliare, quindi dopo CTRL+C e CTRL+V controlla e correggi il codice.");
         }
 
         AggiornaPlaceholderPrompt();
@@ -357,7 +387,7 @@ public class Livello4Manager : MonoBehaviour
         switch (messaggio)
         {
             case "Sure, here's a complete Python program that adds two numbers:":
-                messaggio = "Here is a complete Python example that adds two values:";
+                messaggio = "Here is a Python example that adds two values:";
                 break;
             case "Your request is ambiguous. How many numbers should I add? Please specify two numbers.":
                 messaggio = "Your request is unclear. How many values should I add? Please specify two.";
@@ -366,7 +396,7 @@ public class Livello4Manager : MonoBehaviour
                 messaggio = "I can only generate an addition program for this task.";
                 break;
             case "Good request. The generated program uses try/except to handle division by zero safely.":
-                messaggio = "Good prompt. This program catches division-by-zero errors safely.";
+                messaggio = "Good prompt. This program handles division by zero safely.";
                 break;
             case "Here is a basic division program:":
                 messaggio = "Here is a simple division example:";
@@ -375,13 +405,13 @@ public class Livello4Manager : MonoBehaviour
                 messaggio = "Please ask me to divide values and handle division by zero.";
                 break;
             case "Done. I created a loop with a precise limit to prevent runaway execution.":
-                messaggio = "Done. I created a bounded loop to prevent it from running indefinitely.";
+                messaggio = "Done. I created a loop with a clear limit so it will not run indefinitely.";
                 break;
             case "You didn't specify a numeric limit. I'll show the code, but the interpreter will block the unbounded loop before running it.":
-                messaggio = "No numeric limit was provided. I will show the code, but execution will be blocked because the loop is unbounded.";
+                messaggio = "No numeric limit was provided. I will show the code, but it will not run because the loop has no bound.";
                 break;
             case "Please clearly ask me to generate a loop.":
-                messaggio = "Please ask explicitly for a loop.";
+                messaggio = "Please ask me clearly to create a loop.";
                 break;
         }
 
@@ -560,7 +590,7 @@ public class Livello4Manager : MonoBehaviour
         {
             Debug.LogError("Impossibile preparare la correzione guidata del codice.");
             if (testoTerminale != null)
-                testoTerminale.text = "> ERRORE: impossibile preparare la correzione guidata.";
+                testoTerminale.text = GameLocalization.TraduciSeNecessario("> ERRORE: impossibile preparare la correzione guidata.");
             yield break;
         }
         codiceInAttesaDiCopia = codiceMostrato;
@@ -574,7 +604,7 @@ public class Livello4Manager : MonoBehaviour
         if (testoCodiceGenerato == null)
         {
             if (testoTerminale != null)
-                testoTerminale.text = "> ERRORE: manca il pannello del codice.";
+                testoTerminale.text = GameLocalization.TraduciSeNecessario("> ERRORE: manca il pannello del codice.");
             Debug.LogError("Testo del codice non assegnato nel Livello4Manager.");
             yield break;
         }
@@ -582,7 +612,7 @@ public class Livello4Manager : MonoBehaviour
         trasferimentoDisponibile = true;
 
         if (testoTerminale != null)
-            testoTerminale.text = "> CODICE PRONTO.\n> SULLA TASTIERA PREMI CTRL+C, POI CTRL+V.";
+            testoTerminale.text = GameLocalization.TraduciSeNecessario("> CODICE PRONTO.\n> SULLA TASTIERA PREMI CTRL+C, POI CTRL+V.");
         StartCoroutine(ScrollaInBasso());
     }
 
@@ -636,7 +666,7 @@ public class Livello4Manager : MonoBehaviour
             trasferimentoDisponibile = false;
             Debug.LogError("Impossibile verificare il codice atteso: " + erroreAtteso);
             if (testoTerminale != null)
-                testoTerminale.text = "> ERRORE: impossibile preparare la correzione guidata.";
+                testoTerminale.text = GameLocalization.TraduciSeNecessario("> ERRORE: impossibile preparare la correzione guidata.");
             yield break;
         }
 
@@ -698,10 +728,10 @@ public class Livello4Manager : MonoBehaviour
             verifica.gameObject.SetActive(true);
             feedback.text = GameLocalization.TraduciSeNecessario(
                 taskCorrente == StatoTask.Facile
-                    ? "Suggerimento: quale operatore tra +, - e * somma i due valori?"
+                    ? "Suggerimento: tra +, - e *, quale operatore somma i due valori?"
                     : taskCorrente == StatoTask.Media
-                        ? "Suggerimento: la divisione per zero solleva un'eccezione che contiene ZeroDivision nel nome."
-                        : "Suggerimento: range(n) esegue n iterazioni. L'espressione aggiunge un'iterazione?");
+                        ? "Suggerimento: la divisione per zero genera un'eccezione con ZeroDivision nel nome."
+                        : "Suggerimento: range(n) esegue n iterazioni. L'espressione aggiunge un'altra iterazione?");
             campo.Select();
             campo.ActivateInputField();
         });
@@ -717,11 +747,11 @@ public class Livello4Manager : MonoBehaviour
                 verificheErrate++;
                 string messaggio = verificheErrate >= 3
                     ? taskCorrente == StatoTask.Facile
-                        ? "Suggerimento: per sommare i due valori, usa l'operatore + al posto di -."
+                        ? "Suggerimento: per sommare i due valori, usa l'operatore + invece di -."
                         : taskCorrente == StatoTask.Media
-                            ? "Suggerimento: per catturare la divisione per zero, usa ZeroDivisionError al posto di ValueError."
-                            : "Suggerimento: range(3) genera 0, 1 e 2; rimuovi il + 1 dal limite."
-                    : "Correzione non riconosciuta. Controlla la riga e riprova.";
+                            ? "Suggerimento: per gestire la divisione per zero, usa ZeroDivisionError invece di ValueError."
+                            : "Suggerimento: range(3) genera 0, 1 e 2, quindi rimuovi il + 1 dal limite."
+                    : "Correzione non riconosciuta. Controlla la riga, quindi riprova.";
                 feedback.text = GameLocalization.TraduciSeNecessario(messaggio);
                 return;
             }
@@ -774,7 +804,7 @@ public class Livello4Manager : MonoBehaviour
         testoCampo.rectTransform.offsetMin = testoCampo.rectTransform.offsetMax = Vector2.zero;
         testoCampo.font = anteprima.font;
         testoCampo.alignment = TextAlignmentOptions.MidlineLeft;
-        testoCampo.enableWordWrapping = false;
+        testoCampo.textWrappingMode = TextWrappingModes.NoWrap;
         testoCampo.richText = false;
         testoCampo.raycastTarget = false;
 
@@ -795,10 +825,10 @@ public class Livello4Manager : MonoBehaviour
         etichetta.rectTransform.anchoredPosition = new Vector2(0f, y);
         etichetta.rectTransform.sizeDelta = new Vector2(610f, altezza);
         etichetta.font = testoCodiceGenerato.font;
-        etichetta.fontSize = dimensione;
+        etichetta.fontSize = MenuManager.FontDislessiaAttivo ? dimensione * 0.68f : dimensione;
         etichetta.enableAutoSizing = true;
-        etichetta.fontSizeMin = 14f;
-        etichetta.fontSizeMax = dimensione;
+        etichetta.fontSizeMin = Mathf.Max(9f, etichetta.fontSize * 0.75f);
+        etichetta.fontSizeMax = etichetta.fontSize;
         etichetta.alignment = TextAlignmentOptions.Center;
         etichetta.raycastTarget = false;
         etichetta.text = GameLocalization.TraduciSeNecessario(testo);
@@ -828,7 +858,7 @@ public class Livello4Manager : MonoBehaviour
 
         codiceCopiato = codiceInAttesaDiCopia;
         if (testoTerminale != null)
-            testoTerminale.text = "> CODICE COPIATO.\n> PREMI CTRL+V PER TRASFERIRLO.";
+            testoTerminale.text = GameLocalization.TraduciSeNecessario("> CODICE COPIATO.\n> PREMI CTRL+V PER TRASFERIRLO.");
     }
 
     void IncollaCodiceNelPannello()
@@ -845,7 +875,7 @@ public class Livello4Manager : MonoBehaviour
         RipristinaTerminale();
         testoCodiceGenerato.enabled = true;
         if (testoTerminale != null)
-            testoTerminale.text = "> INCOLLO DEL CODICE NEL PANNELLO COMPILAZIONE...";
+            testoTerminale.text = GameLocalization.TraduciSeNecessario("> INCOLLO DEL CODICE NEL PANNELLO COMPILAZIONE...");
 
         yield return new WaitForSeconds(0.25f);
         testoCodiceGenerato.text = "";
@@ -854,13 +884,13 @@ public class Livello4Manager : MonoBehaviour
         {
             testoCodiceGenerato.text = $"<color={coloreCodice}>{codiceCopiato.Substring(0, indice)}</color>";
             if (testoTerminale != null && (indice == codiceCopiato.Length || indice % 24 == 0))
-                testoTerminale.text = $"> INCOLLA NEL CAMPO CODICE: {Mathf.RoundToInt(indice * 100f / codiceCopiato.Length)}%";
+                testoTerminale.text = GameLocalization.TraduciSeNecessario("> INCOLLA NEL CAMPO CODICE:") + $" {Mathf.RoundToInt(indice * 100f / codiceCopiato.Length)}%";
             yield return new WaitForSeconds(0.012f);
         }
 
         codiceIncollato = true;
         if (testoTerminale != null)
-            testoTerminale.text = "> CODICE INCOLLATO.\n> CONTROLLO IN CORSO...";
+            testoTerminale.text = GameLocalization.TraduciSeNecessario("> CODICE INCOLLATO.\n> CONTROLLO IN CORSO...");
         StartCoroutine(ScrollaInBasso());
     }
 
@@ -1038,7 +1068,7 @@ public class Livello4Manager : MonoBehaviour
         }
 
         if (testoTerminale != null)
-            testoTerminale.text = "> SULLA TASTIERA PREMI CTRL+C, POI CTRL+V.";
+            testoTerminale.text = GameLocalization.TraduciSeNecessario("> SULLA TASTIERA PREMI CTRL+C, POI CTRL+V.");
         while (!codiceIncollato)
             yield return null;
 
@@ -1050,7 +1080,7 @@ public class Livello4Manager : MonoBehaviour
         }
 
         if (testoTerminale != null)
-            testoTerminale.text = "> PANNELLO COMPILAZIONE\n> Validazione Python didattica in corso...";
+            testoTerminale.text = GameLocalization.TraduciSeNecessario("> PANNELLO COMPILAZIONE\n> Validazione Python didattica in corso...");
         yield return new WaitForSeconds(0.8f);
 
         bool esecuzioneRiuscita;
@@ -1074,9 +1104,9 @@ public class Livello4Manager : MonoBehaviour
                     : "> python programma.py\n> OUTPUT:\n";
                 testoTerminale.text = intestazione + output;
                 if (!richiestaConforme)
-                    testoTerminale.text += "\n> OBIETTIVO NON SUPERATO: specifica tutti i vincoli richiesti.";
+                    testoTerminale.text += GameLocalization.TraduciSeNecessario("\n> OBIETTIVO NON SUPERATO: specifica tutti i vincoli richiesti.");
                 else
-                    testoTerminale.text += "\n> ESECUZIONE COMPLETATA CON SUCCESSO.";
+                    testoTerminale.text += GameLocalization.TraduciSeNecessario("\n> ESECUZIONE COMPLETATA CON SUCCESSO.");
             }
             else
             {
@@ -1250,7 +1280,7 @@ public class Livello4Manager : MonoBehaviour
         else
         {
             StartCoroutine(FlashRosso(immagineBottoneSubmit, coloreOriginaleSubmit));
-            testoTerminale.text = "> <color=#FF3333>ACCESSO NEGATO. Completa tutti i prompt prima di procedere.</color>";
+            testoTerminale.text = GameLocalization.TraduciSeNecessario("> <color=#FF3333>ACCESSO NEGATO. Completa tutti i prompt prima di procedere.</color>");
         }
     }
 
@@ -1258,7 +1288,7 @@ public class Livello4Manager : MonoBehaviour
     {
         inTransizione = true;
         if (testoDebriefing != null) testoDebriefing.text = "";
-        testoTerminale.text = "> SALVATAGGIO PROGRESSI...\n> USCITA DALLA SIMULAZIONE IN CORSO.";
+        testoTerminale.text = GameLocalization.TraduciSeNecessario("> SALVATAGGIO PROGRESSI...\n> USCITA DALLA SIMULAZIONE IN CORSO.");
 
         if (pannelloTransizione != null)
         {
@@ -1354,13 +1384,13 @@ public class Livello4Manager : MonoBehaviour
         switch (taskCorrente)
         {
             case StatoTask.Facile:
-                testoHelp.text = "MANUALE 2020+ - FASE 1\n\nChiedi la somma di due numeri. Premi CTRL+C e CTRL+V. Clicca la riga evidenziata per un suggerimento, correggi l'operatore e premi VERIFICA e CONTINUA. Dopo tre verifiche errate ricevi un suggerimento più preciso.\n\nL'IA può sbagliare anche con prompt chiari: una persona deve controllare, correggere e testare il codice. Qui la risposta è simulata e l'errore è intenzionale.";
+                testoHelp.text = "MANUALE 2020+ - FASE 1\n\nChiedi la somma di due numeri, premi CTRL+C e CTRL+V, poi clicca la riga evidenziata per ottenere un suggerimento. Correggi l'operatore e premi VERIFICA, quindi CONTINUA. Dopo tre verifiche errate riceverai un suggerimento più preciso.\n\nL'IA può sbagliare anche con richieste chiare, quindi una persona deve controllare, correggere e testare il codice. Qui la risposta è simulata e l'errore è intenzionale.";
                 break;
             case StatoTask.Media:
-                testoHelp.text = "MANUALE 2020+ - FASE 2\n\nChiedi una divisione con gestione della divisione per zero. Premi CTRL+C e CTRL+V. Clicca la riga evidenziata per un suggerimento, correggi l'eccezione e premi VERIFICA e CONTINUA. Dopo tre verifiche errate ricevi un suggerimento più preciso.\n\nL'IA può sbagliare anche con prompt chiari: una persona deve controllare, correggere e testare il codice. Qui la risposta è simulata e l'errore è intenzionale.";
+                testoHelp.text = "MANUALE 2020+ - FASE 2\n\nChiedi una divisione con gestione della divisione per zero, premi CTRL+C e CTRL+V, poi clicca la riga evidenziata per ottenere un suggerimento. Correggi l'eccezione e premi VERIFICA, quindi CONTINUA. Dopo tre verifiche errate riceverai un suggerimento più preciso.\n\nL'IA può sbagliare anche con richieste chiare, quindi una persona deve controllare, correggere e testare il codice. Qui la risposta è simulata e l'errore è intenzionale.";
                 break;
             case StatoTask.Difficile:
-                testoHelp.text = "MANUALE 2020+ - FASE 3\n\nChiedi un ciclo di 0-100 iterazioni. Premi CTRL+C e CTRL+V. Clicca la riga evidenziata: range(n) esegue n iterazioni, da 0 a n-1. Correggi il limite e premi VERIFICA e CONTINUA. Dopo tre verifiche errate ricevi un suggerimento più preciso. Dopo tre secondi l'output sostituisce il codice: scorri se serve.\n\nL'IA può sbagliare: spetta a una persona controllare e correggere. Qui la risposta è simulata e l'errore è intenzionale.";
+                testoHelp.text = "MANUALE 2020+ - FASE 3\n\nChiedi un ciclo da 0 a 100 iterazioni, premi CTRL+C e CTRL+V, poi clicca la riga evidenziata. Ricorda che range(n) esegue n iterazioni, da 0 a n-1. Correggi il limite e premi VERIFICA, quindi CONTINUA. Dopo tre verifiche errate riceverai un suggerimento più preciso. Dopo tre secondi l'output sostituisce il codice, quindi scorri se necessario.\n\nL'IA può sbagliare, quindi spetta a una persona controllare e correggere il risultato. Qui la risposta è simulata e l'errore è intenzionale.";
                 break;
         }
 

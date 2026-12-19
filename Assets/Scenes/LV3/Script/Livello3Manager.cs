@@ -114,6 +114,8 @@ public class Livello3Manager : MonoBehaviour
         if (immagineBottoneSubmit != null) coloreOriginaleSubmit = immagineBottoneSubmit.color;
         if (immagineBottoneCheck != null) coloreOriginaleCheck = immagineBottoneCheck.color;
 
+        ConfiguraFontDislessico();
+
         for (int i = 0; i < 4; i++) blocchiFacile[i] = TipoBlocco.Vuoto;
         for (int i = 0; i < 3; i++) blocchiMedia[i] = TipoBlocco.Vuoto;
         for (int i = 0; i < 2; i++) blocchiDifficile[i] = TipoBlocco.Vuoto;
@@ -153,6 +155,16 @@ public class Livello3Manager : MonoBehaviour
             else if (taskCorrente == StatoTask.Difficile)
                 logConsole.text = "> JVM READY.\n> Inserisci LOOP e INCREMENTO. Premi INVIO per il test finale.";
         }
+
+    }
+
+    void ConfiguraFontDislessico()
+    {
+        if (!MenuManager.FontDislessiaAttivo)
+            return;
+
+        if (logConsole != null) logConsole.fontStyle = FontStyles.Bold;
+        if (testoCodiceAnteprima != null) testoCodiceAnteprima.fontStyle = FontStyles.Bold;
     }
 
     // ==========================================
@@ -619,6 +631,7 @@ public class Livello3Manager : MonoBehaviour
             testoCodiceAnteprima.text = GameLocalization.TraduciSeNecessario("<color=#82AAFF>BUILD SIMULATA RIUSCITA</color>\n\nCalcoli.java → javac → Calcoli.class\nLo stesso bytecode passa a tre JVM compatibili.");
         if (testoObiettivo != null)
             testoObiettivo.text = GameLocalization.TraduciSeNecessario("1 BUILD → Calcoli.class\n3 JVM, lo stesso file.\n\nStesso risultato su sistemi diversi, senza ricompilare.");
+        ConfiguraTestoObiettivo();
         if (logConsole != null)
             logConsole.text = GameLocalization.TraduciSeNecessario("> BUILD SIMULATA RIUSCITA: Calcoli.class\n> Compilato una volta. Ora eseguiamo lo stesso bytecode su tre JVM.");
         yield return new WaitForSeconds(1.5f * RallentamentoJVM);
@@ -864,5 +877,20 @@ public class Livello3Manager : MonoBehaviour
                 testoObiettivo.text = "OBIETTIVO 3: CICLO\nInserisci LOOP e INCREMENTO: ripeti il calcolo tre volte. Premi INVIO.";
                 break;
         }
+        ConfiguraTestoObiettivo();
+    }
+
+    void ConfiguraTestoObiettivo()
+    {
+        if (testoObiettivo == null) return;
+
+        float dimensioneMassima = testoObiettivo.enableAutoSizing
+            ? testoObiettivo.fontSizeMax
+            : testoObiettivo.fontSize;
+        testoObiettivo.enableAutoSizing = true;
+        testoObiettivo.fontSizeMax = dimensioneMassima;
+        testoObiettivo.fontSizeMin = Mathf.Min(dimensioneMassima, Mathf.Max(12f, dimensioneMassima * 0.65f));
+        testoObiettivo.textWrappingMode = TextWrappingModes.Normal;
+        testoObiettivo.overflowMode = TextOverflowModes.Truncate;
     }
 }

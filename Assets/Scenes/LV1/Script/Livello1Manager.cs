@@ -565,10 +565,14 @@ public class Livello1Manager : MonoBehaviour
         tr.anchorMin = tr.anchorMax = new Vector2(0.5f, 0.5f);
         tr.anchoredPosition = new Vector2(20f, -6f);
         tr.sizeDelta = new Vector2(dimensioneTaccuino.x - 80f, dimensioneTaccuino.y - 40f);
-        schermoTerminale.enableAutoSizing = false;
-        schermoTerminale.fontSize = 17f;
-        schermoTerminale.lineSpacing = 0f;
+        bool fontDislessiaAttivo = MenuManager.FontDislessiaAttivo;
+        schermoTerminale.fontSize = fontDislessiaAttivo ? 14f : 17f;
+        schermoTerminale.enableAutoSizing = fontDislessiaAttivo;
+        schermoTerminale.fontSizeMax = schermoTerminale.fontSize;
+        schermoTerminale.fontSizeMin = fontDislessiaAttivo ? 12f : 14f;
+        schermoTerminale.lineSpacing = fontDislessiaAttivo ? 3f : 0f;
         schermoTerminale.fontStyle = FontStyles.Bold;
+        schermoTerminale.textWrappingMode = TextWrappingModes.Normal;
         schermoTerminale.alignment = TextAlignmentOptions.TopLeft;
         schermoTerminale.color = coloreBaseTesto;
         schermoTerminale.raycastTarget = false;
@@ -579,8 +583,10 @@ public class Livello1Manager : MonoBehaviour
             if (separatore != null) separatore.gameObject.SetActive(false);
             testoObiettivo.rectTransform.sizeDelta = new Vector2(290f, 215f);
             testoObiettivo.enableAutoSizing = true;
-            testoObiettivo.fontSizeMax = 26f;
-            testoObiettivo.fontSizeMin = 14f;
+            testoObiettivo.fontSizeMax = fontDislessiaAttivo ? testoObiettivo.fontSize : 26f;
+            testoObiettivo.fontSizeMin = fontDislessiaAttivo
+                ? Mathf.Max(11f, testoObiettivo.fontSize * 0.8f)
+                : 14f;
         }
     }
 
@@ -1151,6 +1157,7 @@ public class Livello1Manager : MonoBehaviour
         if (animazioneHelp != null) StopCoroutine(animazioneHelp);
         MenuManager.ConfiguraTestoAccessibilitaCompatto(testoHelp);
         MenuManager.ConfiguraPannelloHelpResponsive(pannelloHelp, testoHelp);
+        pannelloHelp.transform.SetAsLastSibling();
         animazioneHelp = StartCoroutine(MenuManager.AnimaPannelloHelp(pannelloHelp, true));
     }
 

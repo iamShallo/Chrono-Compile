@@ -50,8 +50,6 @@ public class MenuManager : MonoBehaviour
 
     void Start()
     {
-        PlayerPrefs.SetInt(ChiaveFontDislessia, 0);
-        PlayerPrefs.Save();
         InizializzaFontPredefinito();
         AttivaAggiornamentoFontGlobale();
         if (pannelloPrincipale != null) pannelloPrincipale.SetActive(true);
@@ -106,6 +104,9 @@ public class MenuManager : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     private static void InizializzaFontPredefinito()
     {
+        PlayerPrefs.SetInt(ChiaveFontDislessia, 0);
+        PlayerPrefs.Save();
+
         if (fontPredefinito == null)
         {
             fontPredefinito = Resources.Load<TMP_FontAsset>(
@@ -299,7 +300,11 @@ public class MenuManager : MonoBehaviour
         testo.alignment = TextAlignmentOptions.Left;
         testo.verticalAlignment = VerticalAlignmentOptions.Top;
         testo.fontSize = Mathf.Clamp(larghezzaPannello / 18f, 20f, 34f);
-        testo.fontSizeMin = Mathf.Min(18f, testo.fontSize);
+        if (FontDislessiaAttivo)
+            testo.fontSize *= 0.75f;
+        testo.fontSizeMin = FontDislessiaAttivo
+            ? Mathf.Max(12f, testo.fontSize * 0.8f)
+            : Mathf.Min(18f, testo.fontSize);
         testo.fontSizeMax = testo.fontSize;
         testo.enableAutoSizing = true;
         testo.textWrappingMode = TextWrappingModes.Normal;
