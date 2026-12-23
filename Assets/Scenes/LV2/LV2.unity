@@ -830,12 +830,12 @@ MonoBehaviour:
   testoAchievement: {fileID: 1792209888}
   testoDebriefing: {fileID: 811691901}
   fraseDebriefing: "Sostituire molti GOTO con cicli FOR/NEXT e blocchi IF/ELSE rese
-    il flusso dei programmi più semplice da leggere e correggere. La programmazione
-    strutturata non eliminò GOTO, ma offrì modi più chiari per esprimere iterazioni
-    e condizioni. Restava però un ostacolo rilevante: il software era spesso legato
-    alla specifica piattaforma per cui era stato creato — cioè alla combinazione
-    di architettura hardware (processore) e sistema operativo — e andava quindi
-    adattato o ricompilato per funzionare su macchine diverse."
+    il flusso dei programmi pi\xF9 semplice da leggere e correggere. La programmazione
+    strutturata non elimin\xF2 GOTO, ma offr\xEC modi pi\xF9 chiari per esprimere
+    iterazioni e condizioni. Restava per\xF2 un ostacolo rilevante: il software era
+    spesso legato alla specifica piattaforma per cui era stato creato, cio\xE8 alla
+    combinazione di architettura hardware (processore) e sistema operativo, e andava
+    quindi adattato o ricompilato per funzionare su macchine diverse."
 --- !u!223 &371431794
 Canvas:
   m_ObjectHideFlags: 0

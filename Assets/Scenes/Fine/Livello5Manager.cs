@@ -46,7 +46,7 @@ public class Livello5Manager : MonoBehaviour
             {
                 CreaStatoForm();
                 bottoneForm.interactable = false;
-                MostraStatoForm("Preparazione dello screenshot...", "Preparing the screenshot...");
+                MostraStatoForm("", "");
             }
 #endif
         }
@@ -195,7 +195,7 @@ public class Livello5Manager : MonoBehaviour
     {
         preparazioneScreenshot = true;
         bottoneForm.interactable = false;
-        MostraStatoForm("Preparazione dello screenshot...", "Preparing the screenshot...");
+        MostraStatoForm("", "");
         Transform classifica = bottoneTornaMenu.transform.parent.Find("Classifica");
         while ((crediti != null && crediti.Aperti) || (classifica != null && classifica.gameObject.activeInHierarchy))
             yield return null;
