@@ -11,7 +11,7 @@ public static class GameAnalytics
     private const int FasiPerLivello = 3;
     private const int AchievementExtraPerLivello = 1;
     private const int AchievementSpecialiPerLivello = 1;
-    private const int AchievementSpeciali = 4;
+    private const int AchievementSpeciali = 5;
     private static readonly bool[,] achievementOttenuti = new bool[NumeroLivelli, FasiPerLivello + AchievementExtraPerLivello + AchievementSpecialiPerLivello];
     private static readonly bool[] achievementSpecialiOttenuti = new bool[AchievementSpeciali];
     private static readonly float[] inizioLivello = new float[NumeroLivelli];
@@ -56,7 +56,8 @@ public static class GameAnalytics
         "Errore 404: pazienza non trovata",
         "Bug magnete",
         "Manuale? Mai aperto",
-        "Compilatore zen"
+        "Compilatore zen",
+        "Occhio critico"
     };
 
     private static readonly string[] descrizioniAchievementSpeciali =
@@ -64,7 +65,8 @@ public static class GameAnalytics
         "Commetti il tuo primo errore: anche il computer ha bisogno di presentazioni.",
         "Accumula 5 errori tipici tra leve, codice e prompt. Il bug ormai ti riconosce.",
         "Completa tutti i livelli senza aprire neanche una volta il manuale Help.",
-        "Completa tutti i livelli senza commettere errori. La calma e' una feature."
+        "Completa tutti i livelli senza commettere errori. La calma e' una feature.",
+        "Nel livello 4, correggi un codice e supera la verifica al primo tentativo."
     };
 
     private static readonly string[,] descrizioniAchievement =
@@ -144,6 +146,11 @@ public static class GameAnalytics
     public static void RegistraAiuto()
     {
         aiutiUsati++;
+    }
+
+    public static void SbloccaCorrezionePrimaVerifica()
+    {
+        SbloccaAchievementSpeciale(4);
     }
 
     public static void SbloccaAchievement(int livello, int fase)

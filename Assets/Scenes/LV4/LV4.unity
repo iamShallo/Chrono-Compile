@@ -4501,12 +4501,12 @@ MonoBehaviour:
   testoAchievement: {fileID: 1749298470}
   pannelloDaScuotere: {fileID: 1990641202}
   testoDebriefing: {fileID: 1710863876}
-  fraseDebriefing: "Dagli interruttori degli anni 40 al linguaggio naturale di oggi,
-    ogni salto tecnologico ha eliminato un ostacolo introducendo nuovi vincoli: dal
-    ricablaggio alla memoria limitata, dai salti confusi alla dipendenza dai runtime,
-    fino all'affidabilit\xE0 dell'IA. Gli strumenti cambiano, ma definire requisiti
-    chiari, comprendere la logica e verificare il risultato restano responsabilit\xE0
-    umane."
+  fraseDebriefing: "Dagli interruttori degli anni ’40 agli assistenti odierni, ogni
+    salto tecnologico ha rimosso un ostacolo introducendo nuovi vincoli: dal ricablaggio
+    alla memoria limitata, dai salti confusi alla dipendenza dai runtime, fino al
+    controllo dell’output dell’IA. Gli strumenti evolvono, ma fissare requisiti chiari,
+    comprendere la logica del codice, collaudarlo e assumersi la responsabilità del
+    risultato finale restano compiti umani."
   bottoneSubmit: {fileID: 1674404860}
   immagineBottoneSubmit: {fileID: 1674404861}
 --- !u!1 &2013753667

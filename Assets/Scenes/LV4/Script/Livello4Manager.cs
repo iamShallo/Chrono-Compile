@@ -139,7 +139,7 @@ public class Livello4Manager : MonoBehaviour
 
     [Header("Debriefing")]
     public TextMeshProUGUI testoDebriefing;
-    [TextArea] public string fraseDebriefing = "Dagli interruttori degli anni 40 al linguaggio naturale di oggi, ogni salto tecnologico ha eliminato un ostacolo introducendo nuovi vincoli, dal ricablaggio alla memoria limitata, dai salti confusi alla dipendenza dai runtime, fino all'affidabilità dell'IA. Gli strumenti cambiano, ma definire requisiti chiari, comprendere la logica e verificare il risultato restano responsabilità umane.";
+    [TextArea] public string fraseDebriefing = "Dagli interruttori degli anni ’40 agli assistenti odierni, ogni salto tecnologico ha rimosso un ostacolo introducendo nuovi vincoli: dal ricablaggio alla memoria limitata, dai salti confusi alla dipendenza dai runtime, fino al controllo dell’output dell’IA. Gli strumenti evolvono, ma fissare requisiti chiari, comprendere la logica del codice, collaudarlo e assumersi la responsabilità del risultato finale restano compiti umani.";
 
     [Header("Tasto SUBMIT (Fine Gioco)")]
     public Button bottoneSubmit;
@@ -158,7 +158,6 @@ public class Livello4Manager : MonoBehaviour
     private bool codiceIncollato = false;
     private bool trasferimentoDisponibile = false;
     private bool incollaInCorso = false;
-    private bool codiceGeneratoContieneBug = false;
     private int erroriPromptConsecutivi = 0;
     private StatoTask faseUltimoErrore;
     private Vector2 posizioneTerminaleOriginale;
@@ -266,7 +265,7 @@ public class Livello4Manager : MonoBehaviour
         yield return Livello2Manager.AnimazioneIngressoLivello.Esegui(
             pannelloTransizione,
             fotoPeriodo,
-            "Presente, a differenza dei linguaggi tradizionali, l'IA generativa permette di descrivere un obiettivo in linguaggio naturale e ottenere una bozza di codice. Questo può accelerare la prototipazione e abbassare la barriera d'ingresso, ma i modelli possono commettere errori o inventare dettagli, quindi revisione, verifica e test restano indispensabili.",
+            "Presente — A differenza dei linguaggi tradizionali, l’IA generativa permette di descrivere un obiettivo in linguaggio naturale e ottenere subito una bozza di codice. Questo velocizza il lavoro e abbassa la barriera d’ingresso, ma i modelli non sono infallibili e possono inventare dettagli inesistenti. Attenzione soprattutto all’abuso: delegare tutto ciecamente, copiando risposte senza comprenderle, espone al rischio di deskilling, cioè la perdita progressiva delle proprie capacità di analisi e ragionamento autonomo.",
             false,
             fonteFotoPeriodo);
         inTransizione = false;
@@ -504,7 +503,8 @@ public class Livello4Manager : MonoBehaviour
                 prompt.Contains("divide") || prompt.Contains("division"))
             {
                 if (prompt.Contains("zero") || prompt.Contains("errore") || prompt.Contains("eccezione") ||
-                    prompt.Contains("error") || prompt.Contains("exception") || prompt.Contains("handle") || prompt.Contains("0"))
+                    prompt.Contains("error") || prompt.Contains("exception") || prompt.Contains("handle") ||
+                    Regex.IsMatch(prompt, @"(?<!\d)0(?!\d)"))
                 {
                     List<int> numeri = EstraiNumeriPrompt(prompt);
                     int numeratore = numeri.Count > 0 ? numeri[0] : 10;
@@ -557,7 +557,7 @@ public class Livello4Manager : MonoBehaviour
                 else
                 {
                     string codice = "def main():\n    while True:\n        print(\"Ciclo in esecuzione...\")\n\n\nif __name__ == \"__main__\":\n    main()";
-                    yield return StartCoroutine(AggiungiRispostaIA("You didn't specify a numeric limit. I'll show the code, but the interpreter will block the unbounded loop before running it."));
+                    yield return StartCoroutine(AggiungiRispostaIA("No numeric limit was provided. Review and correct the loop before running it."));
                     SegnalaPromptNonValido();
                     yield return StartCoroutine(GeneraCodiceAnimato(codice, true));
                     yield return StartCoroutine(EseguiTerminale(codice, false));
@@ -573,13 +573,12 @@ public class Livello4Manager : MonoBehaviour
         attesaIA = false;
     }
 
-    IEnumerator GeneraCodiceAnimato(string codice, bool contieneBug = false, bool richiedeCorrezione = false)
+    IEnumerator GeneraCodiceAnimato(string codice, bool richiedeCorrezione = false)
     {
         codiceIncollato = false;
         incollaInCorso = false;
         trasferimentoDisponibile = false;
         codiceCopiato = null;
-        codiceGeneratoContieneBug = contieneBug;
         codiceInAttesaDiCopia = null;
         rigaErrataDaCorreggere = null;
         rigaCorrettaAttesa = null;
@@ -596,7 +595,7 @@ public class Livello4Manager : MonoBehaviour
         codiceInAttesaDiCopia = codiceMostrato;
         rigaErrataDaCorreggere = rigaErrata;
         rigaCorrettaAttesa = rigaCorretta;
-        string coloreCodice = contieneBug ? "#FF3333" : "#00FF66";
+        string coloreCodice = "#00FF66";
         const string mittente = "ChronoAI";
         yield return StartCoroutine(
             AggiungiMessaggioChatTypewriter(mittente, $"<color={coloreCodice}>{codiceMostrato}</color>", "#55aaff", !rispostaPromptInglese));
@@ -625,10 +624,27 @@ public class Livello4Manager : MonoBehaviour
                 rigaErrata = "return a - b";
                 break;
             case StatoTask.Media:
-                rigaCorretta = "except ZeroDivisionError:";
-                rigaErrata = "except ValueError:";
+                if (codice.Contains("except ZeroDivisionError:"))
+                {
+                    rigaCorretta = "except ZeroDivisionError:";
+                    rigaErrata = "except ValueError:";
+                }
+                else
+                {
+                    rigaErrata = "return a / b";
+                    rigaCorretta = "return a / b if b != 0 else \"Errore: divisione per zero\"";
+                    codiceErrato = codice.Contains(rigaErrata) ? codice : null;
+                    return codiceErrato != null;
+                }
                 break;
             case StatoTask.Difficile:
+                if (codice.Contains("while True:"))
+                {
+                    rigaErrata = "while True:";
+                    rigaCorretta = "for i in range(10):";
+                    codiceErrato = codice;
+                    return true;
+                }
                 Match limite = Regex.Match(codice, @"for i in range\((-?\d+)\):");
                 if (!limite.Success)
                 {
@@ -673,8 +689,8 @@ public class Livello4Manager : MonoBehaviour
         if (testoTerminale != null)
             testoTerminale.rectTransform.anchoredPosition = posizioneTerminaleOriginale;
         TextMeshProUGUI anteprima = testoCodiceGenerato;
-        bool raycastOriginale = anteprima.raycastTarget;
-        anteprima.raycastTarget = true;
+        bool anteprimaVisibile = anteprima.enabled;
+        anteprima.enabled = false;
 
         GameObject pannello = new GameObject("CorrezioneGuidata", typeof(RectTransform));
         pannello.transform.SetParent(testoCodiceGenerato.transform.parent, false);
@@ -683,111 +699,88 @@ public class Livello4Manager : MonoBehaviour
         rettangolo.anchoredPosition = posizioneTerminaleOriginale;
         rettangolo.sizeDelta = new Vector2(665f, 82f);
 
-        string rigaEvidenziata = "<link=\"riga\"><mark=#AA4050CC><color=#FFFFFF><u>" + rigaErrata + "</u></color></mark></link>";
-        anteprima.text = "<color=#00FF66>" + codiceErrato.Replace(rigaErrata, rigaEvidenziata) + "</color>";
-        TextMeshProUGUI feedback = CreaTestoCorrezione(pannello.transform, "Feedback", "CLICCA LA RIGA EVIDENZIATA PER RICEVERE UN SUGGERIMENTO E MODIFICARLA", 0f, 78f, 19f);
+        TextMeshProUGUI feedback = CreaTestoCorrezione(pannello.transform, "Feedback", "CONTROLLA E MODIFICA IL CODICE, POI PREMI VERIFICA. SCORRI PER LEGGERE TUTTO.", 0f, 78f, 19f);
         feedback.rectTransform.anchoredPosition = new Vector2(-85f, 0f);
         feedback.rectTransform.sizeDelta = new Vector2(470f, 78f);
         bool terminaleVisibile = testoTerminale != null && testoTerminale.enabled;
         if (testoTerminale != null)
             testoTerminale.enabled = false;
-        bool continua = false;
+        bool corretto = false;
         int verificheErrate = 0;
         Button verifica = CreaPulsanteCorrezione(pannello.transform, "Verifica", "VERIFICA", 0f);
         verifica.GetComponent<RectTransform>().anchoredPosition = new Vector2(245f, 0f);
         verifica.GetComponent<RectTransform>().sizeDelta = new Vector2(150f, 43f);
         verifica.GetComponentInChildren<TextMeshProUGUI>().rectTransform.sizeDelta = new Vector2(140f, 39f);
-        verifica.gameObject.SetActive(false);
-        Button prosegui = CreaPulsanteCorrezione(pannello.transform, "Continua", "CONTINUA", 0f);
-        prosegui.GetComponent<RectTransform>().anchoredPosition = new Vector2(245f, 0f);
-        prosegui.GetComponent<RectTransform>().sizeDelta = new Vector2(150f, 43f);
-        prosegui.GetComponentInChildren<TextMeshProUGUI>().rectTransform.sizeDelta = new Vector2(140f, 39f);
-        prosegui.gameObject.SetActive(false);
-        prosegui.onClick.AddListener(() => continua = true);
-
         TMP_InputField campo = CreaCampoCorrezione(anteprima);
-        campo.gameObject.SetActive(false);
-        EventTrigger trigger = anteprima.gameObject.AddComponent<EventTrigger>();
-        EventTrigger.Entry clic = new EventTrigger.Entry { eventID = EventTriggerType.PointerClick };
-        clic.callback.AddListener(dati =>
-        {
-            if (campo.gameObject.activeSelf || prosegui.gameObject.activeSelf || !(dati is PointerEventData puntatore))
-                return;
-            int link = TMP_TextUtilities.FindIntersectingLink(anteprima, puntatore.position, puntatore.pressEventCamera);
-            if (link < 0 || anteprima.textInfo.linkInfo[link].GetLinkID() != "riga")
-                return;
-
-            TMP_CharacterInfo primo = anteprima.textInfo.characterInfo[anteprima.textInfo.linkInfo[link].linkTextfirstCharacterIndex];
-            RectTransform area = campo.GetComponent<RectTransform>();
-            Vector2 origine = (Vector2)primo.bottomLeft - anteprima.rectTransform.rect.min;
-            area.anchoredPosition = origine + new Vector2(-3f, -2f);
-            area.sizeDelta = new Vector2(anteprima.rectTransform.rect.width - origine.x, anteprima.textInfo.lineInfo[primo.lineNumber].lineHeight + 4f);
-            campo.textComponent.fontSize = anteprima.fontSize;
-            campo.text = rigaErrata;
-            campo.gameObject.SetActive(true);
-            verifica.gameObject.SetActive(true);
-            feedback.text = GameLocalization.TraduciSeNecessario(
-                taskCorrente == StatoTask.Facile
-                    ? "Suggerimento: tra +, - e *, quale operatore somma i due valori?"
-                    : taskCorrente == StatoTask.Media
-                        ? "Suggerimento: la divisione per zero genera un'eccezione con ZeroDivision nel nome."
-                        : "Suggerimento: range(n) esegue n iterazioni. L'espressione aggiunge un'altra iterazione?");
-            campo.Select();
-            campo.ActivateInputField();
-        });
-        trigger.triggers.Add(clic);
+        campo.text = codiceErrato;
         verifica.onClick.AddListener(() =>
         {
-            string rigaModificata = campo.text.Trim();
-            string codiceModificato = codiceErrato.Replace(rigaErrata, rigaModificata);
+            if (corretto)
+                return;
+            string codiceModificato = campo.text.Replace("\r\n", "\n");
+            bool cicloSenzaLimite = rigaErrata == "while True:";
+            bool divisioneSenzaGestione = rigaErrata == "return a / b";
             if (!EseguiCodicePythonDidattico(codiceModificato, out string output, out _) ||
-                output != outputAtteso)
+                (divisioneSenzaGestione && !codiceModificato.Contains("return a / b if b != 0 else \"")) ||
+                (!cicloSenzaLimite && output != outputAtteso))
             {
                 GameAnalytics.RegistraErrore();
                 verificheErrate++;
                 string messaggio = verificheErrate >= 3
-                    ? taskCorrente == StatoTask.Facile
+                    ? cicloSenzaLimite
+                        ? "Suggerimento: prova for i in range(10): per eseguire dieci iterazioni."
+                        : rigaErrata == "return a / b"
+                            ? "Suggerimento: usa return a / b if b != 0 else \"Errore: divisione per zero\"."
+                            : taskCorrente == StatoTask.Facile
                         ? "Suggerimento: per sommare i due valori, usa l'operatore + invece di -."
                         : taskCorrente == StatoTask.Media
                             ? "Suggerimento: per gestire la divisione per zero, usa ZeroDivisionError invece di ValueError."
-                            : "Suggerimento: range(3) genera 0, 1 e 2, quindi rimuovi il + 1 dal limite."
-                    : "Correzione non riconosciuta. Controlla la riga, quindi riprova.";
+                            : "Suggerimento: rimuovi + 1 dal limite di range."
+                    : "Il codice non supera la verifica. Controllalo e riprova.";
                 feedback.text = GameLocalization.TraduciSeNecessario(messaggio);
                 return;
             }
 
             codiceCopiato = codiceModificato;
+            if (verificheErrate == 0 && codiceModificato != codiceErrato)
+                GameAnalytics.SbloccaCorrezionePrimaVerifica();
             anteprima.text = "<color=#00FF66>" + codiceCopiato + "</color>";
-            campo.gameObject.SetActive(false);
-            verifica.gameObject.SetActive(false);
+            campo.interactable = false;
+            verifica.interactable = false;
             feedback.text = GameLocalization.TraduciSeNecessario(
-                taskCorrente == StatoTask.Facile
+                rigaErrata == "while True:"
+                    ? "Corretto: il ciclo ora ha un limite."
+                    : rigaErrata == "return a / b"
+                        ? "Corretto: la divisione per zero viene gestita."
+                        : taskCorrente == StatoTask.Facile
                     ? "Corretto: + somma i valori; - li sottrae."
                     : taskCorrente == StatoTask.Media
                         ? "Corretto: ZeroDivisionError intercetta la divisione per zero."
                         : "Corretto: range(n) esegue n iterazioni, da 0 a n-1.");
-            prosegui.gameObject.SetActive(true);
+            corretto = true;
         });
 
-        yield return new WaitUntil(() => continua);
-        AggiungiMessaggioChat("SISTEMA", "Correzione applicata: " + campo.text.Trim(), "#00FF66");
+        yield return new WaitUntil(() => corretto);
+        yield return new WaitForSeconds(1f);
+        AggiungiMessaggioChat("SISTEMA", "Correzione applicata.", "#00FF66");
         Destroy(campo.gameObject);
-        Destroy(trigger);
         Destroy(pannello);
-        anteprima.raycastTarget = raycastOriginale;
+        anteprima.enabled = anteprimaVisibile;
         if (testoTerminale != null)
             testoTerminale.enabled = terminaleVisibile;
     }
 
     TMP_InputField CreaCampoCorrezione(TextMeshProUGUI anteprima)
     {
-        GameObject oggetto = new GameObject("ModificaRiga", typeof(RectTransform), typeof(Image), typeof(TMP_InputField));
+        GameObject oggetto = new GameObject("ModificaCodice", typeof(RectTransform), typeof(Image));
+        oggetto.SetActive(false);
         oggetto.transform.SetParent(anteprima.transform, false);
         RectTransform area = oggetto.GetComponent<RectTransform>();
-        area.anchorMin = area.anchorMax = Vector2.zero;
-        area.pivot = Vector2.zero;
+        area.anchorMin = Vector2.zero;
+        area.anchorMax = Vector2.one;
+        area.offsetMin = area.offsetMax = Vector2.zero;
         Image sfondo = oggetto.GetComponent<Image>();
-        sfondo.color = new Color(0.16f, 0.25f, 0.34f, 1f);
+        sfondo.color = Color.clear;
 
         GameObject viewport = new GameObject("Viewport", typeof(RectTransform), typeof(RectMask2D));
         viewport.transform.SetParent(oggetto.transform, false);
@@ -803,16 +796,24 @@ public class Livello4Manager : MonoBehaviour
         testoCampo.rectTransform.anchorMax = Vector2.one;
         testoCampo.rectTransform.offsetMin = testoCampo.rectTransform.offsetMax = Vector2.zero;
         testoCampo.font = anteprima.font;
-        testoCampo.alignment = TextAlignmentOptions.MidlineLeft;
+        testoCampo.fontStyle = anteprima.fontStyle;
+        testoCampo.fontSize = anteprima.fontSize;
+        testoCampo.color = new Color(0f, 1f, 0.4f);
+        testoCampo.alignment = TextAlignmentOptions.TopLeft;
         testoCampo.textWrappingMode = TextWrappingModes.NoWrap;
         testoCampo.richText = false;
         testoCampo.raycastTarget = false;
 
-        TMP_InputField campo = oggetto.GetComponent<TMP_InputField>();
+        TMP_InputField campo = oggetto.AddComponent<TMP_InputField>();
         campo.targetGraphic = sfondo;
         campo.textViewport = areaTesto;
         campo.textComponent = testoCampo;
-        campo.lineType = TMP_InputField.LineType.SingleLine;
+        campo.lineType = TMP_InputField.LineType.MultiLineNewline;
+        campo.onFocusSelectAll = false;
+        campo.customCaretColor = true;
+        campo.caretColor = testoCampo.color;
+        campo.caretWidth = 3;
+        oggetto.SetActive(true);
         return campo;
     }
 
@@ -879,7 +880,7 @@ public class Livello4Manager : MonoBehaviour
 
         yield return new WaitForSeconds(0.25f);
         testoCodiceGenerato.text = "";
-        string coloreCodice = codiceGeneratoContieneBug ? "#FF3333" : "#00FF66";
+        string coloreCodice = "#00FF66";
         for (int indice = 1; indice <= codiceCopiato.Length; indice++)
         {
             testoCodiceGenerato.text = $"<color={coloreCodice}>{codiceCopiato.Substring(0, indice)}</color>";
@@ -890,7 +891,7 @@ public class Livello4Manager : MonoBehaviour
 
         codiceIncollato = true;
         if (testoTerminale != null)
-            testoTerminale.text = GameLocalization.TraduciSeNecessario("> CODICE INCOLLATO.\n> CONTROLLO IN CORSO...");
+            testoTerminale.text = GameLocalization.TraduciSeNecessario("> CODICE INCOLLATO.\n> CONTROLLA IL CODICE E PREMI VERIFICA.");
         StartCoroutine(ScrollaInBasso());
     }
 
@@ -940,6 +941,21 @@ public class Livello4Manager : MonoBehaviour
 
         match = Regex.Match(
             codice,
+            @"^[ \t]*def dividi\(a, b\):\n[ \t]+return a / b if b != 0 else ""([^""]+)""\n\n\n[ \t]*def main\(\):\n[ \t]+numeratore = (-?\d+)\n[ \t]+denominatore = (-?\d+)\n[ \t]+risultato = dividi\(numeratore, denominatore\)\n[ \t]+print\(""Risultato divisione:"", numeratore, ""/"", denominatore, ""="", risultato\)\n\n\nif __name__ == ""__main__"":\n[ \t]+main\(\)[ \t]*$",
+            RegexOptions.CultureInvariant);
+        if (match.Success &&
+            int.TryParse(match.Groups[2].Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int numeratoreCondizionale) &&
+            int.TryParse(match.Groups[3].Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int denominatoreCondizionale))
+        {
+            output = denominatoreCondizionale == 0
+                ? $"Risultato divisione: {match.Groups[1].Value}"
+                : $"Risultato divisione: {numeratoreCondizionale} / {denominatoreCondizionale} = {FormatDivisionePython(numeratoreCondizionale, denominatoreCondizionale)}";
+            errore = null;
+            return true;
+        }
+
+        match = Regex.Match(
+            codice,
             @"^[ \t]*def dividi\(a, b\):\n[ \t]+return a / b\n\n\n[ \t]*def main\(\):\n[ \t]+numeratore = (-?\d+)\n[ \t]+denominatore = (-?\d+)\n[ \t]+risultato = dividi\(numeratore, denominatore\)\n[ \t]+print\(""Risultato divisione:"", numeratore, ""/"", denominatore, ""="", risultato\)\n\n\nif __name__ == ""__main__"":\n[ \t]+main\(\)[ \t]*$",
             RegexOptions.CultureInvariant);
         if (match.Success &&
@@ -983,6 +999,24 @@ public class Livello4Manager : MonoBehaviour
                 risultatoCiclo.Append('\n');
             risultatoCiclo.Append("Ciclo terminato correttamente.");
             output = risultatoCiclo.ToString();
+            errore = null;
+            return true;
+        }
+
+        match = Regex.Match(
+            codice,
+            @"^[ \t]*def main\(\):\n[ \t]+for[ \t]+i[ \t]+in[ \t]+range[ \t]*\([ \t]*(\d+)[ \t]*\)[ \t]*:[ \t]*\n[ \t]+print\(""Ciclo in esecuzione\.\.\.""\)\n\n\nif __name__ == ""__main__"":\n[ \t]+main\(\)[ \t]*$",
+            RegexOptions.CultureInvariant);
+        if (match.Success &&
+            int.TryParse(match.Groups[1].Value, NumberStyles.None, CultureInfo.InvariantCulture, out int limiteCorretto))
+        {
+            if (limiteCorretto > 100)
+            {
+                output = null;
+                errore = "Limite di esecuzione superato: massimo 100 iterazioni.";
+                return false;
+            }
+            output = string.Join("\n", System.Linq.Enumerable.Repeat("Ciclo in esecuzione...", limiteCorretto));
             errore = null;
             return true;
         }
@@ -1077,6 +1111,7 @@ public class Livello4Manager : MonoBehaviour
             yield return StartCoroutine(CorrezioneGuidata(codiceCopiato, rigaErrataDaCorreggere, rigaCorrettaAttesa));
             if (!trasferimentoDisponibile)
                 yield break;
+            richiestaConforme = true;
         }
 
         if (testoTerminale != null)
@@ -1384,13 +1419,13 @@ public class Livello4Manager : MonoBehaviour
         switch (taskCorrente)
         {
             case StatoTask.Facile:
-                testoHelp.text = "MANUALE 2020+ - FASE 1\n\nChiedi la somma di due numeri, premi CTRL+C e CTRL+V, poi clicca la riga evidenziata per ottenere un suggerimento. Correggi l'operatore e premi VERIFICA, quindi CONTINUA. Dopo tre verifiche errate riceverai un suggerimento più preciso.\n\nL'IA può sbagliare anche con richieste chiare, quindi una persona deve controllare, correggere e testare il codice. Qui la risposta è simulata e l'errore è intenzionale.";
+                testoHelp.text = "MANUALE 2020+ - FASE 1\n\nChiedi la somma di due numeri, premi CTRL+C e CTRL+V, poi controlla e modifica il codice prima di premere VERIFICA. Dopo tre verifiche errate riceverai un suggerimento.\n\nL'IA può sbagliare anche con richieste chiare, quindi una persona deve controllare, correggere e testare il codice. Qui la risposta è simulata e l'errore è intenzionale.";
                 break;
             case StatoTask.Media:
-                testoHelp.text = "MANUALE 2020+ - FASE 2\n\nChiedi una divisione con gestione della divisione per zero, premi CTRL+C e CTRL+V, poi clicca la riga evidenziata per ottenere un suggerimento. Correggi l'eccezione e premi VERIFICA, quindi CONTINUA. Dopo tre verifiche errate riceverai un suggerimento più preciso.\n\nL'IA può sbagliare anche con richieste chiare, quindi una persona deve controllare, correggere e testare il codice. Qui la risposta è simulata e l'errore è intenzionale.";
+                testoHelp.text = "MANUALE 2020+ - FASE 2\n\nChiedi una divisione con gestione della divisione per zero, premi CTRL+C e CTRL+V, poi controlla e modifica il codice prima di premere VERIFICA. Dopo tre verifiche errate riceverai un suggerimento.\n\nL'IA può sbagliare anche con richieste chiare, quindi una persona deve controllare, correggere e testare il codice. Qui la risposta è simulata e l'errore è intenzionale.";
                 break;
             case StatoTask.Difficile:
-                testoHelp.text = "MANUALE 2020+ - FASE 3\n\nChiedi un ciclo da 0 a 100 iterazioni, premi CTRL+C e CTRL+V, poi clicca la riga evidenziata. Ricorda che range(n) esegue n iterazioni, da 0 a n-1. Correggi il limite e premi VERIFICA, quindi CONTINUA. Dopo tre verifiche errate riceverai un suggerimento più preciso. Dopo tre secondi l'output sostituisce il codice, quindi scorri se necessario.\n\nL'IA può sbagliare, quindi spetta a una persona controllare e correggere il risultato. Qui la risposta è simulata e l'errore è intenzionale.";
+                testoHelp.text = "MANUALE 2020+ - FASE 3\n\nChiedi un ciclo da 0 a 100 iterazioni, premi CTRL+C e CTRL+V, poi controlla e modifica il codice prima di premere VERIFICA. Ricorda che range(n) esegue n iterazioni, da 0 a n-1. Dopo tre verifiche errate riceverai un suggerimento.\n\nL'IA può sbagliare, quindi spetta a una persona controllare e correggere il risultato. Qui la risposta è simulata e l'errore è intenzionale.";
                 break;
         }
 

@@ -4348,10 +4348,13 @@ MonoBehaviour:
   testoAchievement: {fileID: 1717748122}
   pannelloDaScuotere: {fileID: 2110410457}
   testoDebriefing: {fileID: 690151839}
-  fraseDebriefing: "Salvare il programma in memoria elimin\xF2 il ricablaggio manuale,
-    ma restavano la memoria ridotta, i costi elevati e la difficolt\xE0 di scrivere
-    istruzioni numeriche a basso livello. Per diffondere davvero i computer servivano
-    linguaggi pi\xF9 vicini al linguaggio umano e un accesso condiviso tramite terminali."
+  fraseDebriefing: "Salvare il programma in memoria eliminò il ricablaggio manuale,
+    ma restavano limiti importanti: memoria ridotta, costi elevati e grande difficoltà
+    nello scrivere istruzioni numeriche a basso livello. Per diffondere davvero i
+    computer servivano linguaggi più vicini al modo di ragionare umano e un accesso
+    più pratico alla macchina. Il problema fu affrontato con i terminali e il time-sharing,
+    che permettevano a più utenti di collegarsi contemporaneamente allo stesso computer
+    centrale, condividendone il tempo di elaborazione."
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

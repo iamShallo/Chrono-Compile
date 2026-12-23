@@ -13,6 +13,13 @@ public class Livello5Manager : MonoBehaviour
     public TextMeshProUGUI testoAchievement;
     public Button bottoneTornaMenu;
 
+    Button bottoneForm;
+    TextMeshProUGUI statoForm;
+    CreditiFinali crediti;
+    byte[] screenshotStatistiche;
+    bool preparazioneScreenshot;
+    const string UrlForm = "https://docs.google.com/forms/d/e/1FAIpQLSfDlH9NSJmjMWG__ETkYMKI3LbaTiKRsv11I60BZ_ZuhfiX_A/viewform?usp=sharing&ouid=109398919092185628014";
+
     void Start()
     {
         Livello5Manager[] managerSulLivello = GetComponents<Livello5Manager>();
@@ -27,6 +34,22 @@ public class Livello5Manager : MonoBehaviour
             pannelloAchievement.SetActive(testoAchievement == testoStatistiche);
         if (bottoneTornaMenu != null) bottoneTornaMenu.onClick.AddListener(TornaAlMenu);
         gameObject.AddComponent<ClassificaOnline>().Inizializza(bottoneTornaMenu);
+        if (bottoneTornaMenu != null)
+        {
+            crediti = new CreditiFinali(bottoneTornaMenu);
+            Transform form = bottoneTornaMenu.transform.parent.Find("Form");
+            bottoneForm = form != null ? form.GetComponent<Button>() : null;
+            if (bottoneForm == null)
+                Debug.LogError("La scena Fine deve contenere il bottone Form.", this);
+#if UNITY_WEBGL && !UNITY_EDITOR
+            else
+            {
+                CreaStatoForm();
+                bottoneForm.interactable = false;
+                MostraStatoForm("Preparazione dello screenshot...", "Preparing the screenshot...");
+            }
+#endif
+        }
         StartCoroutine(MostraRisultatiAnimati());
         // Avvia il fade-in morbido da schermo nero appena entri nel LV5
         if (pannelloTransizione != null) StartCoroutine(EffettoFadeIn());
@@ -49,6 +72,9 @@ public class Livello5Manager : MonoBehaviour
             string reportAchievement = GameLocalization.TraduciSeNecessario(GameAnalytics.OttieniReportAchievementFinale());
             yield return StartCoroutine(MostraTestoProgressivamente(testoAchievement, reportAchievement));
         }
+#if UNITY_WEBGL && !UNITY_EDITOR
+        if (bottoneForm != null) yield return StartCoroutine(PreparaScreenshot());
+#endif
     }
 
     void ImpostaImmagineFinaleLingua()
@@ -120,11 +146,82 @@ public class Livello5Manager : MonoBehaviour
     // AZIONI DEI BOTTONI
     // ==========================================
 
-    // Mantiene disponibile l'azione per eventuali collegamenti futuri.
     public void ApriFormTesi()
     {
-        Application.OpenURL("https://docs.google.com/forms/d/e/1FAIpQLSfDlH9NSJmjMWG__ETkYMKI3LbaTiKRsv11I60BZ_ZuhfiX_A/viewform?usp=sharing&ouid=109398919092185628014");
+#if UNITY_WEBGL && !UNITY_EDITOR
+        if (screenshotStatistiche == null)
+        {
+            if (!preparazioneScreenshot) StartCoroutine(PreparaScreenshot());
+            return;
+        }
+
+        int risultato = ScreenshotStatistiche.ScaricaEApriForm(screenshotStatistiche, UrlForm);
+        if (risultato == 0)
+            MostraStatoForm("Controlla i download e allega il PNG al Form.", "Check your downloads and attach the PNG to the form.");
+        else if (risultato == 2)
+            MostraStatoForm("Popup bloccato: abilitalo e premi di nuovo FORM.", "Pop-up blocked: allow it and press FORM again.");
+        else
+            MostraStatoForm("Download non riuscito: controlla il browser e riprova.", "Download failed: check your browser and try again.");
+#else
+        Application.OpenURL(UrlForm);
+#endif
     }
+
+#if UNITY_WEBGL && !UNITY_EDITOR
+    void CreaStatoForm()
+    {
+        GameObject oggetto = new GameObject("StatoScreenshot", typeof(RectTransform), typeof(TextMeshProUGUI));
+        oggetto.transform.SetParent(bottoneTornaMenu.transform.parent, false);
+        RectTransform area = (RectTransform)oggetto.transform;
+        area.anchorMin = area.anchorMax = new Vector2(0.5f, 0.5f);
+        area.anchoredPosition = new Vector2(0f, -215f);
+        area.sizeDelta = new Vector2(680f, 44f);
+        statoForm = oggetto.GetComponent<TextMeshProUGUI>();
+        statoForm.fontSize = 21f;
+        statoForm.enableAutoSizing = true;
+        statoForm.fontSizeMin = 14f;
+        statoForm.fontSizeMax = 21f;
+        statoForm.alignment = TextAlignmentOptions.Center;
+        statoForm.raycastTarget = false;
+        MenuManager.ConfiguraTestoDinamico(statoForm);
+    }
+
+    void MostraStatoForm(string italiano, string inglese)
+    {
+        if (statoForm != null) statoForm.text = GameLocalization.IngleseAttivo ? inglese : italiano;
+    }
+
+    IEnumerator PreparaScreenshot()
+    {
+        preparazioneScreenshot = true;
+        bottoneForm.interactable = false;
+        MostraStatoForm("Preparazione dello screenshot...", "Preparing the screenshot...");
+        Transform classifica = bottoneTornaMenu.transform.parent.Find("Classifica");
+        while ((crediti != null && crediti.Aperti) || (classifica != null && classifica.gameObject.activeInHierarchy))
+            yield return null;
+        yield return new WaitForEndOfFrame();
+
+        try
+        {
+            screenshotStatistiche = ScreenshotStatistiche.Cattura(
+                testoStatistiche != null ? testoStatistiche.transform.parent as RectTransform : null,
+                pannelloAchievement != null ? pannelloAchievement.transform as RectTransform : null);
+            MostraStatoForm("Premi FORM, poi allega il PNG scaricato.", "Press FORM, then attach the downloaded PNG.");
+        }
+        catch (System.ArgumentException eccezione)
+        {
+            Debug.LogError("Screenshot statistiche: " + eccezione.Message, this);
+            MostraStatoForm("Screenshot non disponibile: premi FORM per riprovare.", "Screenshot unavailable: press FORM to retry.");
+        }
+        catch (UnityException eccezione)
+        {
+            Debug.LogError("Screenshot statistiche: " + eccezione.Message, this);
+            MostraStatoForm("Screenshot non disponibile: premi FORM per riprovare.", "Screenshot unavailable: press FORM to retry.");
+        }
+        preparazioneScreenshot = false;
+        bottoneForm.interactable = true;
+    }
+#endif
 
     // Collega questo al bottone "TORNA AL MENU"
     public void TornaAlMenu()

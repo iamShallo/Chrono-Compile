@@ -6,6 +6,9 @@ using UnityEngine.SceneManagement;
 
 public class Livello1Manager : MonoBehaviour
 {
+    const int AddendoA = 123456;
+    const int AddendoB = 78901;
+    const int IncrementoCiclo = 25000;
     public enum StatoTask { Facile, Media, Difficile }
 
     [Header("Impostazioni Livello")]
@@ -65,7 +68,7 @@ public class Livello1Manager : MonoBehaviour
 
     [Header("Debriefing")]
     public TextMeshProUGUI testoDebriefing;
-    [TextArea] public string fraseDebriefing = "Salvare il programma in memoria eliminò il ricablaggio manuale, ma restavano la memoria ridotta, i costi elevati e la difficoltà di scrivere istruzioni numeriche a basso livello. Per diffondere davvero i computer servivano linguaggi più vicini al linguaggio umano e un accesso condiviso tramite terminali.";
+    [TextArea] public string fraseDebriefing = "Salvare il programma in memoria eliminò il ricablaggio manuale, ma restavano limiti importanti: memoria ridotta, costi elevati e grande difficoltà nello scrivere istruzioni numeriche a basso livello. Per diffondere davvero i computer servivano linguaggi più vicini al modo di ragionare umano e un accesso più pratico alla macchina. Il problema fu affrontato con i terminali e il time-sharing, che permettevano a più utenti di collegarsi contemporaneamente allo stesso computer centrale, condividendone il tempo di elaborazione.";
 
     private bool inTransizione = false;
     private bool powerEraAttivo = false;
@@ -162,7 +165,7 @@ public class Livello1Manager : MonoBehaviour
                 titolo = $"Fase 3: ripetizione {Mathf.Min(iterazioniCicloCompletate + 1, 3)} di 3";
                 break;
             default:
-                titolo = "Fase 1: somma A=12 e B=5";
+                titolo = "Fase 1: somma A=123456 e B=78901";
                 break;
         }
 
@@ -252,7 +255,7 @@ public class Livello1Manager : MonoBehaviour
 
         if (levaPower.isOn && levaInputA.isOn && levaInputB.isOn && levaProcess.isOn && levaOutput.isOn)
         {
-            MostraSchedaRisultato(17);
+            MostraSchedaRisultato(AddendoA + AddendoB);
             schermoTerminale.text = GameLocalization.TraduciSeNecessario("Fase 1 completata!\nLa scheda perforata contiene il risultato.\nPasso alla fase 2...");
             StartCoroutine(FlashTesto(new Color(0.05f, 0.6f, 0.2f)));
             GameAnalytics.SbloccaAchievement(1, 1);
@@ -290,7 +293,7 @@ public class Livello1Manager : MonoBehaviour
 
         if (levaPower.isOn && levaInputA.isOn && levaInputB.isOn && levaProcess.isOn)
         {
-            MostraSchedaRisultato(17, true);
+            MostraSchedaRisultato(AddendoA + AddendoB, true);
             schermoTerminale.text = GameLocalization.TraduciSeNecessario("Fase 2 completata!\nIl programma ha eseguito LOAD A, ADD B, STORE R, STOP.\nPasso alla fase 3...");
             StartCoroutine(FlashTesto(new Color(0.05f, 0.6f, 0.2f)));
             GameAnalytics.SbloccaAchievement(1, 2);
@@ -349,7 +352,7 @@ public class Livello1Manager : MonoBehaviour
         levaInputB.SetIsOnWithoutNotify(false);
         levaProcess.SetIsOnWithoutNotify(false);
         levaOutput.SetIsOnWithoutNotify(false);
-        int valoreContatore = iterazioniCicloCompletate * 5;
+        int valoreContatore = iterazioniCicloCompletate * IncrementoCiclo;
         MostraSchedaRisultato(valoreContatore);
 
         if (iterazioniCicloCompletate < 3)
@@ -452,7 +455,7 @@ public class Livello1Manager : MonoBehaviour
         yield return Livello2Manager.AnimazioneIngressoLivello.Esegui(
             pannelloTransizione,
             fotoPeriodo,
-            "Anni 40 — Completato nel 1945 e presentato al pubblico nel 1946, l'ENIAC velocizzava i calcoli, ma non aveva un monitor: per cambiarne il programma bisognava riconfigurare cavi e interruttori. Senza uno schermo interattivo, risultati e anomalie si controllavano tramite spie e stampe su schede perforate. Nel 1948 il Manchester Baby fu il primo computer elettronico a eseguire un programma conservato nella propria memoria: un passo avanti, con appena 32 parole di memoria.",
+            "Anni ’40 — Completato nel 1945 e presentato al pubblico nel 1946, l’ENIAC velocizzava drasticamente i calcoli, ma era privo di monitor: per cambiare programma bisognava riconfigurare manualmente cavi e interruttori. Senza uno schermo interattivo, risultati e anomalie si controllavano tramite spie luminose e output su schede perforate. Nel 1948 il Manchester Baby segnò un passo decisivo diventando il primo computer elettronico a eseguire un programma conservato nella propria memoria: un’innovazione enorme, pur con appena 32 parole di capacità.",
             false,
             fonteFotoPeriodo);
         inTransizione = false;
@@ -979,7 +982,7 @@ public class Livello1Manager : MonoBehaviour
     {
         if (schedaRisultato == null || testoRisultatoScheda == null) return;
         testoRisultatoScheda.text = daProgramma
-            ? GameLocalization.TraduciSeNecessario("Programma in memoria eseguito") + "\nR = 12 + 5 = " + valore
+            ? GameLocalization.TraduciSeNecessario("Programma in memoria eseguito") + $"\nR = {AddendoA} + {AddendoB} = {valore}"
             : GameLocalization.TraduciSeNecessario("Scheda di output perforata e letta dalla tabulatrice") + "\n" +
               GameLocalization.TraduciSeNecessario("RISULTATO:") + " " + valore;
         if (animazioneRisultato != null) StopCoroutine(animazioneRisultato);
@@ -1145,13 +1148,13 @@ public class Livello1Manager : MonoBehaviour
         switch (taskCorrente)
         {
             case StatoTask.Facile:
-                testoHelp.text = "FASE 1 - ENIAC\n\nCOSA FARE:\nApri SCHEDA, scegli Scheda 1 e premi INSERIRE. Accendi POWER, attiva INPUT A e INPUT B, poi PROCESS e OUTPUT. La scheda di output mostra 12 + 5 = 17.\n\nSCHEDA SBAGLIATA?\nViene espulsa automaticamente: scegli e inserisci quella richiesta.\n\nCONTESTO:\nL'ENIAC veniva configurato con cavi e interruttori. Non aveva un monitor interattivo: i risultati si controllavano con indicatori luminosi e stampe, quindi non era possibile leggere e correggere il flusso in tempo reale come oggi. Nel gioco i comandi e il lettore sono ausili didattici; le schede rappresentano i dati e l'output, non la programmazione fisica dell'ENIAC.";
+                testoHelp.text = "FASE 1 - ENIAC\n\nCOSA FARE:\nApri SCHEDA, scegli Scheda 1 e premi INSERIRE. Accendi POWER, attiva INPUT A e INPUT B, poi PROCESS e OUTPUT. La scheda di output mostra 123456 + 78901 = 202357.\n\nSCHEDA SBAGLIATA?\nViene espulsa automaticamente: scegli e inserisci quella richiesta.\n\nCONTESTO:\nL'ENIAC veniva configurato con cavi e interruttori. Non aveva un monitor interattivo: i risultati si controllavano con indicatori luminosi e stampe, quindi non era possibile leggere e correggere il flusso in tempo reale come oggi. Nel gioco i comandi e il lettore sono ausili didattici; le schede rappresentano i dati e l'output, non la programmazione fisica dell'ENIAC.";
                 break;
             case StatoTask.Media:
                 testoHelp.text = "FASE 2 - PROGRAMMA IN MEMORIA\n\nCOSA FARE:\nApri SCHEDA, scegli Scheda 2 e premi INSERIRE. Assicurati che POWER sia acceso, poi attiva INPUT A e INPUT B e infine PROCESS. Non usare OUTPUT: PROCESS esegue il programma e mostra la scheda del risultato.\n\nSCHEDA SBAGLIATA?\nViene espulsa automaticamente: scegli e inserisci quella richiesta.\n\nCONTESTO:\nIl Manchester Baby dimostrò che istruzioni e dati potevano risiedere nella stessa memoria. La scheda è un ausilio del gioco, non il supporto del Baby. LOAD, ADD, STORE e STOP sono pseudocodice didattico, non le istruzioni reali del Baby.";
                 break;
             case StatoTask.Difficile:
-                testoHelp.text = "FASE 3 - RIPETIZIONE MANUALE\n\nCOSA FARE:\nApri SCHEDA, scegli Scheda 3 e premi INSERIRE. Assicurati che POWER sia acceso. Ripeti tre volte INPUT A, INPUT B, PROCESS e OUTPUT: i risultati parziali sono 5, 10 e 15. Poi premi SUBMIT.\n\nSCHEDA SBAGLIATA?\nViene espulsa automaticamente: scegli e inserisci quella richiesta.\n\nCONTESTO:\nLe istruzioni di salto permettevano ai programmi memorizzati di ripetere sequenze. Qui ripeti i comandi manualmente: la scheda è un ausilio didattico, non un programma eseguito automaticamente.";
+                testoHelp.text = "FASE 3 - RIPETIZIONE MANUALE\n\nCOSA FARE:\nApri SCHEDA, scegli Scheda 3 e premi INSERIRE. Assicurati che POWER sia acceso. Ripeti tre volte INPUT A, INPUT B, PROCESS e OUTPUT: aggiungi 25000 ogni volta, ottenendo 25000, 50000 e 75000. Poi premi SUBMIT.\n\nSCHEDA SBAGLIATA?\nViene espulsa automaticamente: scegli e inserisci quella richiesta.\n\nCONTESTO:\nLe istruzioni di salto permettevano ai programmi memorizzati di ripetere sequenze. Qui ripeti i comandi manualmente: la scheda è un ausilio didattico, non un programma eseguito automaticamente.";
                 break;
         }
         if (animazioneHelp != null) StopCoroutine(animazioneHelp);

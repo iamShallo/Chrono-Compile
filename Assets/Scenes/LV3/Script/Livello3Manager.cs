@@ -55,7 +55,7 @@ public class Livello3Manager : MonoBehaviour
 
     [Header("Debriefing")]
     public TextMeshProUGUI testoDebriefing;
-    [TextArea] public string fraseDebriefing = "Java affrontò la frammentazione delle piattaforme: il bytecode ridusse la necessità di adattare il programma a ogni sistema, ma per eseguirlo serviva una JVM compatibile. Anche con linguaggi portabili e strutturati, però, scrivere codice restava un'attività manuale, soggetta a regole sintattiche precise.";
+    [TextArea] public string fraseDebriefing = "Java affrontò la frammentazione delle piattaforme: il bytecode ridusse la necessità di riadattare il codice a ogni singolo sistema, ma per eseguirlo restava comunque indispensabile una JVM compatibile. Anche con linguaggi strutturati e portabili, tuttavia, scrivere programmi rimaneva un’attività manuale, soggetta a regole sintattiche precise.";
 
     [Header("Slots FACILE (4 Blocchi)")]
     public Image[] slotsFacileImg = new Image[4];
@@ -131,7 +131,7 @@ public class Livello3Manager : MonoBehaviour
         yield return Livello2Manager.AnimazioneIngressoLivello.Esegui(
             pannelloTransizione,
             fotoPeriodo,
-            "Anni 90 — Spesso un programma compilato per una piattaforma doveva essere adattato o ricompilato per un'altra. Nel Green Project di Sun, James Gosling e il suo team avviarono Oak nel 1991 per dispositivi diversi; rinominato Java, fu presentato nel 1995. Il compilatore produce bytecode, un formato intermedio che una JVM compatibile può eseguire su sistemi differenti: più portabilità, senza la promessa che funzioni su qualunque dispositivo.",
+            "Anni ’90 — Un programma compilato per una determinata combinazione di hardware e sistema operativo doveva spesso essere adattato o ricompilato per girare su un’altra. Nel Green Project di Sun Microsystems, James Gosling e il suo team avviarono nel 1991 il progetto Oak per dispositivi differenti; rinominato Java, fu presentato nel 1995. Il compilatore produce bytecode, un formato intermedio che una Java Virtual Machine (JVM) compatibile può eseguire su sistemi diversi: un grande vantaggio per la portabilità, senza però garantire il funzionamento automatico su qualunque dispositivo.",
             true,
             fonteFotoPeriodo);
         inTransizione = false;

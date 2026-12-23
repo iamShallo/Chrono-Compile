@@ -35,6 +35,7 @@ public class Livello2Manager : MonoBehaviour
     private Coroutine lampeggioVerdeCoroutine;
     private Coroutine animazioneClipboard;
     private Vector3 scalaClipboardOriginale;
+    private Vector3 posizioneClipboardOriginale;
 
     [Header("Bottoni Interattivi")]
     public GameObject bottoneFacile;
@@ -60,7 +61,7 @@ public class Livello2Manager : MonoBehaviour
 
     [Header("Debriefing")]
     public TextMeshProUGUI testoDebriefing;
-    [TextArea] public string fraseDebriefing = "Sostituire molti GOTO con FOR/NEXT e blocchi IF/ELSE rese il flusso dei programmi più facile da seguire e correggere. La programmazione strutturata non eliminò GOTO, ma offrì modi più chiari di esprimere cicli e scelte. Restava un ostacolo: il software spesso doveva essere adattato alle diverse piattaforme.";
+    [TextArea] public string fraseDebriefing = "Sostituire molti GOTO con cicli FOR/NEXT e blocchi IF/ELSE rese il flusso dei programmi più semplice da leggere e correggere. La programmazione strutturata non eliminò GOTO, ma offrì modi più chiari per esprimere iterazioni e condizioni. Restava però un ostacolo rilevante: il software era spesso legato alla specifica piattaforma per cui era stato creato — cioè alla combinazione di architettura hardware (processore) e sistema operativo — e andava quindi adattato o ricompilato per funzionare su macchine diverse.";
     private bool cursoreVisibile;
     private Coroutine animazioneHelp;
 
@@ -132,6 +133,10 @@ public class Livello2Manager : MonoBehaviour
             testo.raycastTarget = false;
             if (MenuManager.FontDislessiaAttivo)
                 MenuManager.ConfiguraTestoDinamico(testo);
+            testo.enableAutoSizing = true;
+            testo.fontSizeMax = testo.fontSize;
+            testo.fontSizeMin = Mathf.Min(14f, testo.fontSizeMax);
+            testo.textWrappingMode = TextWrappingModes.Normal;
 
             RectTransform rettangoloTesto = testo.rectTransform;
             rettangoloTesto.anchorMin = new Vector2(0.12f, 0.08f);
@@ -348,12 +353,21 @@ public class Livello2Manager : MonoBehaviour
                 yield break;
 
             contenuto = GameLocalization.TraduciSeNecessario(contenuto);
-            testo.text = "";
-            foreach (char carattere in contenuto)
+            float dimensioneMassima = testo.enableAutoSizing ? testo.fontSizeMax : testo.fontSize;
+            testo.enableAutoSizing = true;
+            testo.fontSizeMin = Mathf.Min(18f, dimensioneMassima);
+            testo.fontSizeMax = dimensioneMassima;
+            testo.textWrappingMode = TextWrappingModes.Normal;
+            testo.text = contenuto;
+            testo.maxVisibleCharacters = 0;
+            testo.ForceMeshUpdate();
+            int caratteriTotali = testo.textInfo.characterCount;
+            for (int carattere = 1; carattere <= caratteriTotali; carattere++)
             {
-                testo.text += carattere;
+                testo.maxVisibleCharacters = carattere;
                 yield return AttendiScrittura(0.04f);
             }
+            testo.maxVisibleCharacters = caratteriTotali;
         }
 
         private static IEnumerator AttendiScrittura(float durata)
@@ -382,7 +396,7 @@ public class Livello2Manager : MonoBehaviour
         yield return AnimazioneIngressoLivello.Esegui(
             pannelloTransizione,
             fotoPeriodo,
-            "Anni 60 — Rispetto ai cavi e agli interruttori del livello precedente, il BASIC (1964) offriva parole chiave simili all'inglese, pensate per avvicinare i principianti alla programmazione. Con il time-sharing più utenti potevano interagire dai propri terminali con lo stesso computer centrale, condividendone il tempo di elaborazione. GOTO era flessibile, ma molti salti rendevano difficile seguire il flusso; FOR/NEXT e, nei dialetti successivi, IF/ELSE organizzarono meglio ripetizioni e scelte, migliorando la leggibilità senza garantire maggiore velocità.",
+            "Anni ’60 — Grazie ai terminali, si lasciarono alle spalle cavi e interruttori del livello precedente. In questo contesto il BASIC (1964) offriva parole chiave simili all’inglese, pensate per avvicinare anche i principianti alla programmazione. L’istruzione GOTO dava grande flessibilità, ma molti salti rendevano difficile seguire il flusso di esecuzione; FOR/NEXT e, nei dialetti successivi, IF/ELSE permisero invece di organizzare in modo più ordinato ripetizioni e scelte, migliorando la leggibilità del codice senza garantire di per sé maggiore velocità.",
             true,
             fonteFotoPeriodo);
         inTransizione = false;
@@ -390,6 +404,7 @@ public class Livello2Manager : MonoBehaviour
 
     void ImpostaFaseCorrente()
     {
+        RipristinaClipboard();
         if (bottoneFacile) bottoneFacile.SetActive(taskCorrente == StatoTask.Facile);
         if (bottoneMedia) bottoneMedia.SetActive(taskCorrente == StatoTask.Media);
         if (bottoneDifficile) bottoneDifficile.SetActive(taskCorrente == StatoTask.Difficile);
@@ -616,7 +631,7 @@ public class Livello2Manager : MonoBehaviour
         GameAnalytics.SbloccaAchievement(2, 2);
 
         MostraConfronto("PRIMA E DOPO\nPrima: salti tra righe da seguire.\nOra: IF/ELSE mostra insieme i casi. Il risultato non cambia: e' piu' facile leggere, modificare e correggere.");
-        ImpostaTerminale("> IF/ELSE: stessi risultati, casi vicini.\n> Piu' facile leggere e correggere.");
+        ImpostaTerminale("> IF/ELSE: stessi risultati.\n> LEGGI IL CONFRONTO SULLA CLIPBOARD.");
 
         yield return StartCoroutine(AvanzaBarra(0.66f));
         yield return new WaitForSeconds(8.0f);
@@ -675,34 +690,64 @@ public class Livello2Manager : MonoBehaviour
         RipristinaClipboard();
         if (contenitoreObiettivo == null || !contenitoreObiettivo.activeInHierarchy) return;
         scalaClipboardOriginale = contenitoreObiettivo.transform.localScale;
+        posizioneClipboardOriginale = contenitoreObiettivo.transform.localPosition;
         animazioneClipboard = StartCoroutine(RichiamaAttenzioneClipboard());
     }
 
     IEnumerator RichiamaAttenzioneClipboard()
     {
-        const float durata = 2.4f;
+        const float durataIngresso = 1.2f;
+        const float durataPausa = 2.4f;
+        const float durataRitorno = 0.9f;
+        const float durata = durataIngresso + durataPausa + durataRitorno;
         float tempo = 0f;
         while (tempo < durata)
         {
             tempo += Time.deltaTime;
-            float fase = Mathf.Clamp01(tempo / durata);
-            float impulso = (1f - Mathf.Cos(fase * 4f * Mathf.PI)) * 0.5f;
+            float movimento;
+            float ingrandimento;
+            if (tempo < durataIngresso)
+            {
+                float avanzamento = tempo / durataIngresso;
+                float residuo = avanzamento - 1f;
+                movimento = 1f + 2.5f * residuo * residuo * residuo + 1.5f * residuo * residuo;
+                ingrandimento = 0.05f * movimento +
+                    0.035f * Mathf.Sin(avanzamento * 3f * Mathf.PI) * Mathf.Exp(-2f * avanzamento);
+            }
+            else
+            {
+                movimento = tempo < durataIngresso + durataPausa
+                    ? 1f
+                    : 1f - Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((tempo - durataIngresso - durataPausa) / durataRitorno));
+                ingrandimento = 0.05f * movimento;
+            }
             if (contenitoreObiettivo != null)
-                contenitoreObiettivo.transform.localScale = scalaClipboardOriginale * (1f + 0.05f * impulso);
+            {
+                contenitoreObiettivo.transform.localPosition = posizioneClipboardOriginale + new Vector3(-145f, -24f, 0f) * movimento;
+                contenitoreObiettivo.transform.localScale = scalaClipboardOriginale * (1f + ingrandimento);
+            }
             yield return null;
         }
         if (contenitoreObiettivo != null)
+        {
+            contenitoreObiettivo.transform.localPosition = posizioneClipboardOriginale;
             contenitoreObiettivo.transform.localScale = scalaClipboardOriginale;
+        }
         animazioneClipboard = null;
     }
 
     void RipristinaClipboard()
     {
-        if (animazioneClipboard == null) return;
-        StopCoroutine(animazioneClipboard);
-        animazioneClipboard = null;
-        if (contenitoreObiettivo != null)
-            contenitoreObiettivo.transform.localScale = scalaClipboardOriginale;
+        if (animazioneClipboard != null)
+        {
+            StopCoroutine(animazioneClipboard);
+            animazioneClipboard = null;
+            if (contenitoreObiettivo != null)
+            {
+                contenitoreObiettivo.transform.localPosition = posizioneClipboardOriginale;
+                contenitoreObiettivo.transform.localScale = scalaClipboardOriginale;
+            }
+        }
     }
 
     void OnDisable()

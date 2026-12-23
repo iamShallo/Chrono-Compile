@@ -2389,11 +2389,11 @@ MonoBehaviour:
   testoAchievement: {fileID: 507857200}
   pannelloDaScuotere: {fileID: 515165140}
   testoDebriefing: {fileID: 1524428716}
-  fraseDebriefing: "Java affront\xF2 la frammentazione delle piattaforme: il bytecode
-    ridusse la necessit\xE0 di adattare il programma a ogni sistema, ma per eseguirlo
-    serviva una JVM compatibile. Anche con linguaggi portabili e strutturati, per\xF2,
-    scrivere codice restava un'attivit\xE0 manuale, soggetta a regole sintattiche
-    precise."
+  fraseDebriefing: "Java affrontò la frammentazione delle piattaforme: il bytecode
+    ridusse la necessità di riadattare il codice a ogni singolo sistema, ma per eseguirlo
+    restava comunque indispensabile una JVM compatibile. Anche con linguaggi strutturati
+    e portabili, tuttavia, scrivere programmi rimaneva un’attività manuale, soggetta
+    a regole sintattiche precise."
   slotsFacileImg:
   - {fileID: 130457534}
   - {fileID: 394126141}
