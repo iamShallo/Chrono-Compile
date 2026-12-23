@@ -61,7 +61,7 @@ public class Livello2Manager : MonoBehaviour
 
     [Header("Debriefing")]
     public TextMeshProUGUI testoDebriefing;
-    [TextArea] public string fraseDebriefing = "Sostituire molti GOTO con cicli FOR/NEXT e blocchi IF/ELSE rese il flusso dei programmi più semplice da leggere e correggere. La programmazione strutturata non eliminò GOTO, ma offrì modi più chiari per esprimere iterazioni e condizioni. Restava però un ostacolo rilevante: il software era spesso legato alla specifica piattaforma per cui era stato creato — cioè alla combinazione di architettura hardware (processore) e sistema operativo — e andava quindi adattato o ricompilato per funzionare su macchine diverse.";
+    [TextArea] public string fraseDebriefing = "Sostituire molti GOTO con cicli FOR/NEXT e blocchi IF/ELSE rese il flusso dei programmi più semplice da leggere e correggere. La programmazione strutturata non eliminò GOTO, ma offrì modi più chiari per esprimere iterazioni e condizioni. Restava però un ostacolo rilevante: il software era spesso legato alla specifica piattaforma per cui era stato creato, cioè alla combinazione di architettura hardware (processore) e sistema operativo, e andava quindi adattato o ricompilato per funzionare su macchine diverse.";
     private bool cursoreVisibile;
     private Coroutine animazioneHelp;
 

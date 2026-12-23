@@ -18,7 +18,7 @@ public class Livello5Manager : MonoBehaviour
     CreditiFinali crediti;
     byte[] screenshotStatistiche;
     bool preparazioneScreenshot;
-    const string UrlForm = "https://docs.google.com/forms/d/e/1FAIpQLSfDlH9NSJmjMWG__ETkYMKI3LbaTiKRsv11I60BZ_ZuhfiX_A/viewform?usp=sharing&ouid=109398919092185628014";
+    const string UrlForm = "https://docs.google.com/forms/d/e/1FAIpQLSfDlH9NSJmjMWG__ETkYMKI3LbaTiKRsv11I60BZ_ZuhfiX_A/viewform?usp=dialog";
 
     void Start()
     {
